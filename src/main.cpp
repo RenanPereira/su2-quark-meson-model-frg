@@ -2,7 +2,7 @@
 
 
 //Everything is in GeV
-//The UV potential is defined as U(sigma) = (1/2) m^2 sigma^2 + (1/4) lambda sigma^4 teste
+//The UV potential is defined as U(sigma) = (1/2) m^2 sigma^2 + (1/4) lambda sigma^4
 
 
 #include <cmath>
