@@ -3,46 +3,11 @@
 
 using namespace std;
 
-vector<double> calculate1stDerivative5PointRule(const double , const int , vector<double> &);
-
-vector<double> calculate2ndDerivative5PointRule(const double , const int , vector<double> &);
-
-
 void modifyVariable(double &, double );
 
 vector<double> vectorFromSet(vector<vector<double>*> , const int );
 
 vector<double> vectorSum(vector<double> &, double , vector<double> &);
-
-
-double fermiDistribution(double , double );
-
-double boseDistribution(double , double );
-
-
-double su2QuarkMesonModelUVPotential(double , double , double );
-
-double su2QuarkMesonModelEnergySigma(double , double );
-
-double su2QuarkMesonModelEnergyPion(double , double , double );
-
-double su2QuarkMesonModelEnergyQuark(double , double , double );
-
-double su2QuarkMesonModelOptimalStepYokotaFVacuum(double , double , double );
-
-double su2QuarkMesonModelOptimalStepYokotaF(double , double , double , double );
-
-double su2QuarkMesonModelOptimalStepYokotaGVacuum(double , double );
-
-double su2QuarkMesonModelOptimalStepYokotaG(double , double , double );
-
-double su2QuarkMesonModelRHSFlowEqPotentialVacuum(double , double , double , double );
-
-double su2QuarkMesonModelRHSFlowEqPotential(double , double , double , double , double , double , double );
-
-double su2QuarkMesonModelRHSFlowEqEntropy(double , double , double , double , double , double , double , double , double , double );
-
-double su2QuarkMesonModelRHSFlowEqDensity(double , double , double , double , double , double , double , double , double );
 
 
 double yStepRK4(double , double , double , double , double , double );
@@ -79,37 +44,6 @@ public:
 	double getTemperature(){ return temperature; }
 	double getChemicalPotentialUpQuark(){ return chemicalPotentialUpQuark; }
 	double getChemicalPotentialDownQuark(){ return chemicalPotentialDownQuark; }
-};
-
-
-enum DifferentiationMethod1D { FiniteDifferences5PointRule, 
-							   FiniteDifferences7PointRule,
-							   FiniteDifferences9PointRule };
-
-
-class OneDimensionalGrid
-{	
-private:
-	double gridMin = 0;
-	double gridMax = 0;
-	int gridLength = 0;
-	double gridDelta = 0;
-	DifferentiationMethod1D derivativeMethod1D = FiniteDifferences5PointRule;
-
-public:
-	OneDimensionalGrid(){};
-	OneDimensionalGrid(double, double, int);
-
-	double getGridMin(){ return gridMin; }
-	double getGridMax(){ return gridMax; }
-	int getGridLength(){ return gridLength; }
-	double getGridDelta(){ return gridDelta; }
-
-	DifferentiationMethod1D getDerivativeMethod1D(){ return derivativeMethod1D; }
-	void setDerivativeMethod1D(DifferentiationMethod1D derivativeMethod1DAux){ derivativeMethod1D = derivativeMethod1DAux; }
-
-	vector<double> calculate1stDerivative(vector<double> &);
-	vector<double> calculate2ndDerivative(vector<double> &);
 };
 
 
@@ -169,7 +103,7 @@ private:
 
 public:
 	SU2QuarkMesonModelEffectiveAction(SU2QuarkMesonModelParameters, OneDimensionalGrid );
-	void setSigmaField();
+	void setSigmaField(){ sigma = sigmaGrid.getGridPoints(); }
 	void setUVPotential();
 	
 	int getNumberIterativeSteps(){ return numberIterativeSteps; }

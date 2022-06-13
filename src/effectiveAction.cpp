@@ -5,111 +5,11 @@
 #include <vector>
 #include <omp.h>
 #include <algorithm>
+#include "grid.h"
+#include "su2QuarkMesonModel.h"
 #include "effectiveAction.h"
 
 using namespace std;
-
-
-//Calculate the first derivative of the function f with finite differences (5 point rule)
-vector<double> calculate1stDerivative5PointRule(const double dx, const int N, vector<double> &f)
-{	
-	vector<double> dfdx(N,0);
-
-    //Calculate the first derivative of the points f[2] to f[N-3] with the 5 point rule
-    for (int i = 2; i <= N-3; ++i)
-    {
-        dfdx[i] = ( f[i-2] - 8*f[i-1] + 8*f[i+1] - f[i+2] )/( 12*dx );
-    }
-
-    //Calculate the derivatives at the edges
-    int j;
-
-    //Calculate the first derivative at the points f[0] to f[1] with the 5 point rule 
-    j = 1;
-    dfdx[j] = ( - 3*f[j-1] - 10*f[j] + 18*f[j+1] - 6*f[j+2] + f[j+3] )/( 12*dx );
-    j = 0;
-    dfdx[j] = ( - 25*f[j] + 48*f[j+1] - 36*f[j+2] + 16*f[j+3] - 3*f[j+4] )/( 12*dx );
-
-    //Calculate the first derivative at the points f[N-2] to f[N-1] with the 5 point rule 
-    j = N - 2;
-    dfdx[j] = ( 3*f[j+1] + 10*f[j] - 18*f[j-1] + 6*f[j-2] - f[j-3] )/( 12*dx );
-    j = N - 1;
-    dfdx[j] = ( 25*f[j] - 48*f[j-1] + 36*f[j-2] - 16*f[j-3] + 3*f[j-4] )/( 12*dx );
-
-    return dfdx;
-}
-
-
-//Calculate the second derivative of the function f with finite differences (5 point rule)
-vector<double> calculate2ndDerivative5PointRule(const double dx, const int N, vector<double> &f)
-{	
-	vector<double> d2fdx2(N,0);
-
-    //Calculate the second derivative of the points f[2] to f[N-3] with the 5 point rule
-    for (int i = 2; i <= N-3; ++i)
-    {
-        d2fdx2[i] = ( - f[i-2] + 16*f[i-1] - 30*f[i] + 16*f[i+1] - f[i+2] )/( 12*pow(dx,2) );
-    }
-
-    //Calculate the derivatives at the edges
-    int j;
-
-    //Calculate the second derivative at the points f[0] to f[1] with the 5 point rule 
-    j = 1;
-    d2fdx2[j] = ( 11*f[j-1] - 20*f[j] + 6*f[j+1] + 4*f[j+2] - f[j+3] )/( 12*pow(dx,2) );
-    j = 0;
-    d2fdx2[j] = ( 35*f[j] - 104*f[j+1] + 114*f[j+2] - 56*f[j+3] + 11*f[j+4] )/( 12*pow(dx,2) );
-
-    //Calculate the second derivative at the points f[N-2] to f[N-1] with the 5 point rule 
-    j = N-2;
-    d2fdx2[j] = ( 11*f[j+1] - 20*f[j] + 6*f[j-1] + 4*f[j-2] - f[j-3] )/( 12*pow(dx,2) );
-    j = N-1;
-    d2fdx2[j] = ( 35*f[j] - 104*f[j-1] + 114*f[j-2] - 56*f[j-3] + 11*f[j-4] )/( 12*pow(dx,2) );
-	
-	return d2fdx2;
-}
-
-
-vector<double> OneDimensionalGrid::calculate1stDerivative(vector<double> &f)
-{	
-	const int N = getGridLength();
-	const double dx = getGridDelta();
-	const DifferentiationMethod1D method = getDerivativeMethod1D();
-
-	const int Nf = f.size();
-	if ( Nf!=N )
-	{
-		cout << "Trying to calculate 1st derivative in a grid with a different overall size when compared with the size of the given vector!\n";
-		abort();
-	}
-
-	vector<double> dfdx;
-
-	if ( method==FiniteDifferences5PointRule ){ dfdx = calculate1stDerivative5PointRule(dx, N, f); }
-
-    return dfdx;
-}
-
-
-vector<double> OneDimensionalGrid::calculate2ndDerivative(vector<double> &f)
-{	
-	const int N = getGridLength();
-	const double dx = getGridDelta();
-	const DifferentiationMethod1D method = getDerivativeMethod1D();
-
-	const int Nf = f.size();
-	if ( Nf!=N )
-	{
-		cout << "Trying to calculate 2nd derivative in a grid with a different overall size when compared with the size of the given vector!\n";
-		abort();
-	}
-
-	vector<double> d2fdx2;
-
-	if ( method==FiniteDifferences5PointRule ){ d2fdx2 = calculate2ndDerivative5PointRule(dx, N, f); }
-
-    return d2fdx2;
-}
 
 
 void modifyVariable(double &oldValue, double newValue){ oldValue = newValue; }
@@ -145,150 +45,6 @@ vector<double> vectorSum(vector<double> &u, double alpha, vector<double> &v)
 		}
 		else{ return u; }
 	}
-}
-
-
-//Fermi-Dirac distribution function
-double fermiDistribution(double temperature, double energy)
-{
-    double n = 1.0/( exp( energy/temperature ) + 1.0 );
-
-    return n;
-}
-
-
-//Bose-Einstein distribution
-double boseDistribution(double temperature, double energy)
-{
-    double n = 1.0/( exp( energy/temperature ) - 1.0 );
-
-    return n;
-}
-
-
-double su2QuarkMesonModelUVPotential(double m, double lambda, double sigma)
-{	
-	double uvPotential = 0.5*pow(m, 2)*pow(sigma, 2) + 0.25*lambda*pow(sigma, 4);
-
-	return uvPotential;
-}
-
-
-double su2QuarkMesonModelEnergySigma(double k, double d2Udsigma2)
-{	
-	double Esigma = sqrt( pow(k,2) + d2Udsigma2 );
-
-	return Esigma;
-}
-
-
-double su2QuarkMesonModelEnergyPion(double k, double sigma, double dUdsigma)
-{	
-	double Epion = sqrt( pow(k,2) + dUdsigma/sigma  );
-
-	return Epion;
-}
-
-
-double su2QuarkMesonModelEnergyQuark(double k, double sigma, double h)
-{
-	double Equark = sqrt( pow(k,2) + pow(h,2)*pow(sigma,2) );
-
-	return Equark;
-}
-
-
-double su2QuarkMesonModelOptimalStepYokotaFVacuum(double k, double Epion, double sigma)
-{
-	double F = -pow(k,5)/( 8*pow(M_PI,2)*sigma*pow(Epion,3) );
-
-	return F;
-}
-
-
-double su2QuarkMesonModelOptimalStepYokotaF(double T, double k, double Epion, double sigma)
-{
-	double auxF = ( 1 + 2*boseDistribution(T, Epion) ) + ( Epion/(2*T) )*( 4*boseDistribution(T, Epion)*( 1 + boseDistribution(T, Epion) ) );
-	double F = -pow(k,5)*auxF/( 8*pow(M_PI,2)*sigma*pow(Epion,3) );
-
-	return F;
-}
-
-
-double su2QuarkMesonModelOptimalStepYokotaGVacuum(double k, double Esigma)
-{
-	double G = -pow(k,5)/( 24*pow(M_PI,2)*pow(Esigma,3) );
-
-	return G;
-}
-
-
-double su2QuarkMesonModelOptimalStepYokotaG(double T, double k, double Esigma)
-{
-	double aux_G = ( 1 + 2*boseDistribution(T, Esigma) ) + (Esigma/(2*T))*( 4*boseDistribution(T, Esigma)*( 1 + boseDistribution(T, Esigma) ) );		
-	double G = -pow(k,5)*aux_G/( 24*pow(M_PI,2)*pow(Esigma,3) );
-
-	return G;
-}
-
-
-double su2QuarkMesonModelRHSFlowEqPotentialVacuum(double k, double Esigma, double Epion, double Equark)
-{	
-	const double Nc = 3.0;
-
-	double rhs = 0.0;
-	rhs = ( pow(k,5)/( 12.0*pow(M_PI,2) ) )*( 1.0/Esigma + 3.0/Epion - 8.0*Nc/Equark ); 
-
-	return rhs;
-}
-
-
-double su2QuarkMesonModelRHSFlowEqPotential(double T, double cpu, double cpd, double k, double Esigma, double Epion, double Equark)
-{	
-	const double Nc = 3.0;
-
-	double rhs = 0.0;
-	rhs = + 1.0*( 1.0 + 2.0*boseDistribution(T, Esigma) )/( Esigma ) 
-		  + 3.0*( 1.0 + 2.0*boseDistribution(T, Epion)  )/( Epion ) 
-		  - 4.0*Nc*( 1.0 - fermiDistribution(T, Equark + cpu) - fermiDistribution(T, Equark - cpu) )/( Equark )
-		  - 4.0*Nc*( 1.0 - fermiDistribution(T, Equark + cpd) - fermiDistribution(T, Equark - cpd) )/( Equark );     
-	rhs = ( pow(k,5)/( 12.0*pow(M_PI,2) ) )*rhs;
-
-	return rhs;
-}
-
-
-double su2QuarkMesonModelRHSFlowEqEntropy(double T, double cpu, double cpd, double k, double Esigma, double Epion, double Equark, double sigma, double dSdsigma, double d2Sdsigma2)
-{	
-	const double Nc = 3.0;
-
-	double rhs = 0.0;
-	rhs = + 2.0*boseDistribution(T, Esigma)*( 1.0 + boseDistribution(T, Esigma) )*( 1.0/pow(T,2) + d2Sdsigma2/( 2.0*T*pow(Esigma,2) ) )
-		  + 1.0*( 1.0 + 2.0*boseDistribution(T, Esigma) )*d2Sdsigma2/( 2.0*pow(Esigma,3) )
-		  + 6.0*boseDistribution(T, Epion)*( 1.0 + boseDistribution(T, Epion) )*( 1.0/pow(T,2) + dSdsigma/( 2.0*T*pow(Epion,2)*sigma ) )
-		  + 3.0*( 1.0 + 2.0*boseDistribution(T, Epion) )*dSdsigma/( 2.0*pow(Epion,3)*sigma )
-		  + 8*Nc*( Equark + cpu )*fermiDistribution(T, Equark + cpu )*( 1.0 - fermiDistribution(T, Equark + cpu ) )/( 2.0*pow(T,2)*Equark )
-		  + 8*Nc*( Equark - cpu )*fermiDistribution(T, Equark - cpu )*( 1.0 - fermiDistribution(T, Equark - cpu ) )/( 2.0*pow(T,2)*Equark )
-		  + 8*Nc*( Equark + cpd )*fermiDistribution(T, Equark + cpd )*( 1.0 - fermiDistribution(T, Equark + cpd ) )/( 2.0*pow(T,2)*Equark )
-		  + 8*Nc*( Equark - cpd )*fermiDistribution(T, Equark - cpd )*( 1.0 - fermiDistribution(T, Equark - cpd ) )/( 2.0*pow(T,2)*Equark );
-	rhs = -( pow(k,5)/( 12.0*pow(M_PI,2) ) )*rhs;
-
-	return rhs;
-}
-
-
-double su2QuarkMesonModelRHSFlowEqDensity(double T, double cpf, double k, double Esigma, double Epion, double Equark, double sigma, double dRhofdsigma, double d2Rhofdsigma2)
-{	
-	const double Nc = 3.0;
-
-	double rhs = 0.0;
-	rhs = + ( d2Rhofdsigma2/( 2.0*pow(Esigma,2) ) )*( ( 1.0 + 2.0*boseDistribution(T, Esigma) )/Esigma + 2.0*boseDistribution(T, Esigma)*( 1.0 + boseDistribution(T, Esigma) )/T )
-		  + ( dRhofdsigma/( 2.0*pow(Epion,2)*sigma ) )*( 3.0*( 1.0 + 2.0*boseDistribution(T, Epion))/Epion + 6.0*boseDistribution(T, Epion)*( 1.0 + boseDistribution(T, Epion) )/T )
-		  - 4*Nc*fermiDistribution(T, Equark + cpf )*( 1.0 - fermiDistribution(T, Equark + cpf ) )/( T*Equark )
-		  + 4*Nc*fermiDistribution(T, Equark - cpf )*( 1.0 - fermiDistribution(T, Equark - cpf ) )/( T*Equark );
-	rhs = -( pow(k,5)/( 12.0*pow(M_PI,2) ) )*rhs;
-
-	return rhs;
 }
 
 
@@ -340,32 +96,10 @@ SU2QuarkMesonModelParameters::SU2QuarkMesonModelParameters(SU2QuarkMesonModelPar
 };
 
 
-OneDimensionalGrid::OneDimensionalGrid(double min, double max, int N)
-{	
-	gridMin = min;
-	gridMax = max;
-	gridLength = N;
-	gridDelta = (gridMax - gridMin)/( gridLength - 1 );
-}
-
-
 QuarkMesonFlowParameters::QuarkMesonFlowParameters(double kUV, double kIR)
 {	
 	uvMomentumCutoff = kUV;
 	irMomentumCutoff = kIR;
-}
-
-
-void SU2QuarkMesonModelEffectiveAction::setSigmaField()
-{	
-	const int N = sigmaGrid.getGridLength();
-	const double sigmaMin = sigmaGrid.getGridMin();
-	const double sigmaDelta = sigmaGrid.getGridDelta();
-
-	for (int i = 0; i < N; ++i)
-	{
-		sigma[i] = sigmaMin + i*sigmaDelta;
-	}
 }
 
 
@@ -390,7 +124,6 @@ SU2QuarkMesonModelEffectiveAction::SU2QuarkMesonModelEffectiveAction(SU2QuarkMes
 	int N = sigmaGrid.getGridLength();
 
 	//set sigma field in vector
-	sigma.assign(N, 0);
 	setSigmaField();
 
 	//set potential field in vector

@@ -12,6 +12,7 @@
 #include <vector>
 #include <omp.h>
 #include <algorithm>
+#include "grid.h"
 #include "effectiveAction.h"
 
 using namespace std;
@@ -42,7 +43,7 @@ int main(void)
 	double sMin = 0.002;
 	double sMax = 0.122;
 	int Ns = 80;
-	OneDimensionalGrid gridParams(sMin, sMax, Ns);
+	OneDimensionalGrid gridParams(sMin, sMax, Ns, FiniteDifferences5PointRule);
 
 
 	//create action
@@ -68,13 +69,21 @@ int main(void)
 	action.printEffectiveActionVsSigmaOnConsole();
 
 
+
 	//STOP CLOCK AND PRINT RUN TIME
     double stop_s = omp_get_wtime();
     double run_time = (stop_s-start_s);
     std::cout << "Run Time: " << run_time << std::endl;
 
-
-
+/*
+	//grid parameters
+	double xMin = 0.0;
+	double xMax = 1.0;
+	int N = 80;
+	OneDimensionalGrid grid(xMin, xMax, N, FiniteDifferences5PointRule);
+	grid.test1stDerivative();
+	grid.test2ndDerivative();
+*/
 
 	return 0;
 }
