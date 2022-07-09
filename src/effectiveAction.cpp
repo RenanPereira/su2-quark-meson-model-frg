@@ -5,7 +5,7 @@
 #include <vector>
 #include <omp.h>
 #include <algorithm>
-#include "grid.h"
+#include "OneDimensionalGrid.h"
 #include "su2QuarkMesonModel.h"
 #include "effectiveAction.h"
 
@@ -132,6 +132,9 @@ SU2QuarkMesonModelEffectiveAction::SU2QuarkMesonModelEffectiveAction(SU2QuarkMes
 
 	//set entropy field in vector
 	entropy.assign(N, 0);
+
+	//set potential field in vector
+	potentialWithSymmetryBreakingTerm.assign(N, 0);
 
 }
 
@@ -422,10 +425,20 @@ void SU2QuarkMesonModelEffectiveAction::calculateRHSFlowEqsPotentialEntropy(doub
 void SU2QuarkMesonModelEffectiveAction::addUVContributionFromHighMomentumModes(){}
 
 
-void SU2QuarkMesonModelEffectiveAction::breakSymmetryExplicitly(){}
+void SU2QuarkMesonModelEffectiveAction::addExplicitSymmetryBreakingTerm()
+{	
+	//necessary grid parameters
+	const int N = sigmaGrid.getGridLength();
+	
+	//necessary model parameters
+	const double cBreaking = modelParams.getC1SymmetryBreaking();
+
+	//simply add the symmetry braking term
+	for (int i = 0; i < N; ++i){ potentialWithSymmetryBreakingTerm[i] = potential[i] - cBreaking*sigma[i]; }
+}
 
 
-void SU2QuarkMesonModelEffectiveAction::printEffectiveActionVsSigmaOnConsole()
+void SU2QuarkMesonModelEffectiveAction::printPotentialVsSigmaOnConsole()
 {	
 	const int N = sigmaGrid.getGridLength();
 	
@@ -433,6 +446,16 @@ void SU2QuarkMesonModelEffectiveAction::printEffectiveActionVsSigmaOnConsole()
 	{ 
 		printf("%i \t %.10f \t %.10f \n", i, sigma[i], potential[i]);
 	}
+}
+
+
+void SU2QuarkMesonModelGrandPotential::numberOfExtrema()
+{ 	
+	vector<double> potential = effectiveAction.getPotential();
+
+	//vector<double> roots = effectiveAction.getSigmaGrid().extremaDiscretizedFunction( effectiveAction.getPotential() );
+	//cout << roots[0] << "\n";
+
 }
 
 

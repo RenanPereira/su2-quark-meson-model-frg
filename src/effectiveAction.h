@@ -1,5 +1,5 @@
-#ifndef EFFECTIVEACTION
-#define EFFECTIVEACTION
+#ifndef EFFECTIVEACTION_H
+#define EFFECTIVEACTION_H
 
 using namespace std;
 
@@ -92,8 +92,11 @@ private:
 	OneDimensionalGrid sigmaGrid;
 
 	vector<double> sigma;
+
 	vector<double> potential;
 	vector<double> entropy;
+	
+	vector<double> potentialWithSymmetryBreakingTerm;
 
 	vector<double> scaleEvolution;
 	vector<vector<double>> potentialEvolution;
@@ -101,35 +104,53 @@ private:
 
 	int numberIterativeSteps = 0;
 
-public:
-	SU2QuarkMesonModelEffectiveAction(SU2QuarkMesonModelParameters, OneDimensionalGrid );
-	void setSigmaField(){ sigma = sigmaGrid.getGridPoints(); }
+private:
 	void setUVPotential();
-	
-	int getNumberIterativeSteps(){ return numberIterativeSteps; }
+	void setSigmaField(){ sigma = sigmaGrid.getGridPoints(); }
 	void setNumberIterativeSteps(int numberIterativeStepsAux){ numberIterativeSteps = numberIterativeStepsAux; }
+
+	void calculateNextStepFromRK4Potential(double , double , vector<double> & );
+	void calculateNextStepFromRK4PotentialEntropy(double , double , vector<double> & , vector<double> &  );
+
+	void saveFlowPropertiesAtThisMomentumScale(double , QuarkMesonFlowParameters &, double , int &);
+	void calculateRHSFlowEqsPotential(double , vector<double> , vector<double> &);
+	void calculateRHSFlowEqsPotentialEntropy(double , vector<double> , vector<double> &, vector<double> , vector<double> &);
+
+public:
+	SU2QuarkMesonModelEffectiveAction(){};
+	SU2QuarkMesonModelEffectiveAction(SU2QuarkMesonModelParameters, OneDimensionalGrid );
+	
+	SU2QuarkMesonModelParameters getModelParams(){ return modelParams; }
+	OneDimensionalGrid getSigmaGrid(){ return sigmaGrid; }
+
+	int getNumberIterativeSteps(){ return numberIterativeSteps; }
+	vector<double> getPotential(){ return potential; }
+	vector<double> getEntropy(){ return entropy; }
+	vector<double> getPotentialWithSymmetryBreakingTerm(){ return potentialWithSymmetryBreakingTerm; }
+	double getPotential(int i){ return potential[i]; }
+	double getEntropy(int i){ return entropy[i]; }
+	double getPotentialWithSymmetryBreakingTerm(int i){ return potentialWithSymmetryBreakingTerm[i]; }
 	
 	void solveFlowEqsLPA(QuarkMesonFlowParameters );
 
 	double optimalStepYokota(double, double );
 
-	void calculateNextStepFromRK4Potential(double , double , vector<double> & );
-	void calculateNextStepFromRK4PotentialEntropy(double , double , vector<double> & , vector<double> &  );
-
-	void calculateRHSFlowEqsPotential(double , vector<double> , vector<double> &);
-	void calculateRHSFlowEqsPotentialEntropy(double , vector<double> , vector<double> &, vector<double> , vector<double> &);
-
-	void saveFlowPropertiesAtThisMomentumScale(double , QuarkMesonFlowParameters &, double , int &);
-
 	void addUVContributionFromHighMomentumModes();
+	void addExplicitSymmetryBreakingTerm();
 
-	void breakSymmetryExplicitly();
-
-
-
-	void printEffectiveActionVsSigmaOnConsole();
+	void printPotentialVsSigmaOnConsole();
 };
 
+
+class SU2QuarkMesonModelGrandPotential
+{
+private:
+	SU2QuarkMesonModelEffectiveAction effectiveAction;
+
+public:
+	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction effectiveActionAux){ effectiveAction = effectiveActionAux; };
+	void numberOfExtrema();
+};
 
 
 #endif

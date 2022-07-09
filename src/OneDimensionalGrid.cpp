@@ -2,7 +2,7 @@
 #include <iostream>
 #include <vector>
 #include "derivativeByFiniteDifferences.h"
-#include "grid.h"
+#include "OneDimensionalGrid.h"
 
 using namespace std;
 
@@ -70,7 +70,7 @@ OneDimensionalGrid::OneDimensionalGrid(double min, double max, int N, Differenti
 }
 
 
-vector<double> OneDimensionalGrid::calculate1stDerivative(vector<double> &f)
+vector<double> OneDimensionalGrid::calculate1stDerivative(vector<double> f)
 {	
 	const int N = getGridLength();
 	const double dx = getGridDelta();
@@ -95,7 +95,7 @@ vector<double> OneDimensionalGrid::calculate1stDerivative(vector<double> &f)
 }
 
 
-vector<double> OneDimensionalGrid::calculate2ndDerivative(vector<double> &f)
+vector<double> OneDimensionalGrid::calculate2ndDerivative(vector<double> f)
 {	
 	const int N = getGridLength();
 	const double dx = getGridDelta();
@@ -135,7 +135,8 @@ void OneDimensionalGrid::test1stDerivative()
 
     vector<double> absoluteError(N, 0.0);
     
-    double maxAbsoluteError = 0.0;
+    double maxAbsoluteError = fabs(dfuncdx[0] - cos(getGridPoint(0)));
+    double minAbsoluteError = maxAbsoluteError;
     double averageAbsoluteError = 0.0;
     for (int i = 0; i < N; i++)
     {   
@@ -144,10 +145,12 @@ void OneDimensionalGrid::test1stDerivative()
         averageAbsoluteError = averageAbsoluteError + absoluteError[i]/N;
         //cout << x << "\t" << func[i] << "\t" << dfuncdx[i] << "\t" << absoluteError[i] << "\n";
         if (absoluteError[i]>maxAbsoluteError){ maxAbsoluteError = absoluteError[i]; }
+        if (absoluteError[i]<minAbsoluteError){ minAbsoluteError = absoluteError[i]; }
     }
-    
+
     cout << "Results from testing the 1st derivative method: \n";
     cout << "Maximum absolute error in the interval: " << "\t" << maxAbsoluteError << "\n";
+    cout << "Minimum absolute error in the interval: " << "\t" << minAbsoluteError << "\n";
     cout << "Average absolute error in the interval: " << "\t" << averageAbsoluteError << "\n";
 }
 
@@ -167,18 +170,21 @@ void OneDimensionalGrid::test2ndDerivative()
 
     vector<double> absoluteError(N, 0.0);
     
-    double maxAbsoluteError = 0.0;
+    double maxAbsoluteError = fabs( dfuncdx[0] - ( -sin(getGridPoint(0)) ) );
+    double minAbsoluteError = maxAbsoluteError;
     double averageAbsoluteError = 0.0;
     for (int i = 0; i < N; i++)
     {   
         double x = getGridPoint(i);
-        absoluteError[i] = fabs(dfuncdx[i] - ( -sin(x) ) );
+        absoluteError[i] = fabs( dfuncdx[i] - ( -sin(x) ) );
         averageAbsoluteError = averageAbsoluteError + absoluteError[i]/N;
         //cout << x << "\t" << func[i] << "\t" << dfuncdx[i] << "\t" << absoluteError[i] << "\n";
         if (absoluteError[i]>maxAbsoluteError){ maxAbsoluteError = absoluteError[i]; }
+        if (absoluteError[i]<minAbsoluteError){ minAbsoluteError = absoluteError[i]; }
     }
     
     cout << "Results from testing the 2nd derivative method: \n";
     cout << "Maximum absolute error in the interval: " << "\t" << maxAbsoluteError << "\n";
+    cout << "Minimum absolute error in the interval: " << "\t" << minAbsoluteError << "\n";
     cout << "Average absolute error in the interval: " << "\t" << averageAbsoluteError << "\n";
 }

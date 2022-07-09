@@ -1,5 +1,5 @@
-#ifndef GRID_H
-#define GRID_H
+#ifndef ONEDIMENSIONALGRID_H
+#define ONEDIMENSIONALGRID_H
 
 using namespace std;
 
@@ -38,9 +38,8 @@ public:
 	double getGridPoint(int i){ return gridPoints[i]; }
 	vector<double> getGridPoints(){ return gridPoints; }
 
-	vector<double> calculate1stDerivative(vector<double> &);
-	vector<double> calculate2ndDerivative(vector<double> &);
-
+	vector<double> calculate1stDerivative(vector<double> );
+	vector<double> calculate2ndDerivative(vector<double> );
 	void test1stDerivative();
 	void test2ndDerivative();
 };

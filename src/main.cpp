@@ -1,9 +1,7 @@
 //Renan Câmara Pereira 2022
 
-
-//Everything is in GeV
+//Everything is in GeV and c=hbar=1
 //The UV potential is defined as U(sigma) = (1/2) m^2 sigma^2 + (1/4) lambda sigma^4
-
 
 #include <cmath>
 #include <iostream>
@@ -12,13 +10,13 @@
 #include <vector>
 #include <omp.h>
 #include <algorithm>
-#include "grid.h"
+#include "OneDimensionalGrid.h"
 #include "effectiveAction.h"
+#include "OneVariableFunction.h"
+#include "rootSolverGSL.h"
+#include "Interpolation1DimGSL.h"
 
 using namespace std;
-
-
-
 
 
 int main(void)
@@ -26,7 +24,7 @@ int main(void)
 	//START COUNTING TIME
     double start_s = omp_get_wtime();
 
-
+/*
 	//quark-meson model parameters
 	double Lambda = 1.0;
 	double gS = 4.2;
@@ -48,7 +46,7 @@ int main(void)
 
 	//create action
 	SU2QuarkMesonModelEffectiveAction action(qmParams, gridParams);
-	action.printEffectiveActionVsSigmaOnConsole();
+	action.printPotentialVsSigmaOnConsole();
 
 	cout << "\n";
 
@@ -66,7 +64,18 @@ int main(void)
 
 	cout << "\n";
 
-	action.printEffectiveActionVsSigmaOnConsole();
+	action.addExplicitSymmetryBreakingTerm();
+
+	action.printPotentialVsSigmaOnConsole();
+
+	cout << "\n";
+
+	SU2QuarkMesonModelGrandPotential grandPotential(action);
+
+	grandPotential.numberOfExtrema();
+	*/
+
+
 
 
 
@@ -74,16 +83,6 @@ int main(void)
     double stop_s = omp_get_wtime();
     double run_time = (stop_s-start_s);
     std::cout << "Run Time: " << run_time << std::endl;
-
-/*
-	//grid parameters
-	double xMin = 0.0;
-	double xMax = 1.0;
-	int N = 80;
-	OneDimensionalGrid grid(xMin, xMax, N, FiniteDifferences5PointRule);
-	grid.test1stDerivative();
-	grid.test2ndDerivative();
-*/
 
 	return 0;
 }
