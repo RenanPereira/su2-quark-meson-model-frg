@@ -7,7 +7,7 @@ using namespace std;
 
 
 //Multi-dimensional root-finding
-void multiDimensionalRootFind(int n_eqs, double precision, double* x_init, void* params, int placeholder_f(const gsl_vector*, void*, gsl_vector*), multiRootFidingMethod method)
+void multiDimensionalRootFind(int n_eqs, double precision, double* x_init, void* params, int placeholder_f(const gsl_vector*, void*, gsl_vector*), multiRootFindingMethod method)
 {
 	//set number of equations
 	const size_t dim = n_eqs;
@@ -30,7 +30,7 @@ void multiDimensionalRootFind(int n_eqs, double precision, double* x_init, void*
 	}
 	else if ( method==broyden )
 	{
-		T = T = gsl_multiroot_fsolver_broyden;
+		T = gsl_multiroot_fsolver_broyden;
 	}
 
 	//allocate memory
@@ -39,7 +39,7 @@ void multiDimensionalRootFind(int n_eqs, double precision, double* x_init, void*
 	gsl_vector *x = gsl_vector_alloc(dim);
 
 	//set initial guess
-	for (int i = 0; i < dim; ++i) gsl_vector_set(x,i,x_init[i]);	
+	for (int i = 0; i < n_eqs; ++i) gsl_vector_set(x,i,x_init[i]);	
 	
 	//set system of equations that will enter the method
 	gsl_multiroot_function f = {placeholder_f, dim, params};
@@ -62,7 +62,7 @@ void multiDimensionalRootFind(int n_eqs, double precision, double* x_init, void*
 	}
 
 	//set solution to initial vector
-	for (int i = 0; i < dim; ++i) x_init[i] = gsl_vector_get(s->x, i);
+	for (int i = 0; i < n_eqs; ++i) x_init[i] = gsl_vector_get(s->x, i);
 
 	//free memory
 	gsl_multiroot_fsolver_free(s);
@@ -71,7 +71,7 @@ void multiDimensionalRootFind(int n_eqs, double precision, double* x_init, void*
 
 
 //One-dimensional root-finding
-double OneDimensionalRootFind(double precision, double x_low, double x_high, void* params, double placeholder_f (double, void*), rootFidingMethod method)
+double OneDimensionalRootFind(double precision, double x_low, double x_high, void* params, double placeholder_f (double, void*), rootFindingMethod method)
 {	
 	gsl_function F;
     F.function = placeholder_f;

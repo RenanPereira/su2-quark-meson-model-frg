@@ -53,7 +53,7 @@ Interpolation1DimGSL::Interpolation1DimGSL(InterpolationMethod methodAux, vector
     interpolationUpperBound = discretizedVariable[interpolationSize-1];
         
     //check if the provided lists discretizedVariable and discretizedFunction have the same size
-    if ( interpolationSize!=discretizedVariable.size() )
+    if ( interpolationSize!=int(discretizedVariable.size()) )
     {
         cout << "The list x and y values, provided for interpolation, does not have the same size!" << "\n"; 
         abort();
@@ -94,7 +94,7 @@ Interpolation1DimGSL::Interpolation1DimGSL(InterpolationMethod methodAux, double
     interpolationUpperBound = discretizedVariable[interpolationSize-1];
         
     //check if the provided lists discretizedVariable and discretizedFunction have the same size
-    if ( interpolationSize!=discretizedVariable.size() )
+    if ( interpolationSize!=int(discretizedVariable.size()) )
     {
         cout << "The list x and y values, provided for interpolation, does not have the same size!" << "\n"; 
         abort();
@@ -195,7 +195,7 @@ double Interpolation1DimGSL::evaluateIntegral(double a, double b)
 }
 
 
-vector<double> Interpolation1DimGSL::findRoots(rootFidingMethod method, double precision)
+vector<double> Interpolation1DimGSL::findRoots(rootFindingMethod methodAux, double precision)
 {	
 	const int N = interpolationSize;
 	
@@ -209,11 +209,11 @@ vector<double> Interpolation1DimGSL::findRoots(rootFidingMethod method, double p
 	vector<double> roots;
 	if ( guesses.size()!=0 )
 	{
-		for (int i = 0; i < guesses.size(); ++i)
+		for (int i = 0; i < int(guesses.size()); ++i)
 		{	
 			double prevGuess = discretizedVariable[guesses[i]];
 			double nextGuess = discretizedVariable[guesses[i]+1];
-			double roots_aux = OneDimensionalRootFind(precision, prevGuess, nextGuess, this, &equationToFindRootsOfInterpolation, method);
+			double roots_aux = OneDimensionalRootFind(precision, prevGuess, nextGuess, this, &equationToFindRootsOfInterpolation, methodAux);
 			roots.push_back( roots_aux );
 		}
 	}
@@ -222,7 +222,7 @@ vector<double> Interpolation1DimGSL::findRoots(rootFidingMethod method, double p
 }
 
 
-vector<double> Interpolation1DimGSL::findRoots1stDerivative(rootFidingMethod method, double precision)
+vector<double> Interpolation1DimGSL::findRoots1stDerivative(rootFindingMethod methodAux, double precision)
 {	
 	const int N = interpolationSize;
 	
@@ -240,11 +240,11 @@ vector<double> Interpolation1DimGSL::findRoots1stDerivative(rootFidingMethod met
 	vector<double> roots;
 	if ( guesses.size()!=0 )
 	{
-		for (int i = 0; i < guesses.size(); ++i)
+		for (int i = 0; i < int(guesses.size()); ++i)
 		{	
 			double prevGuess = discretizedVariable[guesses[i]];
 			double nextGuess = discretizedVariable[guesses[i]+1];
-			double roots_aux = OneDimensionalRootFind(precision, prevGuess, nextGuess, this, &equationToFindRootsOfInterpolation1stDerivative, method);
+			double roots_aux = OneDimensionalRootFind(precision, prevGuess, nextGuess, this, &equationToFindRootsOfInterpolation1stDerivative, methodAux);
 			roots.push_back( roots_aux );
 		}
 	}
@@ -253,7 +253,7 @@ vector<double> Interpolation1DimGSL::findRoots1stDerivative(rootFidingMethod met
 }
 
 
-vector<double> Interpolation1DimGSL::findRoots2ndDerivative(rootFidingMethod method, double precision)
+vector<double> Interpolation1DimGSL::findRoots2ndDerivative(rootFindingMethod methodAux, double precision)
 {	
 	const int N = interpolationSize;
 	
@@ -271,11 +271,11 @@ vector<double> Interpolation1DimGSL::findRoots2ndDerivative(rootFidingMethod met
 	vector<double> roots;
 	if ( guesses.size()!=0 )
 	{
-		for (int i = 0; i < guesses.size(); ++i)
+		for (int i = 0; i < int(guesses.size()); ++i)
 		{	
 			double prevGuess = discretizedVariable[guesses[i]];
 			double nextGuess = discretizedVariable[guesses[i]+1];
-			double roots_aux = OneDimensionalRootFind(precision, prevGuess, nextGuess, this, &equationToFindRootsOfInterpolation2ndDerivative, method);
+			double roots_aux = OneDimensionalRootFind(precision, prevGuess, nextGuess, this, &equationToFindRootsOfInterpolation2ndDerivative, methodAux);
 			roots.push_back( roots_aux );
 		}
 	}
@@ -290,7 +290,7 @@ void Interpolation1DimGSL::tests(OneVariableFunction testFunction)
 
 	cout << "Number of simple roots found = " << roots.size() << "\n";
 	cout << "The roots in the provided interpolation bounds are (x , y):\n";
-	for (int i = 0; i < roots.size(); i++)
+	for (int i = 0; i < int(roots.size()); i++)
 	{	
 		double x = roots[i];
 		cout << "(" << x << " , " << testFunction.evaluate(x) << ")" << "\n";
@@ -299,7 +299,7 @@ void Interpolation1DimGSL::tests(OneVariableFunction testFunction)
     vector<double> extrema = findRoots1stDerivative(brent, 1E-8);
     cout << "Number of extrema found = " << extrema.size() << "\n";
 	cout << "The extrema in the provided interpolation bounds are  (x , y):\n";
-    for (int i = 0; i < extrema.size(); i++)
+    for (int i = 0; i < int(extrema.size()); i++)
     {	
 		double x = extrema[i];
         cout << "(" << x << " , " << testFunction.evaluate(x) << ")" << "\n";
@@ -313,7 +313,8 @@ void Interpolation1DimGSL::tests(OneVariableFunction testFunction)
 
 
 double polynomialTest(double x, void* parameters)
-{
+{	
+	(void)(parameters); /* avoid unused parameter warning */
 	//double poly = pow(x,6) - 5*pow(x,5) - 12*pow(x,4) - 3*pow(x,3) - 24*pow(x,2) + 7*pow(x,1) + 6;
 	double poly = (x-1)*(x-2)*(x-3)*(x-4)*(x+1)*(x+2)*(x+3)*(x+4)/1000.0;
 

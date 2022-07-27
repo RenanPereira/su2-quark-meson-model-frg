@@ -5,7 +5,6 @@
 #include <vector>
 #include <omp.h>
 #include <algorithm>
-#include "OneDimensionalGrid.h"
 #include "su2QuarkMesonModel.h"
 #include "effectiveAction.h"
 
@@ -116,10 +115,11 @@ void SU2QuarkMesonModelEffectiveAction::setUVPotential()
 }
 
 
-SU2QuarkMesonModelEffectiveAction::SU2QuarkMesonModelEffectiveAction(SU2QuarkMesonModelParameters modelParamsAux, OneDimensionalGrid sigmaGridAux)
+SU2QuarkMesonModelEffectiveAction::SU2QuarkMesonModelEffectiveAction(SU2QuarkMesonModelParameters modelParamsAux, OneDimensionalGrid sigmaGridAux, QuarkMesonFlowParameters flowParamsAux)
 {	
 	modelParams = modelParamsAux;
 	sigmaGrid = sigmaGridAux;
+	flowParams = flowParamsAux;
 
 	int N = sigmaGrid.getGridLength();
 
@@ -139,7 +139,7 @@ SU2QuarkMesonModelEffectiveAction::SU2QuarkMesonModelEffectiveAction(SU2QuarkMes
 }
 
 
-void SU2QuarkMesonModelEffectiveAction::solveFlowEqsLPA(QuarkMesonFlowParameters flowParams)
+void SU2QuarkMesonModelEffectiveAction::solveFlowEqsLPA()
 {
 	//parameters
 	const double Lambda = modelParams.getModelCutoff();
@@ -153,7 +153,6 @@ void SU2QuarkMesonModelEffectiveAction::solveFlowEqsLPA(QuarkMesonFlowParameters
 
 
     //auxiliar accumulators
-    int iterativeStepsAux = getNumberIterativeSteps(); //accumulator for the number of iterative steps
     int saveFlowAux = 0; //auxiliar accumulator used to save the flow results
 
 
@@ -178,22 +177,22 @@ void SU2QuarkMesonModelEffectiveAction::solveFlowEqsLPA(QuarkMesonFlowParameters
 
 
         //save flow properties at specific momentum shells
-        if ( flowParams.getSaveFlowEvolution()==true ){ saveFlowPropertiesAtThisMomentumScale(Lambda, flowParams, t, saveFlowAux); }
+        if ( flowParams.getSaveFlowEvolution()==true ){ saveFlowPropertiesAtThisMomentumScale(Lambda, t, saveFlowAux); }
 
 
         //increase the accumulator for the number of iterative steps
-        iterativeStepsAux = iterativeStepsAux + 1;
+		setNumberIterativeSteps( getNumberIterativeSteps() + 1 );
 
 
         //if "displayRKStepsOnConsole" is true, print the current scale and Runge-Kutta step size
         if ( flowParams.getDisplayIterativeStepsOnConsole()==true ){ printf("k = %.15f \t t = %.15f \t dt = %.15f \n", Lambda*exp(t), t, dt); }
     }
-
-    setNumberIterativeSteps(iterativeStepsAux);
+	
+	addExplicitSymmetryBreakingTerm();
 }
 
 
-void SU2QuarkMesonModelEffectiveAction::saveFlowPropertiesAtThisMomentumScale(double Lambda, QuarkMesonFlowParameters &flowParams, double t, int &saveFlowAux)
+void SU2QuarkMesonModelEffectiveAction::saveFlowPropertiesAtThisMomentumScale(double Lambda, double t, int &saveFlowAux)
 {	
 	//convert renormalization time to momentum
 	const double k = Lambda*exp(t);
@@ -438,6 +437,138 @@ void SU2QuarkMesonModelEffectiveAction::addExplicitSymmetryBreakingTerm()
 }
 
 
+void SU2QuarkMesonModelEffectiveAction::logFlowEvolutionToFile(string fileName)
+{	
+	int dataPrecision = 15;
+	int colW = 25;
+
+	std::ofstream fileFlowEvol;
+    fileFlowEvol.open("flowEvolution_"+fileName+".dat", std::fstream::in | std::ofstream::out | std::ios::trunc);
+    fileFlowEvol.precision(dataPrecision);
+
+	fileFlowEvol.width(colW); fileFlowEvol << "k-scale[GeV]";
+	fileFlowEvol.width(colW); fileFlowEvol << "sigma[GeV]";
+    fileFlowEvol.width(colW); fileFlowEvol << "pot[GeV^4]";
+	if( flowParams.getSolveEntropyFlow() ){ fileFlowEvol.width(colW); fileFlowEvol << "entropy[GeV^3]"; }
+	fileFlowEvol << "\n";
+	fileFlowEvol << "\n\n";
+
+	const int flowLength = scaleEvolution.size();
+	const int N = sigmaGrid.getGridLength();
+
+	for (int i = 0; i < flowLength; ++i)
+    {   
+		for (int j = 0; j < N; j++)
+		{	
+			fileFlowEvol.width(colW); fileFlowEvol << scaleEvolution[i];
+			fileFlowEvol.width(colW); fileFlowEvol << sigma[j];
+        	fileFlowEvol.width(colW); fileFlowEvol << potentialEvolution[i][j];
+
+			if( flowParams.getSolveEntropyFlow() ){ fileFlowEvol.width(colW); fileFlowEvol << entropyEvolution[i][j]; }
+
+        	fileFlowEvol << "\n";
+		}
+		fileFlowEvol << "\n\n";
+    }
+
+	fileFlowEvol.close();
+
+}
+
+
+void SU2QuarkMesonModelEffectiveAction::logParametersToFile(string fileName)
+{	
+	int dataPrecision = 15;
+
+	ofstream fileLog;
+    fileLog.open("parameters_"+fileName+".dat", std::fstream::in | std::ofstream::out | std::ios::trunc);
+    fileLog.precision(dataPrecision);
+	
+	const double cutoff = modelParams.getModelCutoff();
+
+	fileLog << "SU2 Quark-Meson model parameters:\n";
+    fileLog << "modelCutoff[GeV] = " << cutoff << "\n";
+	fileLog << "yukawaCoupling = " << modelParams.getYukawaCoupling() << "\n";
+	fileLog << "c2UVPotential/modelCutoff = " << modelParams.getC2UVPotential()/cutoff << "\n";
+	fileLog << "c4UVPotential = " << modelParams.getC4UVPotential() << "\n";
+	fileLog << "c1SymmetryBreaking/modelCutoff^3 = " << modelParams.getC1SymmetryBreaking()/( pow(cutoff,3) ) << "\n";
+	fileLog << "temperature[GeV] = " << modelParams.getTemperature() << "\n";
+	fileLog << "chemicalPotentialUpQuark[GeV] = " << modelParams.getChemicalPotentialUpQuark() << "\n";
+	fileLog << "chemicalPotentialDownQuark[GeV] = " << modelParams.getChemicalPotentialDownQuark() << "\n";
+	
+	fileLog << "\n\n\n";
+
+	fileLog << "OneDimensionalGrid parameters:\n";
+    fileLog << "gridMin[GeV] = " << sigmaGrid.getGridMin() << "\n";
+    fileLog << "gridMax[GeV] = " << sigmaGrid.getGridMax() << "\n";
+	fileLog << "gridLength = " << sigmaGrid.getGridLength() << "\n";
+	fileLog << "gridDelta[GeV] = " << sigmaGrid.getGridDelta() << "\n";
+	fileLog << "DerivativeMethod1D = " << sigmaGrid.toStringDerivativeMethod1D() << "\n";
+
+	fileLog << "\n\n\n";
+
+	fileLog << "Flow parameters:\n";
+    fileLog << "uvMomentumCutoff[GeV] = " << flowParams.getUVMomentumCutoff() << "\n";
+	fileLog << "irMomentumCutoff[GeV] = " << flowParams.getIRMomentumCutoff() << "\n";
+	fileLog << "initialRKStepSize[adimensional] = " << flowParams.getInitialRKStepSize() << "\n";
+	fileLog << "saveFlowEvolution = " << flowParams.getSaveFlowEvolution() << "\n";
+	fileLog << "saveFlowEvolutionAtEachDeltaK[GeV] = " << flowParams.getSaveFlowEvolutionAtEachDeltaK() << "\n";
+	fileLog << "solveEntropyFlow = " << flowParams.getSolveEntropyFlow() << "\n";
+
+	fileLog << "\n\n\n";
+
+	fileLog << "Flow properties:\n";
+	fileLog << "numberIterativeSteps = " << getNumberIterativeSteps() << "\n";
+
+	fileLog.close();
+}
+
+
+void SU2QuarkMesonModelEffectiveAction::logEffectiveActionToFile(string fileName)
+{	
+	/*
+	Explicit symmetry breaking is done after the flow is solved, however this method can be used at any scale.
+	So, here we calculate the potential with explicit chiral symmetry braking for the cases where this method 
+	is called before the infrared is reached.
+	*/
+	addExplicitSymmetryBreakingTerm();
+
+	int dataPrecision = 15;
+	int colW = 25;
+
+    std::ofstream fileSol;
+    fileSol.open("effectiveAction_"+fileName+".dat", std::fstream::in | std::ofstream::out | std::ios::trunc);
+    fileSol.precision(dataPrecision);
+
+	fileSol.width(colW); fileSol << "sigma";
+    fileSol.width(colW); fileSol << "pot";
+	fileSol.width(colW); fileSol << "potSymBroken";
+	if( flowParams.getSolveEntropyFlow() ){ fileSol.width(colW); fileSol << "entropy"; }
+	fileSol << "\n";
+
+	for (int i = 0; i < sigmaGrid.getGridLength(); ++i)
+    {   
+        fileSol.width(colW); fileSol << sigma[i];
+        fileSol.width(colW); fileSol << potential[i];
+		fileSol.width(colW); fileSol << potentialWithSymmetryBreakingTerm[i];
+
+		if( flowParams.getSolveEntropyFlow() ){ fileSol.width(colW); fileSol << entropy[i]; }
+
+        fileSol << "\n";
+    }
+
+	fileSol.close();
+}
+
+
+void SU2QuarkMesonModelEffectiveAction::logAllToFiles(string fileName)
+{	
+	logParametersToFile(fileName);
+	logEffectiveActionToFile(fileName);
+	if( flowParams.getSaveFlowEvolution() ){ logFlowEvolutionToFile(fileName); }
+}
+
+
 void SU2QuarkMesonModelEffectiveAction::printPotentialVsSigmaOnConsole()
 {	
 	const int N = sigmaGrid.getGridLength();
@@ -449,14 +580,234 @@ void SU2QuarkMesonModelEffectiveAction::printPotentialVsSigmaOnConsole()
 }
 
 
-void SU2QuarkMesonModelGrandPotential::numberOfExtrema()
+SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction effectiveAction, InterpolationMethod method)
 { 	
-	vector<double> potential = effectiveAction.getPotential();
+	double temperature = effectiveAction.getModelParams().getTemperature();
+	double chemicalPotentialUpQuark = effectiveAction.getModelParams().getChemicalPotentialUpQuark();
+	double chemicalPotentialDownQuark = effectiveAction.getModelParams().getChemicalPotentialDownQuark();
+	double g = effectiveAction.getModelParams().getYukawaCoupling();
+	
+	Interpolation1DimGSL sigmaVsPotential(method, effectiveAction.getSigmaField(), effectiveAction.getPotential());
+	Interpolation1DimGSL sigmaVsBrokenPotential(method, effectiveAction.getSigmaField(), effectiveAction.getPotentialWithSymmetryBreakingTerm());
+	Interpolation1DimGSL sigmaVsEntropy(method, effectiveAction.getSigmaField(), effectiveAction.getEntropy());
 
-	//vector<double> roots = effectiveAction.getSigmaGrid().extremaDiscretizedFunction( effectiveAction.getPotential() );
-	//cout << roots[0] << "\n";
+	vector<double> sigmaExtrema = sigmaVsBrokenPotential.findRoots1stDerivative(brent, 1E-8);
+	sort(sigmaExtrema.begin(), sigmaExtrema.end());
+	
+	for (int i = 0; i < int(sigmaExtrema.size()); i++)
+	{	
+		SU2QuarkMesonModelActionExtremum sol;
 
+		sol.setTemperature(temperature);
+		sol.setChemicalPotentialUpQuark(chemicalPotentialUpQuark);
+		sol.setChemicalPotentialDownQuark(chemicalPotentialDownQuark);
+		sol.setNumberOfExtrema( int(sigmaExtrema.size()) );
+		
+		if ( sol.getNumberOfExtrema()==1 ){ sol.setBranchIdentifier( singleSolution ); }
+		else
+		{
+			if ( i==0 ){ sol.setBranchIdentifier( lowSolution ); }
+			else if ( i==1 ){ sol.setBranchIdentifier( middleSolution ); }
+			else if ( i==2 ){ sol.setBranchIdentifier( highSolution ); }
+		}
+		
+		sol.setSigmaExtremum(sigmaExtrema[i]);
+		sol.setQuarkMassExtremum(g*sigmaExtrema[i]);
+		sol.setPionCurvMass2Extremum( (sigmaVsPotential.evaluate1stDerivative( sigmaExtrema[i] ))/(sigmaExtrema[i]) );
+		sol.setSigmaCurvMass2Extremum( sigmaVsPotential.evaluate2ndDerivative( sigmaExtrema[i] ) );
+		sol.setGrandPotentialExtremum( sigmaVsBrokenPotential.evaluate( sigmaExtrema[i] ) );
+
+		//Include entropy if calculated
+		if( effectiveAction.getFlowParams().getSolveEntropyFlow() )
+		{	
+			sol.setEntropyExtremum( sigmaVsEntropy.evaluate( sigmaExtrema[i] ) );
+		}
+
+		grandPotential.push_back( sol );
+	}
 }
+
+
+void SU2QuarkMesonModelGrandPotential::addExtrema(vector<SU2QuarkMesonModelActionExtremum> grandPotentialAux)
+{
+	grandPotential.insert(grandPotential.end(), grandPotentialAux.begin(), grandPotentialAux.end());
+}
+	
+
+void SU2QuarkMesonModelGrandPotential::sortBySigma()
+{	
+	sort(
+		grandPotential.begin(), grandPotential.end(), 
+	    [](SU2QuarkMesonModelActionExtremum & a, SU2QuarkMesonModelActionExtremum & b) -> bool
+		{ 	
+			return a.getSigmaExtremum() > b.getSigmaExtremum(); 
+		}
+		);
+}
+
+
+void SU2QuarkMesonModelGrandPotential::sortBySigmaAndUpQuarkChemicalPotentialInTheHighBranch()
+{	
+	sortBySigma();
+	
+	vector<SU2QuarkMesonModelActionExtremum> highBranch;
+	for (int i = 0; i < getLength(); i++)
+	{
+		if ( getExtrema()[i].getBranchIdentifier()==singleSolution )
+		{
+			highBranch.push_back( grandPotential[i] );
+		}
+		else if( getExtrema()[i].getBranchIdentifier()==highSolution )
+		{
+			highBranch.push_back( grandPotential[i] );
+		}
+		else{ break; }	
+	}
+
+	sort(
+		highBranch.begin(), highBranch.end(), 
+	    [](SU2QuarkMesonModelActionExtremum & a, SU2QuarkMesonModelActionExtremum & b) -> bool
+		{ 	
+			//return a->getSigmaExtrema() > b->getSigmaExtrema();
+			return a.getChemicalPotentialUpQuark() < b.getChemicalPotentialUpQuark(); 
+		}
+		);
+
+	grandPotential.erase(grandPotential.begin(),grandPotential.begin()+highBranch.size());	
+	grandPotential.insert(grandPotential.begin(), highBranch.begin(), highBranch.end());
+}
+
+
+void SU2QuarkMesonModelGrandPotential::logGrandPotentialToFile(string fileName)
+{	
+	int dataPrecision = 15;
+	int colW = 25;
+
+    std::ofstream fileGrandPotential;
+    fileGrandPotential.open("grandPotential_"+fileName+".dat", std::fstream::in | std::ofstream::out | std::ios::trunc);
+    fileGrandPotential.precision(dataPrecision);
+
+	fileGrandPotential.width(colW); fileGrandPotential << "T[GeV]";
+    fileGrandPotential.width(colW); fileGrandPotential << "Cpu[GeV]";
+	fileGrandPotential.width(colW); fileGrandPotential << "Cpd[GeV]";
+
+	fileGrandPotential.width(colW); fileGrandPotential << "Nextrema";
+    fileGrandPotential.width(colW); fileGrandPotential << "BranchID";
+	fileGrandPotential.width(colW); fileGrandPotential << "sigma[GeV]";
+
+	fileGrandPotential.width(colW); fileGrandPotential << "Mquark[GeV]";
+    fileGrandPotential.width(colW); fileGrandPotential << "Mpion^2[GeV^2]";
+	fileGrandPotential.width(colW); fileGrandPotential << "Msigma^2[GeV^2]";
+
+	fileGrandPotential.width(colW); fileGrandPotential << "Omega[GeV^4]";
+	fileGrandPotential.width(colW); fileGrandPotential << "Entropy[GeV^3]";
+
+	fileGrandPotential << "\n";
+
+	for (int i = 0; i < getLength(); i++)
+    {   
+        fileGrandPotential.width(colW); fileGrandPotential << getTemperature(i);
+        fileGrandPotential.width(colW); fileGrandPotential << getChemicalPotentialUpQuark(i);
+		fileGrandPotential.width(colW); fileGrandPotential << getChemicalPotentialDownQuark(i);
+		
+		fileGrandPotential.width(colW); fileGrandPotential << getNumberOfExtrema(i);
+		fileGrandPotential.width(colW); fileGrandPotential << getBranchIdentifier(i);
+		fileGrandPotential.width(colW); fileGrandPotential << getSigmaExtremum(i);
+
+		fileGrandPotential.width(colW); fileGrandPotential << getQuarkMassExtremum(i);
+		fileGrandPotential.width(colW); fileGrandPotential << getPionCurvMass2Extremum(i);
+		fileGrandPotential.width(colW); fileGrandPotential << getSigmaCurvMass2Extremum(i);
+
+		fileGrandPotential.width(colW); fileGrandPotential << getGrandPotentialExtremum(i);
+		fileGrandPotential.width(colW); fileGrandPotential << getEntropyExtremum(i);
+
+        fileGrandPotential << "\n";
+    }
+
+	fileGrandPotential.close();
+}
+
+
+SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationMethod method, int numberThreads, double temperature, vector<double> cpUpQuark, vector<double> cpDownQuark)
+{	
+	if( int(cpUpQuark.size())!=int(cpDownQuark.size()) )
+	{ 
+		cout << "The size of the lists of chemical potentials for the up and down quarks are not the same!";
+		abort();
+	}
+
+	#pragma omp parallel num_threads(numberThreads)
+	{
+		SU2QuarkMesonModelGrandPotential grandPotFixedTempPrivate;
+		#pragma omp for nowait
+		for (int i = 0; i < int(cpUpQuark.size()); i++)
+		{
+			//quark-meson model parameters
+			double Lambda = modelParams.getModelCutoff();
+			double gS = modelParams.getYukawaCoupling();
+			double m = modelParams.getC2UVPotential();
+			double lambda = modelParams.getC4UVPotential();
+			double c = modelParams.getC1SymmetryBreaking();
+			SU2QuarkMesonModelParameters modelParamsAux(Lambda, gS, m, lambda, c, temperature, cpUpQuark[i], cpDownQuark[i]);	
+
+			SU2QuarkMesonModelEffectiveAction action(modelParamsAux, sigmaGrid, flowParams);
+			action.solveFlowEqsLPA();
+
+			SU2QuarkMesonModelGrandPotential grandPot(action, method);
+
+			grandPotFixedTempPrivate.addExtrema( grandPot.getExtrema() );
+		}
+
+		#pragma omp critical
+		{
+			addExtrema( grandPotFixedTempPrivate.getExtrema() );
+		}
+	}
+
+	//sort the calculations
+	sortBySigmaAndUpQuarkChemicalPotentialInTheHighBranch();
+}
+
+
+void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationMethod method, int numberThreads, double temperature, vector<double> &cpQuark)
+{	
+	sort(cpQuark.begin(), cpQuark.end());
+	SU2QuarkMesonModelGrandPotential grandPotFixedTemp(modelParams, sigmaGrid, flowParams, method, numberThreads, temperature, cpQuark, cpQuark);
+
+	//print results in the screen
+	for (int i = 0; i < grandPotFixedTemp.getLength(); i++)
+	{	
+		printf("%.8f\t", grandPotFixedTemp.getTemperature(i));
+		printf("%.8f\t", grandPotFixedTemp.getChemicalPotentialUpQuark(i));
+		printf("%.8f\t", grandPotFixedTemp.getChemicalPotentialDownQuark(i));
+		printf("%i\t", grandPotFixedTemp.getNumberOfExtrema(i));
+		printf("%i\t", grandPotFixedTemp.getBranchIdentifier(i));
+		printf("%.8f\t", grandPotFixedTemp.getSigmaExtremum(i));
+		
+		printf("\n");
+	}
+
+	//save results to file
+	double cpMin = cpQuark[0];
+	double cpMax = cpQuark[int(cpQuark.size())];
+	string fileName = "T"+to_string(temperature)+"_CpMin"+to_string(cpMin)+"_CpMax"+to_string(cpMax);
+	grandPotFixedTemp.logGrandPotentialToFile(fileName);
+}
+
+
+void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationMethod method, int numberThreads, double temperature, double cpQuarkMin, double cpQuarkMax, int N)
+{	
+	vector<double> cpQuark;
+
+	double deltaCpQuark = (cpQuarkMax-cpQuarkMin)/( N-1 );
+	for (int i = 0; i < N; i++)
+	{
+		cpQuark.push_back( cpQuarkMin + i*deltaCpQuark );
+	}
+
+	runPhaseDiagramAtFixedTemperature(modelParams, sigmaGrid, flowParams, method, numberThreads, temperature, cpQuark);
+}
+
 
 
 

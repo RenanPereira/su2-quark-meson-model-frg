@@ -26,6 +26,16 @@ private:
 	
 public:
 	DifferentiationMethod1D getDerivativeMethod1D(){ return derivativeMethod1D; }
+	string toStringDerivativeMethod1D()
+	{ 	
+		string methodName = "";
+		if     ( derivativeMethod1D==NONE ){ methodName="NONE"; }
+		else if( derivativeMethod1D==FiniteDifferences3PointRule ){ methodName="FiniteDifferences3PointRule"; }
+		else if( derivativeMethod1D==FiniteDifferences5PointRule ){ methodName="FiniteDifferences5PointRule"; }
+		else if( derivativeMethod1D==FiniteDifferences7PointRule ){ methodName="FiniteDifferences7PointRule"; }
+		else if( derivativeMethod1D==FiniteDifferences9PointRule ){ methodName="FiniteDifferences9PointRule"; }
+		return methodName; 
+	}
 
 	OneDimensionalGrid(){};
 	OneDimensionalGrid(double , double , int );

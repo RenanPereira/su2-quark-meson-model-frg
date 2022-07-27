@@ -31,11 +31,13 @@ int main(void)
 	double m = 0.969*Lambda;
 	double lambda = 0.001;
 	double c = 0.00175*pow(Lambda,3);
-	double temp = 0.010;
+	double temp = 0.080;
 	double cpu = 0.0;
 	double cpd = 0.0;
+	temp = 0.020;
+	cpu = 0.3458;
+	cpd = 0.3458;
 	SU2QuarkMesonModelParameters qmParams(Lambda, gS, m, lambda, c, temp, cpu, cpd);
-
 
 	//grid parameters
 	double sMin = 0.002;
@@ -43,41 +45,67 @@ int main(void)
 	int Ns = 80;
 	OneDimensionalGrid gridParams(sMin, sMax, Ns, FiniteDifferences5PointRule);
 
+	//flow parameters
+	double kUV = Lambda;
+	double kIR = 0.080;
+	QuarkMesonFlowParameters flowParams(kUV, kIR);
 
 	//create action
-	SU2QuarkMesonModelEffectiveAction action(qmParams, gridParams);
+	SU2QuarkMesonModelEffectiveAction action(qmParams, gridParams, flowParams);
+	action.printPotentialVsSigmaOnConsole();
+	action.solveFlowEqsLPA();
+	
+	//action.logAllToFiles("configOG");
+	
 	action.printPotentialVsSigmaOnConsole();
 
-	cout << "\n";
+	
+	SU2QuarkMesonModelGrandPotential grandPotential(action);
+	vector<SU2QuarkMesonModelActionExtremum> extrema = grandPotential.getExtrema();
+	cout << extrema.size() << "\n";
+	for (int i = 0; i < int(extrema.size()); i++)
+	{
+		cout << extrema[i].temperature << "\t";
+		cout << extrema[i].chemicalPotentialUpQuark << "\t";
+		cout << extrema[i].chemicalPotentialDownQuark << "\t";
+		cout << extrema[i].numberOfExtrema << "\t";
+		cout << extrema[i].sigmaExtrema << "\t";
+		cout << "\n";
+	}
+*/
 
+
+	
+	////////////////////////////////////////////////////////
+
+	//model parameters
+	double Lambda = 1.0;
+	double gS = 4.2;
+	double m = 0.969*Lambda;
+	double lambda = 0.001;
+	double c = 0.00175*pow(Lambda,3);
+	SU2QuarkMesonModelParameters qmParams(Lambda, gS, m, lambda, c, 0.0, 0.0, 0.0);	
+
+	//grid parameters
+	double sMin = 0.002;
+	double sMax = 0.122;
+	int Ns = 80;
+	OneDimensionalGrid gridParams(sMin, sMax, Ns, FiniteDifferences5PointRule);
 
 	//flow parameters
 	double kUV = Lambda;
 	double kIR = 0.080;
 	QuarkMesonFlowParameters flowParams(kUV, kIR);
 
-	cout << action.getNumberIterativeSteps() << "\n";
 
-	action.solveFlowEqsLPA(flowParams);
-
-	cout << action.getNumberIterativeSteps() << "\n";
-
-	cout << "\n";
-
-	action.addExplicitSymmetryBreakingTerm();
-
-	action.printPotentialVsSigmaOnConsole();
-
-	cout << "\n";
-
-	SU2QuarkMesonModelGrandPotential grandPotential(action);
-
-	grandPotential.numberOfExtrema();
-	*/
-
-
-
-
+	double temperature = 0.035;
+	double cpMin = 0.3475;//0.3458-0.01;//0.325
+	double cpMax = 0.3500;//0.3458+0.01;//0.330
+	int numberCp = 7;
+	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, cpMin, cpMax, numberCp);
+	//vector<double> chemicalPotentials = { 0.347, 0.348, 0.349 };
+	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials);
+	//SU2QuarkMesonModelGrandPotential grandPotFixedTemp(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials, chemicalPotentials);
 
 	//STOP CLOCK AND PRINT RUN TIME
     double stop_s = omp_get_wtime();
