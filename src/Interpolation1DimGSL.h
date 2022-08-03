@@ -79,9 +79,9 @@ public:
     double evaluate2ndDerivative(double );
     double evaluateIntegral(double , double );
     
-    vector<double> findRoots(rootFindingMethod, double );
-    vector<double> findRoots1stDerivative(rootFindingMethod , double );
-    vector<double> findRoots2ndDerivative(rootFindingMethod , double );
+    vector<double> findRoots(RootFindingMethod, double );
+    vector<double> findRoots1stDerivative(RootFindingMethod , double );
+    vector<double> findRoots2ndDerivative(RootFindingMethod , double );
     
     void tests(OneVariableFunction );
 };

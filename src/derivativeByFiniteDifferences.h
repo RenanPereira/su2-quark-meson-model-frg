@@ -1,6 +1,8 @@
 #ifndef DERIVATIVEBYFINITEDIFFERENCES_H
 #define DERIVATIVEBYFINITEDIFFERENCES_H
 
+#include <vector>
+
 using namespace std;
 
 vector<double> calculate1stDerivative3PointRule(const double , const int , vector<double> &);

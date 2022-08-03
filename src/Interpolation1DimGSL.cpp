@@ -195,7 +195,7 @@ double Interpolation1DimGSL::evaluateIntegral(double a, double b)
 }
 
 
-vector<double> Interpolation1DimGSL::findRoots(rootFindingMethod methodAux, double precision)
+vector<double> Interpolation1DimGSL::findRoots(RootFindingMethod methodAux, double precision)
 {	
 	const int N = interpolationSize;
 	
@@ -222,7 +222,7 @@ vector<double> Interpolation1DimGSL::findRoots(rootFindingMethod methodAux, doub
 }
 
 
-vector<double> Interpolation1DimGSL::findRoots1stDerivative(rootFindingMethod methodAux, double precision)
+vector<double> Interpolation1DimGSL::findRoots1stDerivative(RootFindingMethod methodAux, double precision)
 {	
 	const int N = interpolationSize;
 	
@@ -253,7 +253,7 @@ vector<double> Interpolation1DimGSL::findRoots1stDerivative(rootFindingMethod me
 }
 
 
-vector<double> Interpolation1DimGSL::findRoots2ndDerivative(rootFindingMethod methodAux, double precision)
+vector<double> Interpolation1DimGSL::findRoots2ndDerivative(RootFindingMethod methodAux, double precision)
 {	
 	const int N = interpolationSize;
 	

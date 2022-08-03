@@ -3,12 +3,12 @@
 
 #include <gsl/gsl_vector.h>
 
-enum multiRootFindingMethod { hybrids, hybrid, dnewton, broyden };
+enum MultiRootFindingMethod { hybrids, hybrid, dnewton, broyden };
 
-void multiDimensionalRootFind(int , double , double* , void* , int (const gsl_vector*, void*, gsl_vector*), multiRootFindingMethod );
+void multiDimensionalRootFind(int , double , double* , void* , int (const gsl_vector*, void*, gsl_vector*), MultiRootFindingMethod );
 
-enum rootFindingMethod { brent, bisection, falsepos };
+enum RootFindingMethod { brent, bisection, falsepos };
 
-double OneDimensionalRootFind(double , double , double , void* , double placeholder_f (double, void*), rootFindingMethod );
+double OneDimensionalRootFind(double , double , double , void* , double placeholder_f (double, void*), RootFindingMethod );
 
 #endif

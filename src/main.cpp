@@ -107,6 +107,16 @@ int main(void)
 	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials);
 	//SU2QuarkMesonModelGrandPotential grandPotFixedTemp(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials, chemicalPotentials);
 
+	SU2QuarkMesonModelGrandPotential grandPotFixedTemp("grandPotential_T0.020000_CpMin0.342000_CpMax0.348000.dat");
+/*
+	cout << grandPotFixedTemp.calculateUpQuarkChemicalPotentialOfPhaseTransitionAtFixedTemperature(akima, brent, 1E-7) << "\n";
+	vector<double> aux = grandPotFixedTemp.calculateUpQuarkChemicalPotentialOfSpinodalsAtFixedTemperature(akima, brent, 1E-7);
+	for (int i = 0; i < int(aux.size()); i++)
+	{
+		cout << aux[i] << "\n";
+	}
+*/
+
 	//STOP CLOCK AND PRINT RUN TIME
     double stop_s = omp_get_wtime();
     double run_time = (stop_s-start_s);

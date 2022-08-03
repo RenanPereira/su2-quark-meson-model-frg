@@ -5,13 +5,10 @@
 #include <vector>
 #include <omp.h>
 #include <algorithm>
-#include "su2QuarkMesonModel.h"
+#include "SU2QuarkMesonModelFlowEquations.h"
 #include "effectiveAction.h"
 
 using namespace std;
-
-
-void modifyVariable(double &oldValue, double newValue){ oldValue = newValue; }
 
 
 vector<double> vectorFromSet(vector<vector<double>*> setOfVectors, const int index)
@@ -580,6 +577,16 @@ void SU2QuarkMesonModelEffectiveAction::printPotentialVsSigmaOnConsole()
 }
 
 
+branchIdentifier identifySolution(int a)
+{
+	if	    (a==0){ return singleSolution; }
+	else if (a==1){ return highSolution; }
+	else if (a==2){ return middleSolution; }
+	else if (a==3){ return lowSolution; }
+	else{ cout << "No such type of branch exists!"; abort(); }
+}
+
+
 SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction effectiveAction, InterpolationMethod method)
 { 	
 	double temperature = effectiveAction.getModelParams().getTemperature();
@@ -789,7 +796,7 @@ void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams,
 
 	//save results to file
 	double cpMin = cpQuark[0];
-	double cpMax = cpQuark[int(cpQuark.size())];
+	double cpMax = cpQuark[int(cpQuark.size())-1];
 	string fileName = "T"+to_string(temperature)+"_CpMin"+to_string(cpMin)+"_CpMax"+to_string(cpMax);
 	grandPotFixedTemp.logGrandPotentialToFile(fileName);
 }
@@ -809,5 +816,41 @@ void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams,
 }
 
 
+SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(string fileName)
+{	
+	double col[11];
 
+    std::ifstream cin(fileName);
+    std::string line;
+    int lineCounter = 0; //line number counter
+    while (std::getline(cin, line)) 
+    {
+        std::istringstream ss(line);
+        
+		if( lineCounter>0 )
+		{	
+			ss >> col[0] >> col[1] >> col[2] >> col[3] >> col[4] >> col[5] >> col[6] >> col[7] >> col[8] >> col[9] >> col[10];
+		
+			SU2QuarkMesonModelActionExtremum actionExtremum;
+			actionExtremum.setTemperature(col[0]);
+			actionExtremum.setChemicalPotentialUpQuark(col[1]);
+			actionExtremum.setChemicalPotentialDownQuark(col[2]);
+			actionExtremum.setNumberOfExtrema(col[3]);
+			actionExtremum.setBranchIdentifier( identifySolution(int(col[4])) );
+			actionExtremum.setSigmaExtremum(col[5]);
+			actionExtremum.setQuarkMassExtremum(col[6]);
+			actionExtremum.setPionCurvMass2Extremum(col[7]);
+			actionExtremum.setSigmaCurvMass2Extremum(col[8]);
+			actionExtremum.setGrandPotentialExtremum(col[9]);
+			actionExtremum.setEntropyExtremum(col[10]);
 
+			vector<SU2QuarkMesonModelActionExtremum> actionExtremumAux;
+			actionExtremumAux.push_back( actionExtremum );
+
+			addExtrema( actionExtremumAux );
+		}
+
+        lineCounter = lineCounter + 1;
+    }
+    cin.close();
+}

@@ -7,7 +7,6 @@
 
 using namespace std;
 
-void modifyVariable(double &, double );
 
 vector<double> vectorFromSet(vector<vector<double>*> , const int );
 
@@ -157,6 +156,10 @@ public:
 
 enum branchIdentifier { singleSolution, highSolution, middleSolution, lowSolution };
 
+
+branchIdentifier identifySolution(int );
+
+
 class SU2QuarkMesonModelActionExtremum
 {
 private:
@@ -214,6 +217,7 @@ public:
 	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction , InterpolationMethod );
 	SU2QuarkMesonModelGrandPotential(vector<SU2QuarkMesonModelActionExtremum> grandPotentialAux){ grandPotential = grandPotentialAux; }
 	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , double , vector<double> , vector<double> );
+	SU2QuarkMesonModelGrandPotential(string );
 	
 	vector<SU2QuarkMesonModelActionExtremum> getExtrema(){ return grandPotential; }
 	SU2QuarkMesonModelActionExtremum getExtremum(int i){ return grandPotential[i]; }
@@ -243,6 +247,7 @@ public:
 
 void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , double , vector<double> &);
 void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , double , double , double , int );
+
 
 #endif
 

@@ -1,5 +1,4 @@
 #include <cmath>
-#include <vector>
 #include "derivativeByFiniteDifferences.h"
 
 using namespace std;

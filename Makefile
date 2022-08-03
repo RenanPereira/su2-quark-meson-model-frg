@@ -3,8 +3,8 @@ SHELL := /bin/bash
 CXX = g++ -O3 -std=c++11 -fopenmp
 #CXX = g++ -Wall -Wextra -Wfloat-equal -Wundef -Wlogical-op -Wmissing-declarations -Wredundant-decls -Wshadow -std=c++11 -fopenmp
 
-DEPS = src/derivativeByFiniteDifferences.h src/OneDimensionalGrid.h src/su2QuarkMesonModel.h src/effectiveAction.h src/rootSolverGSL.h src/Interpolation1DimGSL.h src/OneVariableFunction.h
-OBJ =  obj/main.o obj/derivativeByFiniteDifferences.o obj/OneDimensionalGrid.o obj/su2QuarkMesonModel.o obj/effectiveAction.o obj/rootSolverGSL.o obj/Interpolation1DimGSL.o obj/OneVariableFunction.o
+DEPS = src/derivativeByFiniteDifferences.h src/OneDimensionalGrid.h src/SU2QuarkMesonModelFlowEquations.h src/effectiveAction.h src/rootSolverGSL.h src/Interpolation1DimGSL.h src/OneVariableFunction.h src/SU2QuarkMesonModelPhaseDiagram.h
+OBJ =  obj/main.o obj/derivativeByFiniteDifferences.o obj/OneDimensionalGrid.o obj/SU2QuarkMesonModelFlowEquations.o obj/effectiveAction.o obj/rootSolverGSL.o obj/Interpolation1DimGSL.o obj/OneVariableFunction.o obj/SU2QuarkMesonModelPhaseDiagram.o
 
 
 obj/%.o: src/%.cpp $(DEPS)

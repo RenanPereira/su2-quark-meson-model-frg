@@ -7,7 +7,7 @@ using namespace std;
 
 
 //Multi-dimensional root-finding
-void multiDimensionalRootFind(int n_eqs, double precision, double* x_init, void* params, int placeholder_f(const gsl_vector*, void*, gsl_vector*), multiRootFindingMethod method)
+void multiDimensionalRootFind(int n_eqs, double precision, double* x_init, void* params, int placeholder_f(const gsl_vector*, void*, gsl_vector*), MultiRootFindingMethod method)
 {
 	//set number of equations
 	const size_t dim = n_eqs;
@@ -71,7 +71,7 @@ void multiDimensionalRootFind(int n_eqs, double precision, double* x_init, void*
 
 
 //One-dimensional root-finding
-double OneDimensionalRootFind(double precision, double x_low, double x_high, void* params, double placeholder_f (double, void*), rootFindingMethod method)
+double OneDimensionalRootFind(double precision, double x_low, double x_high, void* params, double placeholder_f (double, void*), RootFindingMethod method)
 {	
 	gsl_function F;
     F.function = placeholder_f;

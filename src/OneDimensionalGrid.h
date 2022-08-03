@@ -1,6 +1,8 @@
 #ifndef ONEDIMENSIONALGRID_H
 #define ONEDIMENSIONALGRID_H
 
+#include <vector>
+
 using namespace std;
 
 

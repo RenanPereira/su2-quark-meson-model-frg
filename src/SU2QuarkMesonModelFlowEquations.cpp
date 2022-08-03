@@ -1,5 +1,5 @@
 #include <cmath>
-#include "su2QuarkMesonModel.h"
+#include "SU2QuarkMesonModelFlowEquations.h"
 
 using namespace std;
 
