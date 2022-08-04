@@ -34,12 +34,28 @@ bool SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::checkNumberOf3Solutions()
     return test;
 }
 
-/*
-SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(string )
+
+SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelGrandPotential grandPotentialAux, InterpolationMethod method)
 {
     //check if temperature is fixed
+    checkIfTemperatureIsFixed();
+
+    grandPotential = grandPotentialAux;
+
+    interpolationMethodAux = method;
 }
-*/
+
+
+SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(string fileName, InterpolationMethod method)
+{
+    //check if temperature is fixed
+    checkIfTemperatureIsFixed();
+
+    grandPotential = SU2QuarkMesonModelGrandPotential(fileName);
+
+    interpolationMethodAux = method;
+}
+
 
 double SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::calculateUpQuarkChemicalPotentialOfPhaseTransition()
 {

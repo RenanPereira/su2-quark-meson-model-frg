@@ -2,7 +2,8 @@
 #define SU2QUARKMESONMODELPHASEDIAGRAM_H
 
 #include <vector>
-#include "effectiveAction.h"
+#include "SU2QuarkMesonModelEffectiveAction.h"
+#include "SU2QuarkMesonModelGrandPotential.h"
 
 using namespace std;
 
@@ -15,10 +16,11 @@ private:
 	double rootFindingPrecision = 1E-8;
 
 public:
-	SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelGrandPotential );
-	SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(string );
+	SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelGrandPotential , InterpolationMethod );
+	SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(string , InterpolationMethod );
 
-	void setInterpolationMethod(InterpolationMethod method){ interpolationMethodAux = method; }
+	void setRootFindingMethod(RootFindingMethod method){ rootFindingMethodAux = method; }
+	void setRootFindingPrecision(double precision){ rootFindingPrecision = precision; }
 
 	void checkIfTemperatureIsFixed();
 	bool checkNumberOf3Solutions();

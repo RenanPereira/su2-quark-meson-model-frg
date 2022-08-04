@@ -11,10 +11,12 @@
 #include <omp.h>
 #include <algorithm>
 #include "OneDimensionalGrid.h"
-#include "effectiveAction.h"
+#include "SU2QuarkMesonModelEffectiveAction.h"
 #include "OneVariableFunction.h"
 #include "rootSolverGSL.h"
 #include "Interpolation1DimGSL.h"
+#include "SU2QuarkMesonModelGrandPotential.h"
+#include "SU2QuarkMesonModelPhaseDiagram.h"
 
 using namespace std;
 
@@ -107,15 +109,16 @@ int main(void)
 	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials);
 	//SU2QuarkMesonModelGrandPotential grandPotFixedTemp(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials, chemicalPotentials);
 
-	SU2QuarkMesonModelGrandPotential grandPotFixedTemp("grandPotential_T0.020000_CpMin0.342000_CpMax0.348000.dat");
-/*
-	cout << grandPotFixedTemp.calculateUpQuarkChemicalPotentialOfPhaseTransitionAtFixedTemperature(akima, brent, 1E-7) << "\n";
-	vector<double> aux = grandPotFixedTemp.calculateUpQuarkChemicalPotentialOfSpinodalsAtFixedTemperature(akima, brent, 1E-7);
+	//SU2QuarkMesonModelGrandPotential grandPotFixedTemp("grandPotential_T0.020000_CpMin0.342000_CpMax0.348000.dat");
+	
+	SU2QuarkMesonModelPhaseDiagramAtFixedTemperature grandPot("grandPotential_T0.020000_CpMin0.342000_CpMax0.348000.dat", akima);
+	cout << grandPot.calculateUpQuarkChemicalPotentialOfPhaseTransition() << "\n";
+	vector<double> aux = grandPot.calculateUpQuarkChemicalPotentialOfSpinodals();
 	for (int i = 0; i < int(aux.size()); i++)
 	{
 		cout << aux[i] << "\n";
 	}
-*/
+
 
 	//STOP CLOCK AND PRINT RUN TIME
     double stop_s = omp_get_wtime();
