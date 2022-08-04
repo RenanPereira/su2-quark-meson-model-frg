@@ -127,12 +127,11 @@ SU2QuarkMesonModelEffectiveAction::SU2QuarkMesonModelEffectiveAction(SU2QuarkMes
 	potential.assign(N, 0);
 	setUVPotential();
 
-	//set entropy field in vector
-	entropy.assign(N, 0);
-
 	//set potential field in vector
 	potentialWithSymmetryBreakingTerm.assign(N, 0);
 
+	//set potential temperature derivative field in vector
+	dTPotential.assign(N, 0);
 }
 
 
@@ -161,13 +160,13 @@ void SU2QuarkMesonModelEffectiveAction::solveFlowEqsLPA()
 
 
 		//solve the flow equations using the Runge-Kutta method
-		if ( flowParams.getSolveEntropyFlow() == true )
+		if ( flowParams.getSolveDTPotentialFlow() == true )
 		{
-			calculateNextStepFromRK4PotentialEntropy(t, dt, potential, entropy);
+			calculateNextStepFromRK4(t, dt, potential, dTPotential);
 		}
 		else
 		{
-			calculateNextStepFromRK4Potential(t, dt, potential);
+			calculateNextStepFromRK4(t, dt, potential);
 		}
 
         t = tStep(t, dt);
@@ -198,7 +197,7 @@ void SU2QuarkMesonModelEffectiveAction::saveFlowPropertiesAtThisMomentumScale(do
     {	
         scaleEvolution.push_back( k );
         potentialEvolution.push_back( potential );
-        if ( flowParams.getSolveEntropyFlow() == true ){ entropyEvolution.push_back( entropy ); }
+		if ( flowParams.getSolveDTPotentialFlow() == true ){ dTPotentialEvolution.push_back( dTPotential ); }
         
         saveFlowAux = saveFlowAux + 1;
     }
@@ -273,7 +272,7 @@ double SU2QuarkMesonModelEffectiveAction::optimalStepYokota(double t, double dt)
 }
 
 
-void SU2QuarkMesonModelEffectiveAction::calculateNextStepFromRK4Potential(double t, double dt, vector<double> &U)
+void SU2QuarkMesonModelEffectiveAction::calculateNextStepFromRK4(double t, double dt, vector<double> &U)
 {
 	const int N = sigmaGrid.getGridLength();
 
@@ -287,10 +286,10 @@ void SU2QuarkMesonModelEffectiveAction::calculateNextStepFromRK4Potential(double
 	vector<double> k3U(N,0);
 	vector<double> k4U(N,0);
 
-	calculateRHSFlowEqsPotential(tStep(t, c1*dt), vectorSum(U, c1*dt, k1U), k1U);
-	calculateRHSFlowEqsPotential(tStep(t, c2*dt), vectorSum(U, c2*dt, k1U), k2U);
-	calculateRHSFlowEqsPotential(tStep(t, c3*dt), vectorSum(U, c3*dt, k2U), k3U);
-	calculateRHSFlowEqsPotential(tStep(t, c4*dt), vectorSum(U, c4*dt, k3U), k4U);
+	calculateRHSFlowEqs(tStep(t, c1*dt), vectorSum(U, c1*dt, k1U), k1U);
+	calculateRHSFlowEqs(tStep(t, c2*dt), vectorSum(U, c2*dt, k1U), k2U);
+	calculateRHSFlowEqs(tStep(t, c3*dt), vectorSum(U, c3*dt, k2U), k3U);
+	calculateRHSFlowEqs(tStep(t, c4*dt), vectorSum(U, c4*dt, k3U), k4U);
 
 	for (int i = 0; i < N; ++i)
     {
@@ -299,7 +298,7 @@ void SU2QuarkMesonModelEffectiveAction::calculateNextStepFromRK4Potential(double
 }
 
 
-void SU2QuarkMesonModelEffectiveAction::calculateNextStepFromRK4PotentialEntropy(double t, double dt, vector<double> &U, vector<double> &S)
+void SU2QuarkMesonModelEffectiveAction::calculateNextStepFromRK4(double t, double dt, vector<double> &U, vector<double> &S)
 {
 	const int N = sigmaGrid.getGridLength();
 
@@ -318,10 +317,10 @@ void SU2QuarkMesonModelEffectiveAction::calculateNextStepFromRK4PotentialEntropy
 	vector<double> k3S(N,0);
 	vector<double> k4S(N,0);
 
-	calculateRHSFlowEqsPotentialEntropy(tStep(t, c1*dt), vectorSum(U, c1*dt, k1U), k1U, vectorSum(S, c1*dt, k1S), k1S);
-	calculateRHSFlowEqsPotentialEntropy(tStep(t, c2*dt), vectorSum(U, c2*dt, k1U), k2U, vectorSum(S, c2*dt, k1S), k2S);
-	calculateRHSFlowEqsPotentialEntropy(tStep(t, c3*dt), vectorSum(U, c3*dt, k2U), k3U, vectorSum(S, c3*dt, k2S), k3S);
-	calculateRHSFlowEqsPotentialEntropy(tStep(t, c4*dt), vectorSum(U, c4*dt, k3U), k4U, vectorSum(S, c4*dt, k3S), k4S);
+	calculateRHSFlowEqs(tStep(t, c1*dt), vectorSum(U, c1*dt, k1U), k1U, vectorSum(S, c1*dt, k1S), k1S);
+	calculateRHSFlowEqs(tStep(t, c2*dt), vectorSum(U, c2*dt, k1U), k2U, vectorSum(S, c2*dt, k1S), k2S);
+	calculateRHSFlowEqs(tStep(t, c3*dt), vectorSum(U, c3*dt, k2U), k3U, vectorSum(S, c3*dt, k2S), k3S);
+	calculateRHSFlowEqs(tStep(t, c4*dt), vectorSum(U, c4*dt, k3U), k4U, vectorSum(S, c4*dt, k3S), k4S);
 
 	for (int i = 0; i < N; ++i)
     {
@@ -331,7 +330,7 @@ void SU2QuarkMesonModelEffectiveAction::calculateNextStepFromRK4PotentialEntropy
 }
 
 
-void SU2QuarkMesonModelEffectiveAction::calculateRHSFlowEqsPotential(double t, vector<double> U, vector<double> &rhsU)
+void SU2QuarkMesonModelEffectiveAction::calculateRHSFlowEqs(double t, vector<double> U, vector<double> &rhsU)
 {	
 	//necessary grid parameters
 	const int N = sigmaGrid.getGridLength();
@@ -375,7 +374,7 @@ void SU2QuarkMesonModelEffectiveAction::calculateRHSFlowEqsPotential(double t, v
 }
 
 
-void SU2QuarkMesonModelEffectiveAction::calculateRHSFlowEqsPotentialEntropy(double t, vector<double> U, vector<double> &rhsU, vector<double> S, vector<double> &rhsS)
+void SU2QuarkMesonModelEffectiveAction::calculateRHSFlowEqs(double t, vector<double> U, vector<double> &rhsU, vector<double> DTU, vector<double> &rhsDTU)
 {	
 	//necessary grid parameters
 	const int N = sigmaGrid.getGridLength();
@@ -390,29 +389,29 @@ void SU2QuarkMesonModelEffectiveAction::calculateRHSFlowEqsPotentialEntropy(doub
 	//convert renormalization time to momentum
 	const double k = Lambda*exp(t);
 
-	//calculate potential derivatives
-	vector<double> dUdsigma = sigmaGrid.calculate1stDerivative(U);
-	vector<double> d2Udsigma2 = sigmaGrid.calculate2ndDerivative(U);
+	//calculate potential derivatives with respect to sigma
+	vector<double> dsigmaU = sigmaGrid.calculate1stDerivative(U);
+	vector<double> dsigma2U = sigmaGrid.calculate2ndDerivative(U);
 
-	//calculate entropy derivatives
-	vector<double> dSdsigma = sigmaGrid.calculate1stDerivative(S);
-	vector<double> d2Sdsigma2 = sigmaGrid.calculate2ndDerivative(S);
+	//calculate temperature derivative potential derivatives with respect to sigma
+	vector<double> dsigmaDTU = sigmaGrid.calculate1stDerivative(DTU);
+	vector<double> dsigma2DTU = sigmaGrid.calculate2ndDerivative(DTU);
 
 	if ( T>0 )
 	{
 		for (int i = 0; i < N; ++i)
 		{
-			double Esigma = su2QuarkMesonModelEnergySigma(k, d2Udsigma2[i]);
-			double Epion = su2QuarkMesonModelEnergyPion(k, sigma[i], dUdsigma[i]);
+			double Esigma = su2QuarkMesonModelEnergySigma(k, dsigma2U[i]);
+			double Epion = su2QuarkMesonModelEnergyPion(k, sigma[i], dsigmaU[i]);
 			double Equark = su2QuarkMesonModelEnergyQuark(k, sigma[i], gS);
 
 			rhsU[i] = su2QuarkMesonModelRHSFlowEqPotential(T, cpu, cpd, k, Esigma, Epion, Equark);
-			rhsS[i] = su2QuarkMesonModelRHSFlowEqEntropy(T, cpu, cpd, k, Esigma, Epion, Equark, sigma[i], dSdsigma[i], d2Sdsigma2[i]);
+			rhsDTU[i] = 0;
 		}
 	}
 	else
 	{
-		cout << "No alternative to the finite temperature flow equation for the entropy is found!\n"; 
+		cout << "No alternative to the finite temperature flow equation for the derivative of the potential w.r.t. temperature is found!\n"; 
 		abort();
 	}
 }
@@ -446,7 +445,7 @@ void SU2QuarkMesonModelEffectiveAction::logFlowEvolutionToFile(string fileName)
 	fileFlowEvol.width(colW); fileFlowEvol << "k-scale[GeV]";
 	fileFlowEvol.width(colW); fileFlowEvol << "sigma[GeV]";
     fileFlowEvol.width(colW); fileFlowEvol << "pot[GeV^4]";
-	if( flowParams.getSolveEntropyFlow() ){ fileFlowEvol.width(colW); fileFlowEvol << "entropy[GeV^3]"; }
+	if( flowParams.getSolveDTPotentialFlow() ){ fileFlowEvol.width(colW); fileFlowEvol << "dTPot[GeV^3]"; }
 	fileFlowEvol << "\n";
 	fileFlowEvol << "\n\n";
 
@@ -461,7 +460,7 @@ void SU2QuarkMesonModelEffectiveAction::logFlowEvolutionToFile(string fileName)
 			fileFlowEvol.width(colW); fileFlowEvol << sigma[j];
         	fileFlowEvol.width(colW); fileFlowEvol << potentialEvolution[i][j];
 
-			if( flowParams.getSolveEntropyFlow() ){ fileFlowEvol.width(colW); fileFlowEvol << entropyEvolution[i][j]; }
+			if( flowParams.getSolveDTPotentialFlow() ){ fileFlowEvol.width(colW); fileFlowEvol << dTPotentialEvolution[i][j]; }
 
         	fileFlowEvol << "\n";
 		}
@@ -510,7 +509,7 @@ void SU2QuarkMesonModelEffectiveAction::logParametersToFile(string fileName)
 	fileLog << "initialRKStepSize[adimensional] = " << flowParams.getInitialRKStepSize() << "\n";
 	fileLog << "saveFlowEvolution = " << flowParams.getSaveFlowEvolution() << "\n";
 	fileLog << "saveFlowEvolutionAtEachDeltaK[GeV] = " << flowParams.getSaveFlowEvolutionAtEachDeltaK() << "\n";
-	fileLog << "solveEntropyFlow = " << flowParams.getSolveEntropyFlow() << "\n";
+	fileLog << "solveDDTPotentialFlow = " << flowParams.getSolveDTPotentialFlow() << "\n";
 
 	fileLog << "\n\n\n";
 
@@ -537,10 +536,10 @@ void SU2QuarkMesonModelEffectiveAction::logEffectiveActionToFile(string fileName
     fileSol.open("effectiveAction_"+fileName+".dat", std::fstream::in | std::ofstream::out | std::ios::trunc);
     fileSol.precision(dataPrecision);
 
-	fileSol.width(colW); fileSol << "sigma";
-    fileSol.width(colW); fileSol << "pot";
-	fileSol.width(colW); fileSol << "potSymBroken";
-	if( flowParams.getSolveEntropyFlow() ){ fileSol.width(colW); fileSol << "entropy"; }
+	fileSol.width(colW); fileSol << "sigma[GeV]";
+    fileSol.width(colW); fileSol << "pot[GeV^4]";
+	fileSol.width(colW); fileSol << "potSymBroken[GeV^4]";
+	if( flowParams.getSolveDTPotentialFlow() ){ fileSol.width(colW); fileSol << "dTPot[GeV^3]"; }
 	fileSol << "\n";
 
 	for (int i = 0; i < sigmaGrid.getGridLength(); ++i)
@@ -549,7 +548,7 @@ void SU2QuarkMesonModelEffectiveAction::logEffectiveActionToFile(string fileName
         fileSol.width(colW); fileSol << potential[i];
 		fileSol.width(colW); fileSol << potentialWithSymmetryBreakingTerm[i];
 
-		if( flowParams.getSolveEntropyFlow() ){ fileSol.width(colW); fileSol << entropy[i]; }
+		if( flowParams.getSolveDTPotentialFlow() ){ fileSol.width(colW); fileSol << dTPotential[i]; }
 
         fileSol << "\n";
     }

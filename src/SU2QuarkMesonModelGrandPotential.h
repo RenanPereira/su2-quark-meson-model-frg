@@ -29,7 +29,7 @@ private:
 	double sigmaCurvMass2Extremum = 0.0;
 
 	double grandPotentialExtremum = 0.0;
-	double entropyExtremum = 0.0;
+	double dTGrandPotentialExtremum = 0.0;
 
 public:
 	SU2QuarkMesonModelActionExtremum(){};
@@ -44,7 +44,7 @@ public:
 	void setPionCurvMass2Extremum(double pionCurvMass2ExtremumAux){ pionCurvMass2Extremum = pionCurvMass2ExtremumAux; }
 	void setSigmaCurvMass2Extremum(double sigmaCurvMass2ExtremumAux){ sigmaCurvMass2Extremum = sigmaCurvMass2ExtremumAux; }
 	void setGrandPotentialExtremum(double grandPotentialExtremumAux){ grandPotentialExtremum = grandPotentialExtremumAux; }
-	void setEntropyExtremum(double entropyExtremumAux){ entropyExtremum = entropyExtremumAux; }
+	void setDTGrandPotentialExtremum(double dTGrandPotentialExtremumAux){ dTGrandPotentialExtremum = dTGrandPotentialExtremumAux; }
 	
 	double getTemperature(){ return temperature; }
 	double getChemicalPotentialUpQuark(){ return chemicalPotentialUpQuark; }
@@ -56,7 +56,7 @@ public:
 	double getPionCurvMass2Extremum(){ return pionCurvMass2Extremum; }
 	double getSigmaCurvMass2Extremum(){ return sigmaCurvMass2Extremum; }
 	double getGrandPotentialExtremum(){ return grandPotentialExtremum; }
-	double getEntropyExtremum(){ return entropyExtremum; }
+	double getDTGrandPotentialExtremum(){ return dTGrandPotentialExtremum; }
 };
 
 
@@ -86,7 +86,7 @@ public:
 	double getPionCurvMass2Extremum(int i){ return grandPotential[i].getPionCurvMass2Extremum(); }
 	double getSigmaCurvMass2Extremum(int i){ return grandPotential[i].getSigmaCurvMass2Extremum(); }
 	double getGrandPotentialExtremum(int i){ return grandPotential[i].getGrandPotentialExtremum(); }
-	double getEntropyExtremum(int i){ return grandPotential[i].getEntropyExtremum(); }
+	double getDTGrandPotentialExtremum(int i){ return grandPotential[i].getDTGrandPotentialExtremum(); }
 
 	void addExtrema(vector<SU2QuarkMesonModelActionExtremum> );
 	

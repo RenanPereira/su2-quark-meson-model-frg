@@ -63,7 +63,7 @@ private:
     bool saveFlowEvolution = false;
     double saveFlowEvolutionAtEachDeltaK = 0.020;
     
-    bool solveEntropyFlow = false;
+	bool solveDTPotentialFlow = false;
 
 public:
 	QuarkMesonFlowParameters(){};
@@ -83,8 +83,8 @@ public:
 	double getSaveFlowEvolutionAtEachDeltaK(){ return saveFlowEvolutionAtEachDeltaK; }
 	void setSaveFlowEvolutionAtEachDeltaK(int saveFlowEvolutionAtEachDeltaKAux){ saveFlowEvolutionAtEachDeltaK = saveFlowEvolutionAtEachDeltaKAux; }
 
-	bool getSolveEntropyFlow(){ return solveEntropyFlow; }
-	void setSolveEntropyFlow(bool solveEntropyFlowAux){ solveEntropyFlow = solveEntropyFlowAux; }
+	bool getSolveDTPotentialFlow(){ return solveDTPotentialFlow; }
+	void setSolveDTPotentialFlow(bool solveDTPotentialFlowAux){ solveDTPotentialFlow = solveDTPotentialFlowAux; }
 };
 
 
@@ -98,13 +98,13 @@ private:
 	vector<double> sigma;
 
 	vector<double> potential;
-	vector<double> entropy;
+	vector<double> dTPotential;
 	
 	vector<double> potentialWithSymmetryBreakingTerm;
 
 	vector<double> scaleEvolution;
 	vector<vector<double>> potentialEvolution;
-	vector<vector<double>> entropyEvolution;
+	vector<vector<double>> dTPotentialEvolution;
 
 	int numberIterativeSteps = 0;
 
@@ -113,12 +113,12 @@ private:
 	void setSigmaField(){ sigma = sigmaGrid.getGridPoints(); }
 	void setNumberIterativeSteps(int numberIterativeStepsAux){ numberIterativeSteps = numberIterativeStepsAux; }
 
-	void calculateNextStepFromRK4Potential(double , double , vector<double> & );
-	void calculateNextStepFromRK4PotentialEntropy(double , double , vector<double> & , vector<double> &  );
+	void calculateNextStepFromRK4(double , double , vector<double> & );
+	void calculateNextStepFromRK4(double , double , vector<double> & , vector<double> &  );
 
 	void saveFlowPropertiesAtThisMomentumScale(double , double , int &);
-	void calculateRHSFlowEqsPotential(double , vector<double> , vector<double> &);
-	void calculateRHSFlowEqsPotentialEntropy(double , vector<double> , vector<double> &, vector<double> , vector<double> &);
+	void calculateRHSFlowEqs(double , vector<double> , vector<double> &);
+	void calculateRHSFlowEqs(double , vector<double> , vector<double> &, vector<double> , vector<double> &);
 
 	void addUVContributionFromHighMomentumModes();
 	void addExplicitSymmetryBreakingTerm();
@@ -134,11 +134,11 @@ public:
 	int getNumberIterativeSteps(){ return numberIterativeSteps; }
 	vector<double> getSigmaField(){ return sigma; }
 	vector<double> getPotential(){ return potential; }
-	vector<double> getEntropy(){ return entropy; }
+	vector<double> getDTPotential(){ return dTPotential; }
 	vector<double> getPotentialWithSymmetryBreakingTerm(){ return potentialWithSymmetryBreakingTerm; }
 	double getSigmaField(int i){ return sigma[i]; }
 	double getPotential(int i){ return potential[i]; }
-	double getEntropy(int i){ return entropy[i]; }
+	double getDTPotential(int i){ return dTPotential[i]; }
 	double getPotentialWithSymmetryBreakingTerm(int i){ return potentialWithSymmetryBreakingTerm[i]; }
 	
 	void solveFlowEqsLPA();
