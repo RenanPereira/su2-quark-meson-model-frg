@@ -50,6 +50,11 @@ public:
 };
 
 
+enum QuantitiesToFlow { pot, potDTPot, potDCpPot, potDTPotDCpPot };
+
+string toStringQuantitiesToFlow(QuantitiesToFlow );
+
+
 class QuarkMesonFlowParameters
 {	
 private:
@@ -62,8 +67,8 @@ private:
     
     bool saveFlowEvolution = false;
     double saveFlowEvolutionAtEachDeltaK = 0.020;
-    
-	bool solveDTPotentialFlow = false;
+
+	QuantitiesToFlow quantitiesToFlow = potDTPot;
 
 public:
 	QuarkMesonFlowParameters(){};
@@ -83,8 +88,8 @@ public:
 	double getSaveFlowEvolutionAtEachDeltaK(){ return saveFlowEvolutionAtEachDeltaK; }
 	void setSaveFlowEvolutionAtEachDeltaK(int saveFlowEvolutionAtEachDeltaKAux){ saveFlowEvolutionAtEachDeltaK = saveFlowEvolutionAtEachDeltaKAux; }
 
-	bool getSolveDTPotentialFlow(){ return solveDTPotentialFlow; }
-	void setSolveDTPotentialFlow(bool solveDTPotentialFlowAux){ solveDTPotentialFlow = solveDTPotentialFlowAux; }
+	QuantitiesToFlow getQuantitiesToFlow(){ return quantitiesToFlow; }
+	void setQuantitiesToFlow(QuantitiesToFlow quantitiesToFlowAux){ quantitiesToFlow = quantitiesToFlowAux; }
 };
 
 
@@ -99,12 +104,16 @@ private:
 
 	vector<double> potential;
 	vector<double> dTPotential;
+	vector<double> dCpuPotential;
+	vector<double> dCpdPotential;
 	
 	vector<double> potentialWithSymmetryBreakingTerm;
 
 	vector<double> scaleEvolution;
 	vector<vector<double>> potentialEvolution;
 	vector<vector<double>> dTPotentialEvolution;
+	vector<vector<double>> dCpuPotentialEvolution;
+	vector<vector<double>> dCpdPotentialEvolution;
 
 	int numberIterativeSteps = 0;
 
@@ -113,13 +122,24 @@ private:
 	void setSigmaField(){ sigma = sigmaGrid.getGridPoints(); }
 	void setNumberIterativeSteps(int numberIterativeStepsAux){ numberIterativeSteps = numberIterativeStepsAux; }
 
-	void calculateNextStepFromRK4(double , double , vector<double> & );
-	void calculateNextStepFromRK4(double , double , vector<double> & , vector<double> &  );
+	void nextStepFromRK4Pot(double , double , vector<double> & );
+	void nextStepFromRK4PotDTPot(double , double , vector<double> & , vector<double> & );
+	void nextStepFromRK4PotDCpPot(double , double , vector<double> &, vector<double> &, vector<double> &);
+	void nextStepFromRK4PotDTPotDCpPot(double , double , vector<double> &, vector<double> &, vector<double> &, vector<double> &);
 
 	void saveFlowPropertiesAtThisMomentumScale(double , double , int &);
-	void calculateRHSFlowEqs(double , vector<double> , vector<double> &);
-	void calculateRHSFlowEqs(double , vector<double> , vector<double> &, vector<double> , vector<double> &);
 
+	void rhsFlowEqsPot(double , vector<double> , vector<double> &);
+	void rhsFlowEqsPotDTPot(double , vector<double> , vector<double> &, 
+									 vector<double> , vector<double> & );
+	void rhsFlowEqsPotDCpPot(double , vector<double> , vector<double> &, 
+									  vector<double> , vector<double> &, 
+									  vector<double> , vector<double> & );
+	void rhsFlowEqsPotDTPotDCpPot(double , vector<double> , vector<double> &, 
+										   vector<double> , vector<double> &, 
+										   vector<double> , vector<double> &, 
+										   vector<double> , vector<double> & );
+	
 	void addUVContributionFromHighMomentumModes();
 	void addExplicitSymmetryBreakingTerm();
 
@@ -135,10 +155,14 @@ public:
 	vector<double> getSigmaField(){ return sigma; }
 	vector<double> getPotential(){ return potential; }
 	vector<double> getDTPotential(){ return dTPotential; }
+	vector<double> getDCpuPotential(){ return dCpuPotential; }
+	vector<double> getDCpdPotential(){ return dCpdPotential; }
 	vector<double> getPotentialWithSymmetryBreakingTerm(){ return potentialWithSymmetryBreakingTerm; }
 	double getSigmaField(int i){ return sigma[i]; }
 	double getPotential(int i){ return potential[i]; }
 	double getDTPotential(int i){ return dTPotential[i]; }
+	double getDCpuPotential(int i){ return dCpuPotential[i]; }
+	double getDCpdPotential(int i){ return dCpdPotential[i]; }
 	double getPotentialWithSymmetryBreakingTerm(int i){ return potentialWithSymmetryBreakingTerm[i]; }
 	
 	void solveFlowEqsLPA();

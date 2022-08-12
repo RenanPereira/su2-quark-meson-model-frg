@@ -114,32 +114,32 @@ double su2QuarkMesonModelRHSFlowEqPotential(double T, double cpu, double cpd, do
 }
 
 
-double su2QuarkMesonModelRHSFlowEqEntropy(double T, double cpu, double cpd, double k, double Esigma, double Epion, double Equark, double sigma, double dSdsigma, double d2Sdsigma2)
+double su2QuarkMesonModelRHSFlowEqDTPotential(double T, double cpu, double cpd, double k, double Esigma, double Epion, double Equark, double sigma, double dsigmaDTU, double dsigma2DTU)
 {	
 	const double Nc = 3.0;
 
 	double rhs = 0.0;
-	rhs = + 2.0*boseDistribution(T, Esigma)*( 1.0 + boseDistribution(T, Esigma) )*( 1.0/pow(T,2) + d2Sdsigma2/( 2.0*T*pow(Esigma,2) ) )
-		  + 1.0*( 1.0 + 2.0*boseDistribution(T, Esigma) )*d2Sdsigma2/( 2.0*pow(Esigma,3) )
-		  + 6.0*boseDistribution(T, Epion)*( 1.0 + boseDistribution(T, Epion) )*( 1.0/pow(T,2) + dSdsigma/( 2.0*T*pow(Epion,2)*sigma ) )
-		  + 3.0*( 1.0 + 2.0*boseDistribution(T, Epion) )*dSdsigma/( 2.0*pow(Epion,3)*sigma )
+	rhs = + 2.0*boseDistribution(T, Esigma)*( 1.0 + boseDistribution(T, Esigma) )*( 1.0/pow(T,2) - dsigma2DTU/( 2.0*T*pow(Esigma,2) ) )
+		  - 1.0*( 1.0 + 2.0*boseDistribution(T, Esigma) )*dsigma2DTU/( 2.0*pow(Esigma,3) )
+		  + 6.0*boseDistribution(T, Epion)*( 1.0 + boseDistribution(T, Epion) )*( 1.0/pow(T,2) - dsigmaDTU/( 2.0*T*pow(Epion,2)*sigma ) )
+		  - 3.0*( 1.0 + 2.0*boseDistribution(T, Epion) )*dsigmaDTU/( 2.0*pow(Epion,3)*sigma )
 		  + 8*Nc*( Equark + cpu )*fermiDistribution(T, Equark + cpu )*( 1.0 - fermiDistribution(T, Equark + cpu ) )/( 2.0*pow(T,2)*Equark )
 		  + 8*Nc*( Equark - cpu )*fermiDistribution(T, Equark - cpu )*( 1.0 - fermiDistribution(T, Equark - cpu ) )/( 2.0*pow(T,2)*Equark )
 		  + 8*Nc*( Equark + cpd )*fermiDistribution(T, Equark + cpd )*( 1.0 - fermiDistribution(T, Equark + cpd ) )/( 2.0*pow(T,2)*Equark )
 		  + 8*Nc*( Equark - cpd )*fermiDistribution(T, Equark - cpd )*( 1.0 - fermiDistribution(T, Equark - cpd ) )/( 2.0*pow(T,2)*Equark );
-	rhs = -( pow(k,5)/( 12.0*pow(M_PI,2) ) )*rhs;
+	rhs = ( pow(k,5)/( 12.0*pow(M_PI,2) ) )*rhs;
 
 	return rhs;
 }
 
 
-double su2QuarkMesonModelRHSFlowEqDensity(double T, double cpf, double k, double Esigma, double Epion, double Equark, double sigma, double dRhofdsigma, double d2Rhofdsigma2)
+double su2QuarkMesonModelRHSFlowEqDCpfPotential(double T, double cpf, double k, double Esigma, double Epion, double Equark, double sigma, double dsigmaDCpfPotential, double dsigma2DCpfPotential)
 {	
 	const double Nc = 3.0;
 
 	double rhs = 0.0;
-	rhs = + ( d2Rhofdsigma2/( 2.0*pow(Esigma,2) ) )*( ( 1.0 + 2.0*boseDistribution(T, Esigma) )/Esigma + 2.0*boseDistribution(T, Esigma)*( 1.0 + boseDistribution(T, Esigma) )/T )
-		  + ( dRhofdsigma/( 2.0*pow(Epion,2)*sigma ) )*( 3.0*( 1.0 + 2.0*boseDistribution(T, Epion))/Epion + 6.0*boseDistribution(T, Epion)*( 1.0 + boseDistribution(T, Epion) )/T )
+	rhs = + ( dsigma2DCpfPotential/( 2.0*pow(Esigma,2) ) )*( ( 1.0 + 2.0*boseDistribution(T, Esigma) )/Esigma + 2.0*boseDistribution(T, Esigma)*( 1.0 + boseDistribution(T, Esigma) )/T )
+		  + ( dsigmaDCpfPotential/( 2.0*pow(Epion,2)*sigma ) )*( 3.0*( 1.0 + 2.0*boseDistribution(T, Epion))/Epion + 6.0*boseDistribution(T, Epion)*( 1.0 + boseDistribution(T, Epion) )/T )
 		  - 4*Nc*fermiDistribution(T, Equark + cpf )*( 1.0 - fermiDistribution(T, Equark + cpf ) )/( T*Equark )
 		  + 4*Nc*fermiDistribution(T, Equark - cpf )*( 1.0 - fermiDistribution(T, Equark - cpf ) )/( T*Equark );
 	rhs = -( pow(k,5)/( 12.0*pow(M_PI,2) ) )*rhs;

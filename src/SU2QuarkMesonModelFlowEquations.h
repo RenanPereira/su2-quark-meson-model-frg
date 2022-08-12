@@ -29,9 +29,9 @@ double su2QuarkMesonModelRHSFlowEqPotentialVacuum(double , double , double , dou
 
 double su2QuarkMesonModelRHSFlowEqPotential(double , double , double , double , double , double , double );
 
-double su2QuarkMesonModelRHSFlowEqEntropy(double , double , double , double , double , double , double , double , double , double );
+double su2QuarkMesonModelRHSFlowEqDTPotential(double , double , double , double , double , double , double , double , double , double );
 
-double su2QuarkMesonModelRHSFlowEqDensity(double , double , double , double , double , double , double , double , double );
+double su2QuarkMesonModelRHSFlowEqDCpfPotential(double , double , double , double , double , double , double , double , double );
 
 
 

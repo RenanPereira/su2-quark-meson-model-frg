@@ -92,6 +92,16 @@ SU2QuarkMesonModelParameters::SU2QuarkMesonModelParameters(SU2QuarkMesonModelPar
 };
 
 
+string toStringQuantitiesToFlow(QuantitiesToFlow quantitiesToFlow)
+{	
+	if ( quantitiesToFlow==pot ){ return "pot"; }
+	else if( quantitiesToFlow==potDTPot ){ return "potDTPot"; }
+	else if( quantitiesToFlow==potDCpPot ){ return "potDCpPot"; }
+	else if( quantitiesToFlow==potDTPotDCpPot ){ return "potDTPotDCpPot"; }
+	else{ return "none"; }
+}
+
+
 QuarkMesonFlowParameters::QuarkMesonFlowParameters(double kUV, double kIR)
 {	
 	uvMomentumCutoff = kUV;
@@ -124,14 +134,16 @@ SU2QuarkMesonModelEffectiveAction::SU2QuarkMesonModelEffectiveAction(SU2QuarkMes
 	setSigmaField();
 
 	//set potential field in vector
-	potential.assign(N, 0);
+	potential.assign(N, 0.0);
 	setUVPotential();
 
 	//set potential field in vector
-	potentialWithSymmetryBreakingTerm.assign(N, 0);
+	potentialWithSymmetryBreakingTerm.assign(N, 0.0);
 
-	//set potential temperature derivative field in vector
-	dTPotential.assign(N, 0);
+	//set potential derivatives fields in vector
+	dTPotential.assign(N, 0.0);
+	dCpuPotential.assign(N, 0.0);
+	dCpdPotential.assign(N, 0.0);
 }
 
 
@@ -158,22 +170,30 @@ void SU2QuarkMesonModelEffectiveAction::solveFlowEqsLPA()
         //calculate the optimal step size and compare with previous step Yokota et. al.
 		dt = -optimalStepYokota(t, dt);
 
-
 		//solve the flow equations using the Runge-Kutta method
-		if ( flowParams.getSolveDTPotentialFlow() == true )
+		if ( flowParams.getQuantitiesToFlow()==pot )
 		{
-			calculateNextStepFromRK4(t, dt, potential, dTPotential);
+			nextStepFromRK4Pot(t, dt, potential);
 		}
-		else
+		else if ( flowParams.getQuantitiesToFlow()==potDTPot )
 		{
-			calculateNextStepFromRK4(t, dt, potential);
+			nextStepFromRK4PotDTPot(t, dt, potential, dTPotential);
 		}
+		else if ( flowParams.getQuantitiesToFlow()==potDCpPot )
+		{
+			nextStepFromRK4PotDCpPot(t, dt, potential, dCpuPotential, dCpdPotential);
+		}
+		else if ( flowParams.getQuantitiesToFlow()==potDTPotDCpPot )
+		{
+			nextStepFromRK4PotDTPotDCpPot(t, dt, potential, dTPotential, dCpuPotential, dCpdPotential);
+		}
+		else{ cout << "Problem with the choice of which Quantities to Flow in solveFlowEqsLPA() function!"; abort(); }
 
         t = tStep(t, dt);
 
 
         //save flow properties at specific momentum shells
-        if ( flowParams.getSaveFlowEvolution()==true ){ saveFlowPropertiesAtThisMomentumScale(Lambda, t, saveFlowAux); }
+        if ( flowParams.getSaveFlowEvolution() ){ saveFlowPropertiesAtThisMomentumScale(Lambda, t, saveFlowAux); }
 
 
         //increase the accumulator for the number of iterative steps
@@ -181,7 +201,7 @@ void SU2QuarkMesonModelEffectiveAction::solveFlowEqsLPA()
 
 
         //if "displayRKStepsOnConsole" is true, print the current scale and Runge-Kutta step size
-        if ( flowParams.getDisplayIterativeStepsOnConsole()==true ){ printf("k = %.15f \t t = %.15f \t dt = %.15f \n", Lambda*exp(t), t, dt); }
+        if ( flowParams.getDisplayIterativeStepsOnConsole() ){ printf("k = %.15f \t t = %.15f \t dt = %.15f \n", Lambda*exp(t), t, dt); }
     }
 	
 	addExplicitSymmetryBreakingTerm();
@@ -197,7 +217,22 @@ void SU2QuarkMesonModelEffectiveAction::saveFlowPropertiesAtThisMomentumScale(do
     {	
         scaleEvolution.push_back( k );
         potentialEvolution.push_back( potential );
-		if ( flowParams.getSolveDTPotentialFlow() == true ){ dTPotentialEvolution.push_back( dTPotential ); }
+
+		if ( flowParams.getQuantitiesToFlow()==potDTPot )
+		{ 
+			dTPotentialEvolution.push_back( dTPotential ); 
+		}
+		else if ( flowParams.getQuantitiesToFlow()==potDCpPot )
+		{ 
+			dCpuPotentialEvolution.push_back( dCpuPotential ); 
+			dCpdPotentialEvolution.push_back( dCpdPotential ); 
+		}
+		else if ( flowParams.getQuantitiesToFlow()==potDTPotDCpPot )
+		{ 
+			dTPotentialEvolution.push_back( dTPotential ); 
+			dCpuPotentialEvolution.push_back( dCpuPotential ); 
+			dCpdPotentialEvolution.push_back( dCpdPotential ); 
+		}
         
         saveFlowAux = saveFlowAux + 1;
     }
@@ -224,8 +259,8 @@ double SU2QuarkMesonModelEffectiveAction::optimalStepYokota(double t, double dt)
 
 
 	//define F(sigma) and G(sigma): Threshold functions for numerical stabilities
-	vector<double> F(N,0);
-	vector<double> G(N,0);
+	vector<double> F(N,0.0);
+	vector<double> G(N,0.0);
 
 	//calculate F(sigma) and G(sigma)
 	if ( T>0 )
@@ -272,7 +307,7 @@ double SU2QuarkMesonModelEffectiveAction::optimalStepYokota(double t, double dt)
 }
 
 
-void SU2QuarkMesonModelEffectiveAction::calculateNextStepFromRK4(double t, double dt, vector<double> &U)
+void SU2QuarkMesonModelEffectiveAction::nextStepFromRK4Pot(double t, double dt, vector<double> &U)
 {
 	const int N = sigmaGrid.getGridLength();
 
@@ -281,15 +316,15 @@ void SU2QuarkMesonModelEffectiveAction::calculateNextStepFromRK4(double t, doubl
 	const double c3 = 0.5; 
 	const double c4 = 1.0; 
 
-	vector<double> k1U(N,0);
-	vector<double> k2U(N,0);
-	vector<double> k3U(N,0);
-	vector<double> k4U(N,0);
+	vector<double> k1U(N,0.0);
+	vector<double> k2U(N,0.0);
+	vector<double> k3U(N,0.0);
+	vector<double> k4U(N,0.0);
 
-	calculateRHSFlowEqs(tStep(t, c1*dt), vectorSum(U, c1*dt, k1U), k1U);
-	calculateRHSFlowEqs(tStep(t, c2*dt), vectorSum(U, c2*dt, k1U), k2U);
-	calculateRHSFlowEqs(tStep(t, c3*dt), vectorSum(U, c3*dt, k2U), k3U);
-	calculateRHSFlowEqs(tStep(t, c4*dt), vectorSum(U, c4*dt, k3U), k4U);
+	rhsFlowEqsPot(tStep(t, c1*dt), vectorSum(U, c1*dt, k1U), k1U);
+	rhsFlowEqsPot(tStep(t, c2*dt), vectorSum(U, c2*dt, k1U), k2U);
+	rhsFlowEqsPot(tStep(t, c3*dt), vectorSum(U, c3*dt, k2U), k3U);
+	rhsFlowEqsPot(tStep(t, c4*dt), vectorSum(U, c4*dt, k3U), k4U);
 
 	for (int i = 0; i < N; ++i)
     {
@@ -298,7 +333,7 @@ void SU2QuarkMesonModelEffectiveAction::calculateNextStepFromRK4(double t, doubl
 }
 
 
-void SU2QuarkMesonModelEffectiveAction::calculateNextStepFromRK4(double t, double dt, vector<double> &U, vector<double> &S)
+void SU2QuarkMesonModelEffectiveAction::nextStepFromRK4PotDTPot(double t, double dt, vector<double> &U, vector<double> &DTU)
 {
 	const int N = sigmaGrid.getGridLength();
 
@@ -307,30 +342,145 @@ void SU2QuarkMesonModelEffectiveAction::calculateNextStepFromRK4(double t, doubl
 	const double c3 = 0.5; 
 	const double c4 = 1.0; 
 
-	vector<double> k1U(N,0);
-	vector<double> k2U(N,0);
-	vector<double> k3U(N,0);
-	vector<double> k4U(N,0);
+	vector<double> k1U(N,0.0);
+	vector<double> k2U(N,0.0);
+	vector<double> k3U(N,0.0);
+	vector<double> k4U(N,0.0);
 
-	vector<double> k1S(N,0);
-	vector<double> k2S(N,0);
-	vector<double> k3S(N,0);
-	vector<double> k4S(N,0);
+	vector<double> k1DTU(N,0.0);
+	vector<double> k2DTU(N,0.0);
+	vector<double> k3DTU(N,0.0);
+	vector<double> k4DTU(N,0.0);
 
-	calculateRHSFlowEqs(tStep(t, c1*dt), vectorSum(U, c1*dt, k1U), k1U, vectorSum(S, c1*dt, k1S), k1S);
-	calculateRHSFlowEqs(tStep(t, c2*dt), vectorSum(U, c2*dt, k1U), k2U, vectorSum(S, c2*dt, k1S), k2S);
-	calculateRHSFlowEqs(tStep(t, c3*dt), vectorSum(U, c3*dt, k2U), k3U, vectorSum(S, c3*dt, k2S), k3S);
-	calculateRHSFlowEqs(tStep(t, c4*dt), vectorSum(U, c4*dt, k3U), k4U, vectorSum(S, c4*dt, k3S), k4S);
+	rhsFlowEqsPotDTPot(tStep(t, c1*dt), vectorSum(U,   c1*dt, k1U),   k1U, 
+										vectorSum(DTU, c1*dt, k1DTU), k1DTU);
+
+	rhsFlowEqsPotDTPot(tStep(t, c2*dt), vectorSum(U,   c2*dt, k1U),   k2U, 
+										vectorSum(DTU, c2*dt, k1DTU), k2DTU);
+
+	rhsFlowEqsPotDTPot(tStep(t, c3*dt), vectorSum(U,   c3*dt, k2U),   k3U, 
+										vectorSum(DTU, c3*dt, k2DTU), k3DTU);
+
+	rhsFlowEqsPotDTPot(tStep(t, c4*dt), vectorSum(U,   c4*dt, k3U),   k4U, 
+										vectorSum(DTU, c4*dt, k3DTU), k4DTU);
 
 	for (int i = 0; i < N; ++i)
     {
-	    U[i] = yStepRK4(U[i], dt, k1U[i], k2U[i], k3U[i], k4U[i]);
-        S[i] = yStepRK4(S[i], dt, k1S[i], k2S[i], k3S[i], k4S[i]);
+	    U[i]   = yStepRK4(U[i],   dt, k1U[i],   k2U[i],   k3U[i],   k4U[i]);
+        DTU[i] = yStepRK4(DTU[i], dt, k1DTU[i], k2DTU[i], k3DTU[i], k4DTU[i]);
     }
 }
 
 
-void SU2QuarkMesonModelEffectiveAction::calculateRHSFlowEqs(double t, vector<double> U, vector<double> &rhsU)
+void SU2QuarkMesonModelEffectiveAction::nextStepFromRK4PotDCpPot(double t, double dt, vector<double> &U, vector<double> &DCpuU, vector<double> &DCpdU)
+{
+	const int N = sigmaGrid.getGridLength();
+
+	const double c1 = 0.0; 
+	const double c2 = 0.5; 
+	const double c3 = 0.5; 
+	const double c4 = 1.0; 
+
+	vector<double> k1U(N,0.0);
+	vector<double> k2U(N,0.0);
+	vector<double> k3U(N,0.0);
+	vector<double> k4U(N,0.0);
+
+	vector<double> k1DCpuU(N,0.0);
+	vector<double> k2DCpuU(N,0.0);
+	vector<double> k3DCpuU(N,0.0);
+	vector<double> k4DCpuU(N,0.0);
+
+	vector<double> k1DCpdU(N,0.0);
+	vector<double> k2DCpdU(N,0.0);
+	vector<double> k3DCpdU(N,0.0);
+	vector<double> k4DCpdU(N,0.0);
+
+	rhsFlowEqsPotDCpPot(tStep(t, c1*dt), vectorSum(U,     c1*dt, k1U), 	   k1U, 
+										 vectorSum(DCpuU, c1*dt, k1DCpuU), k1DCpuU,
+										 vectorSum(DCpdU, c1*dt, k1DCpdU), k1DCpdU);
+
+	rhsFlowEqsPotDCpPot(tStep(t, c2*dt), vectorSum(U,     c2*dt, k1U), 	   k2U, 
+										 vectorSum(DCpuU, c2*dt, k1DCpuU), k2DCpuU,
+										 vectorSum(DCpdU, c2*dt, k1DCpdU), k2DCpdU);
+
+	rhsFlowEqsPotDCpPot(tStep(t, c3*dt), vectorSum(U,     c3*dt, k2U),     k3U, 
+										 vectorSum(DCpuU, c3*dt, k2DCpuU), k3DCpuU,
+										 vectorSum(DCpdU, c3*dt, k2DCpdU), k3DCpdU);
+
+	rhsFlowEqsPotDCpPot(tStep(t, c4*dt), vectorSum(U,     c4*dt, k3U),     k4U, 
+										 vectorSum(DCpuU, c4*dt, k3DCpuU), k4DCpuU,
+										 vectorSum(DCpdU, c4*dt, k3DCpdU), k4DCpdU);
+
+	for (int i = 0; i < N; ++i)
+    {
+	    U[i]     = yStepRK4(U[i],     dt, k1U[i], 	  k2U[i],     k3U[i],     k4U[i]);
+        DCpuU[i] = yStepRK4(DCpuU[i], dt, k1DCpuU[i], k2DCpuU[i], k3DCpuU[i], k4DCpuU[i]);
+		DCpdU[i] = yStepRK4(DCpdU[i], dt, k1DCpdU[i], k2DCpdU[i], k3DCpdU[i], k4DCpdU[i]);
+    }
+}
+
+
+void SU2QuarkMesonModelEffectiveAction::nextStepFromRK4PotDTPotDCpPot(double t, double dt, vector<double> &U, vector<double> &DTU, vector<double> &DCpuU, vector<double> &DCpdU)
+{
+	const int N = sigmaGrid.getGridLength();
+
+	const double c1 = 0.0; 
+	const double c2 = 0.5; 
+	const double c3 = 0.5; 
+	const double c4 = 1.0; 
+
+	vector<double> k1U(N,0.0);
+	vector<double> k2U(N,0.0);
+	vector<double> k3U(N,0.0);
+	vector<double> k4U(N,0.0);
+
+	vector<double> k1DTU(N,0.0);
+	vector<double> k2DTU(N,0.0);
+	vector<double> k3DTU(N,0.0);
+	vector<double> k4DTU(N,0.0);
+
+	vector<double> k1DCpuU(N,0.0);
+	vector<double> k2DCpuU(N,0.0);
+	vector<double> k3DCpuU(N,0.0);
+	vector<double> k4DCpuU(N,0.0);
+
+	vector<double> k1DCpdU(N,0.0);
+	vector<double> k2DCpdU(N,0.0);
+	vector<double> k3DCpdU(N,0.0);
+	vector<double> k4DCpdU(N,0.0);
+
+	rhsFlowEqsPotDTPotDCpPot(tStep(t, c1*dt), vectorSum(U,     c1*dt, k1U), 	k1U,
+											  vectorSum(DTU,   c1*dt, k1DTU),   k1DTU,
+										 	  vectorSum(DCpuU, c1*dt, k1DCpuU), k1DCpuU,
+										 	  vectorSum(DCpdU, c1*dt, k1DCpdU), k1DCpdU);
+
+	rhsFlowEqsPotDTPotDCpPot(tStep(t, c2*dt), vectorSum(U,     c2*dt, k1U), 	k2U,
+											  vectorSum(DTU,   c2*dt, k1DTU),   k2DTU,
+										      vectorSum(DCpuU, c2*dt, k1DCpuU), k2DCpuU,
+										      vectorSum(DCpdU, c2*dt, k1DCpdU), k2DCpdU);
+
+	rhsFlowEqsPotDTPotDCpPot(tStep(t, c3*dt), vectorSum(U,     c3*dt, k2U),     k3U,
+											  vectorSum(DTU,   c3*dt, k2DTU), 	k3DTU,
+										      vectorSum(DCpuU, c3*dt, k2DCpuU), k3DCpuU,
+										      vectorSum(DCpdU, c3*dt, k2DCpdU), k3DCpdU);
+
+	rhsFlowEqsPotDTPotDCpPot(tStep(t, c4*dt), vectorSum(U,     c4*dt, k3U),     k4U,
+											  vectorSum(DTU,   c4*dt, k3DTU), 	k4DTU,
+										      vectorSum(DCpuU, c4*dt, k3DCpuU), k4DCpuU,
+										      vectorSum(DCpdU, c4*dt, k3DCpdU), k4DCpdU);
+
+	for (int i = 0; i < N; ++i)
+    {
+	    U[i]     = yStepRK4(U[i],     dt, k1U[i], 	  k2U[i],     k3U[i],     k4U[i]);
+		DTU[i]   = yStepRK4(DTU[i],   dt, k1DTU[i],   k2DTU[i],   k3DTU[i],   k4DTU[i]);
+        DCpuU[i] = yStepRK4(DCpuU[i], dt, k1DCpuU[i], k2DCpuU[i], k3DCpuU[i], k4DCpuU[i]);
+		DCpdU[i] = yStepRK4(DCpdU[i], dt, k1DCpdU[i], k2DCpdU[i], k3DCpdU[i], k4DCpdU[i]);
+    }
+}
+
+
+void SU2QuarkMesonModelEffectiveAction::rhsFlowEqsPot(double t, vector<double> U, vector<double> &rhsU)
 {	
 	//necessary grid parameters
 	const int N = sigmaGrid.getGridLength();
@@ -374,7 +524,7 @@ void SU2QuarkMesonModelEffectiveAction::calculateRHSFlowEqs(double t, vector<dou
 }
 
 
-void SU2QuarkMesonModelEffectiveAction::calculateRHSFlowEqs(double t, vector<double> U, vector<double> &rhsU, vector<double> DTU, vector<double> &rhsDTU)
+void SU2QuarkMesonModelEffectiveAction::rhsFlowEqsPotDTPot(double t, vector<double> U, vector<double> &rhsU, vector<double> DTU, vector<double> &rhsDTU)
 {	
 	//necessary grid parameters
 	const int N = sigmaGrid.getGridLength();
@@ -393,7 +543,7 @@ void SU2QuarkMesonModelEffectiveAction::calculateRHSFlowEqs(double t, vector<dou
 	vector<double> dsigmaU = sigmaGrid.calculate1stDerivative(U);
 	vector<double> dsigma2U = sigmaGrid.calculate2ndDerivative(U);
 
-	//calculate temperature derivative potential derivatives with respect to sigma
+	//calculate derivative with respect to sigma of the temperature derivative of the potential
 	vector<double> dsigmaDTU = sigmaGrid.calculate1stDerivative(DTU);
 	vector<double> dsigma2DTU = sigmaGrid.calculate2ndDerivative(DTU);
 
@@ -406,12 +556,112 @@ void SU2QuarkMesonModelEffectiveAction::calculateRHSFlowEqs(double t, vector<dou
 			double Equark = su2QuarkMesonModelEnergyQuark(k, sigma[i], gS);
 
 			rhsU[i] = su2QuarkMesonModelRHSFlowEqPotential(T, cpu, cpd, k, Esigma, Epion, Equark);
-			rhsDTU[i] = 0;
+			rhsDTU[i] = su2QuarkMesonModelRHSFlowEqDTPotential(T, cpu, cpd, k, Esigma, Epion, Equark, sigma[i], dsigmaDTU[i], dsigma2DTU[i]);
 		}
 	}
 	else
 	{
 		cout << "No alternative to the finite temperature flow equation for the derivative of the potential w.r.t. temperature is found!\n"; 
+		abort();
+	}
+}
+
+
+void SU2QuarkMesonModelEffectiveAction::rhsFlowEqsPotDCpPot(double t, vector<double> U, vector<double> &rhsU, vector<double> DCpuU, vector<double> &rhsDCpuU, vector<double> DCpdU, vector<double> &rhsDCpdU)
+{	
+	//necessary grid parameters
+	const int N = sigmaGrid.getGridLength();
+
+	//necessary model parameters
+	const double Lambda = modelParams.getModelCutoff();
+	const double gS = modelParams.getYukawaCoupling();
+	const double T = modelParams.getTemperature();
+	const double cpu = modelParams.getChemicalPotentialUpQuark();
+	const double cpd = modelParams.getChemicalPotentialDownQuark();
+
+	//convert renormalization time to momentum
+	const double k = Lambda*exp(t);
+
+	//calculate potential derivatives with respect to sigma
+	vector<double> dsigmaU = sigmaGrid.calculate1stDerivative(U);
+	vector<double> dsigma2U = sigmaGrid.calculate2ndDerivative(U);
+
+	//calculate derivative with respect to sigma of the chemical potential derivatives of the potential
+	vector<double> dsigmaDCpuU = sigmaGrid.calculate1stDerivative(DCpuU);
+	vector<double> dsigmaDCpdU = sigmaGrid.calculate1stDerivative(DCpdU);
+	vector<double> dsigma2DCpuU = sigmaGrid.calculate2ndDerivative(DCpuU);
+	vector<double> dsigma2DCpdU = sigmaGrid.calculate2ndDerivative(DCpdU);
+
+	if ( T>0 )
+	{
+		for (int i = 0; i < N; ++i)
+		{
+			double Esigma = su2QuarkMesonModelEnergySigma(k, dsigma2U[i]);
+			double Epion = su2QuarkMesonModelEnergyPion(k, sigma[i], dsigmaU[i]);
+			double Equark = su2QuarkMesonModelEnergyQuark(k, sigma[i], gS);
+
+			rhsU[i] = su2QuarkMesonModelRHSFlowEqPotential(T, cpu, cpd, k, Esigma, Epion, Equark);
+			rhsDCpuU[i] = su2QuarkMesonModelRHSFlowEqDTPotential(T, cpu, cpd, k, Esigma, Epion, Equark, sigma[i], dsigmaDCpuU[i], dsigma2DCpuU[i]);
+			rhsDCpdU[i] = su2QuarkMesonModelRHSFlowEqDTPotential(T, cpu, cpd, k, Esigma, Epion, Equark, sigma[i], dsigmaDCpdU[i], dsigma2DCpdU[i]);
+		}
+	}
+	else
+	{
+		cout << "No alternative to the finite temperature flow equation for the derivative of the potential w.r.t. chemical potential is found!\n"; 
+		abort();
+	}
+}
+
+
+void SU2QuarkMesonModelEffectiveAction::rhsFlowEqsPotDTPotDCpPot(double t, vector<double> U,     vector<double> &rhsU, 
+																		   vector<double> DTU,   vector<double> &rhsDTU, 
+																		   vector<double> DCpuU, vector<double> &rhsDCpuU, 
+																		   vector<double> DCpdU, vector<double> &rhsDCpdU)
+{	
+	//necessary grid parameters
+	const int N = sigmaGrid.getGridLength();
+
+	//necessary model parameters
+	const double Lambda = modelParams.getModelCutoff();
+	const double gS = modelParams.getYukawaCoupling();
+	const double T = modelParams.getTemperature();
+	const double cpu = modelParams.getChemicalPotentialUpQuark();
+	const double cpd = modelParams.getChemicalPotentialDownQuark();
+
+	//convert renormalization time to momentum
+	const double k = Lambda*exp(t);
+
+	//calculate potential derivatives with respect to sigma
+	vector<double> dsigmaU = sigmaGrid.calculate1stDerivative(U);
+	vector<double> dsigma2U = sigmaGrid.calculate2ndDerivative(U);
+
+	//calculate derivative with respect to sigma of the temperature derivative of the potential
+	vector<double> dsigmaDTU = sigmaGrid.calculate1stDerivative(DTU);
+	vector<double> dsigma2DTU = sigmaGrid.calculate2ndDerivative(DTU);
+
+	//calculate derivative with respect to sigma of the chemical potential derivatives of the potential
+	vector<double> dsigmaDCpuU = sigmaGrid.calculate1stDerivative(DCpuU);
+	vector<double> dsigmaDCpdU = sigmaGrid.calculate1stDerivative(DCpdU);
+	vector<double> dsigma2DCpuU = sigmaGrid.calculate2ndDerivative(DCpuU);
+	vector<double> dsigma2DCpdU = sigmaGrid.calculate2ndDerivative(DCpdU);
+
+	if ( T>0 )
+	{
+		for (int i = 0; i < N; ++i)
+		{
+			double Esigma = su2QuarkMesonModelEnergySigma(k, dsigma2U[i]);
+			double Epion = su2QuarkMesonModelEnergyPion(k, sigma[i], dsigmaU[i]);
+			double Equark = su2QuarkMesonModelEnergyQuark(k, sigma[i], gS);
+
+			rhsU[i] = su2QuarkMesonModelRHSFlowEqPotential(T, cpu, cpd, k, Esigma, Epion, Equark);
+			rhsDTU[i] = su2QuarkMesonModelRHSFlowEqDTPotential(T, cpu, cpd, k, Esigma, Epion, Equark, sigma[i], dsigmaDTU[i], dsigma2DTU[i]);
+			rhsDCpuU[i] = su2QuarkMesonModelRHSFlowEqDTPotential(T, cpu, cpd, k, Esigma, Epion, Equark, sigma[i], dsigmaDCpuU[i], dsigma2DCpuU[i]);
+			rhsDCpdU[i] = su2QuarkMesonModelRHSFlowEqDTPotential(T, cpu, cpd, k, Esigma, Epion, Equark, sigma[i], dsigmaDCpdU[i], dsigma2DCpdU[i]);
+		}
+	}
+	else
+	{
+		cout << "No alternative to the finite temperature flow equations for the derivative of the potential w.r.t. temperature and/or chemical potential is found!\n"; 
 		abort();
 	}
 }
@@ -445,7 +695,23 @@ void SU2QuarkMesonModelEffectiveAction::logFlowEvolutionToFile(string fileName)
 	fileFlowEvol.width(colW); fileFlowEvol << "k-scale[GeV]";
 	fileFlowEvol.width(colW); fileFlowEvol << "sigma[GeV]";
     fileFlowEvol.width(colW); fileFlowEvol << "pot[GeV^4]";
-	if( flowParams.getSolveDTPotentialFlow() ){ fileFlowEvol.width(colW); fileFlowEvol << "dTPot[GeV^3]"; }
+	
+	if ( flowParams.getQuantitiesToFlow()==potDTPot )
+	{ 
+		fileFlowEvol.width(colW); fileFlowEvol << "dTPot[GeV^3]";
+	}
+	else if ( flowParams.getQuantitiesToFlow()==potDCpPot )
+	{ 
+		fileFlowEvol.width(colW); fileFlowEvol << "dCpuPot[GeV^3]";
+		fileFlowEvol.width(colW); fileFlowEvol << "dCpdPot[GeV^3]";
+	}
+	else if ( flowParams.getQuantitiesToFlow()==potDTPotDCpPot )
+	{ 
+		fileFlowEvol.width(colW); fileFlowEvol << "dTPot[GeV^3]";
+		fileFlowEvol.width(colW); fileFlowEvol << "dCpuPot[GeV^3]";
+		fileFlowEvol.width(colW); fileFlowEvol << "dCpdPot[GeV^3]";
+	}
+	
 	fileFlowEvol << "\n";
 	fileFlowEvol << "\n\n";
 
@@ -460,7 +726,21 @@ void SU2QuarkMesonModelEffectiveAction::logFlowEvolutionToFile(string fileName)
 			fileFlowEvol.width(colW); fileFlowEvol << sigma[j];
         	fileFlowEvol.width(colW); fileFlowEvol << potentialEvolution[i][j];
 
-			if( flowParams.getSolveDTPotentialFlow() ){ fileFlowEvol.width(colW); fileFlowEvol << dTPotentialEvolution[i][j]; }
+			if ( flowParams.getQuantitiesToFlow()==potDTPot )
+			{ 
+				fileFlowEvol.width(colW); fileFlowEvol << dTPotentialEvolution[i][j]; 
+			}
+			else if ( flowParams.getQuantitiesToFlow()==potDCpPot )
+			{ 
+				fileFlowEvol.width(colW); fileFlowEvol << dCpuPotentialEvolution[i][j]; 
+				fileFlowEvol.width(colW); fileFlowEvol << dCpdPotentialEvolution[i][j]; 
+			}
+			else if ( flowParams.getQuantitiesToFlow()==potDTPotDCpPot )
+			{ 
+				fileFlowEvol.width(colW); fileFlowEvol << dTPotentialEvolution[i][j]; 
+				fileFlowEvol.width(colW); fileFlowEvol << dCpuPotentialEvolution[i][j]; 
+				fileFlowEvol.width(colW); fileFlowEvol << dCpdPotentialEvolution[i][j]; 
+			}
 
         	fileFlowEvol << "\n";
 		}
@@ -509,7 +789,7 @@ void SU2QuarkMesonModelEffectiveAction::logParametersToFile(string fileName)
 	fileLog << "initialRKStepSize[adimensional] = " << flowParams.getInitialRKStepSize() << "\n";
 	fileLog << "saveFlowEvolution = " << flowParams.getSaveFlowEvolution() << "\n";
 	fileLog << "saveFlowEvolutionAtEachDeltaK[GeV] = " << flowParams.getSaveFlowEvolutionAtEachDeltaK() << "\n";
-	fileLog << "solveDDTPotentialFlow = " << flowParams.getSolveDTPotentialFlow() << "\n";
+	fileLog << "QuantitiesToFlow = " << toStringQuantitiesToFlow(flowParams.getQuantitiesToFlow()) << "\n";
 
 	fileLog << "\n\n\n";
 
@@ -539,7 +819,23 @@ void SU2QuarkMesonModelEffectiveAction::logEffectiveActionToFile(string fileName
 	fileSol.width(colW); fileSol << "sigma[GeV]";
     fileSol.width(colW); fileSol << "pot[GeV^4]";
 	fileSol.width(colW); fileSol << "potSymBroken[GeV^4]";
-	if( flowParams.getSolveDTPotentialFlow() ){ fileSol.width(colW); fileSol << "dTPot[GeV^3]"; }
+
+	if ( flowParams.getQuantitiesToFlow()==potDTPot )
+	{ 
+		fileSol.width(colW); fileSol << "dTPot[GeV^3]";
+	}
+	else if ( flowParams.getQuantitiesToFlow()==potDCpPot )
+	{ 
+		fileSol.width(colW); fileSol << "dCpuPot[GeV^3]";
+		fileSol.width(colW); fileSol << "dCpdPot[GeV^3]";
+	}
+	else if ( flowParams.getQuantitiesToFlow()==potDTPotDCpPot )
+	{ 
+		fileSol.width(colW); fileSol << "dTPot[GeV^3]";
+		fileSol.width(colW); fileSol << "dCpuPot[GeV^3]";
+		fileSol.width(colW); fileSol << "dCpdPot[GeV^3]";
+	}
+
 	fileSol << "\n";
 
 	for (int i = 0; i < sigmaGrid.getGridLength(); ++i)
@@ -548,7 +844,21 @@ void SU2QuarkMesonModelEffectiveAction::logEffectiveActionToFile(string fileName
         fileSol.width(colW); fileSol << potential[i];
 		fileSol.width(colW); fileSol << potentialWithSymmetryBreakingTerm[i];
 
-		if( flowParams.getSolveDTPotentialFlow() ){ fileSol.width(colW); fileSol << dTPotential[i]; }
+		if ( flowParams.getQuantitiesToFlow()==potDTPot )
+		{ 
+			fileSol.width(colW); fileSol << dTPotential[i]; 
+		}
+		else if ( flowParams.getQuantitiesToFlow()==potDCpPot )
+		{ 
+			fileSol.width(colW); fileSol << dCpuPotential[i]; 
+			fileSol.width(colW); fileSol << dCpdPotential[i]; 
+		}
+		else if ( flowParams.getQuantitiesToFlow()==potDTPotDCpPot )
+		{ 
+			fileSol.width(colW); fileSol << dTPotential[i]; 
+			fileSol.width(colW); fileSol << dCpuPotential[i]; 
+			fileSol.width(colW); fileSol << dCpdPotential[i]; 
+		}
 
         fileSol << "\n";
     }
