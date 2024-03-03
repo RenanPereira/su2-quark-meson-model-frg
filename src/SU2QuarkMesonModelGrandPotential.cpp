@@ -27,7 +27,12 @@ SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMeson
 	
 	Interpolation1DimGSL sigmaVsPotential(method, effectiveAction.getSigmaField(), effectiveAction.getPotential());
 	Interpolation1DimGSL sigmaVsBrokenPotential(method, effectiveAction.getSigmaField(), effectiveAction.getPotentialWithSymmetryBreakingTerm());
+	
+	//interpolate derivatives of the grand potential
 	Interpolation1DimGSL sigmaVsDTPotential(method, effectiveAction.getSigmaField(), effectiveAction.getDTPotential());
+	Interpolation1DimGSL sigmaVsDCpuPotential(method, effectiveAction.getSigmaField(), effectiveAction.getDCpuPotential());
+	Interpolation1DimGSL sigmaVsDCpdPotential(method, effectiveAction.getSigmaField(), effectiveAction.getDCpdPotential());
+
 
 	vector<double> sigmaExtrema = sigmaVsBrokenPotential.findRoots1stDerivative(brent, 1E-8);
 	sort(sigmaExtrema.begin(), sigmaExtrema.end());
@@ -55,11 +60,11 @@ SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMeson
 		sol.setSigmaCurvMass2Extremum( sigmaVsPotential.evaluate2ndDerivative( sigmaExtrema[i] ) );
 		sol.setGrandPotentialExtremum( sigmaVsBrokenPotential.evaluate( sigmaExtrema[i] ) );
 
-		//Include temperature derivative of the potential if calculated
-		if( effectiveAction.getFlowParams().getQuantitiesToFlow()==pot )
-		{	
-			sol.setDTGrandPotentialExtremum( sigmaVsDTPotential.evaluate( sigmaExtrema[i] ) );
-		}
+		//derivatives of the grand potential
+		sol.setDTGrandPotentialExtremum( sigmaVsDTPotential.evaluate( sigmaExtrema[i] ) );
+		sol.setDCpuGrandPotentialExtremum( sigmaVsDCpuPotential.evaluate( sigmaExtrema[i] ) );
+		sol.setDCpdGrandPotentialExtremum( sigmaVsDCpdPotential.evaluate( sigmaExtrema[i] ) );
+		
 
 		grandPotential.push_back( sol );
 	}
@@ -169,6 +174,8 @@ void SU2QuarkMesonModelGrandPotential::logGrandPotentialToFile(string fileName)
 
 	fileGrandPotential.width(colW); fileGrandPotential << "Omega[GeV^4]";
 	fileGrandPotential.width(colW); fileGrandPotential << "dTOmega[GeV^3]";
+	fileGrandPotential.width(colW); fileGrandPotential << "dCpuOmega[GeV^3]";
+	fileGrandPotential.width(colW); fileGrandPotential << "dCpdOmega[GeV^3]";
 
 	fileGrandPotential << "\n";
 
@@ -188,6 +195,8 @@ void SU2QuarkMesonModelGrandPotential::logGrandPotentialToFile(string fileName)
 
 		fileGrandPotential.width(colW); fileGrandPotential << getGrandPotentialExtremum(i);
 		fileGrandPotential.width(colW); fileGrandPotential << getDTGrandPotentialExtremum(i);
+		fileGrandPotential.width(colW); fileGrandPotential << getDCpuGrandPotentialExtremum(i);
+		fileGrandPotential.width(colW); fileGrandPotential << getDCpdGrandPotentialExtremum(i);
 
         fileGrandPotential << "\n";
     }
@@ -250,7 +259,9 @@ SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(string fileNa
         
 		if( lineCounter>0 )
 		{	
-			ss >> col[0] >> col[1] >> col[2] >> col[3] >> col[4] >> col[5] >> col[6] >> col[7] >> col[8] >> col[9] >> col[10];
+			ss >> col[0] >> col[1] >> col[2] >> col[3] >> col[4] >> 
+				  col[5] >> col[6] >> col[7] >> col[8] >> col[9] >> 
+				  col[10] >> col[11] >> col[12];
 		
 			SU2QuarkMesonModelActionExtremum actionExtremum;
 			actionExtremum.setTemperature(col[0]);
@@ -264,6 +275,8 @@ SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(string fileNa
 			actionExtremum.setSigmaCurvMass2Extremum(col[8]);
 			actionExtremum.setGrandPotentialExtremum(col[9]);
 			actionExtremum.setDTGrandPotentialExtremum(col[10]);
+			actionExtremum.setDCpuGrandPotentialExtremum(col[11]);
+			actionExtremum.setDCpdGrandPotentialExtremum(col[12]);
 
 			vector<SU2QuarkMesonModelActionExtremum> actionExtremumAux;
 			actionExtremumAux.push_back( actionExtremum );

@@ -29,7 +29,10 @@ private:
 	double sigmaCurvMass2Extremum = 0.0;
 
 	double grandPotentialExtremum = 0.0;
+
 	double dTGrandPotentialExtremum = 0.0;
+	double dCpuGrandPotentialExtremum = 0.0;
+	double dCpdGrandPotentialExtremum = 0.0;
 
 public:
 	SU2QuarkMesonModelActionExtremum(){};
@@ -45,6 +48,8 @@ public:
 	void setSigmaCurvMass2Extremum(double sigmaCurvMass2ExtremumAux){ sigmaCurvMass2Extremum = sigmaCurvMass2ExtremumAux; }
 	void setGrandPotentialExtremum(double grandPotentialExtremumAux){ grandPotentialExtremum = grandPotentialExtremumAux; }
 	void setDTGrandPotentialExtremum(double dTGrandPotentialExtremumAux){ dTGrandPotentialExtremum = dTGrandPotentialExtremumAux; }
+	void setDCpuGrandPotentialExtremum(double dCpuGrandPotentialExtremumAux){ dCpuGrandPotentialExtremum = dCpuGrandPotentialExtremumAux; }
+	void setDCpdGrandPotentialExtremum(double dCpdGrandPotentialExtremumAux){ dCpdGrandPotentialExtremum = dCpdGrandPotentialExtremumAux; }
 	
 	double getTemperature(){ return temperature; }
 	double getChemicalPotentialUpQuark(){ return chemicalPotentialUpQuark; }
@@ -57,6 +62,8 @@ public:
 	double getSigmaCurvMass2Extremum(){ return sigmaCurvMass2Extremum; }
 	double getGrandPotentialExtremum(){ return grandPotentialExtremum; }
 	double getDTGrandPotentialExtremum(){ return dTGrandPotentialExtremum; }
+	double getDCpuGrandPotentialExtremum(){ return dCpuGrandPotentialExtremum; }
+	double getDCpdGrandPotentialExtremum(){ return dCpdGrandPotentialExtremum; }
 };
 
 
@@ -88,6 +95,8 @@ public:
 	double getSigmaCurvMass2Extremum(int i){ return grandPotential[i].getSigmaCurvMass2Extremum(); }
 	double getGrandPotentialExtremum(int i){ return grandPotential[i].getGrandPotentialExtremum(); }
 	double getDTGrandPotentialExtremum(int i){ return grandPotential[i].getDTGrandPotentialExtremum(); }
+	double getDCpuGrandPotentialExtremum(int i){ return grandPotential[i].getDCpuGrandPotentialExtremum(); }
+	double getDCpdGrandPotentialExtremum(int i){ return grandPotential[i].getDCpdGrandPotentialExtremum(); }
 
 	void addExtrema(vector<SU2QuarkMesonModelActionExtremum> );
 	

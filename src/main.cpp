@@ -100,11 +100,12 @@ int main(void)
 	QuarkMesonFlowParameters flowParams(kUV, kIR);
 
 
-	//double temperature = 0.035;
-	//double cpMin = 0.3475;//0.3458-0.01;//0.325
-	//double cpMax = 0.3500;//0.3458+0.01;//0.330
-	//int numberCp = 7;
-	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, cpMin, cpMax, numberCp);
+	double temperature = 0.150;
+	double cpMin = 0.01;//0.3458-0.01;//0.325
+	double cpMax = 0.35;//0.3458+0.01;//0.330
+	int numberCp = 50;
+	runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, cpMin, cpMax, numberCp);
+	
 	//vector<double> chemicalPotentials = { 0.347, 0.348, 0.349 };
 	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials);
 	//SU2QuarkMesonModelGrandPotential grandPotFixedTemp(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials, chemicalPotentials);
@@ -119,13 +120,13 @@ int main(void)
 		cout << aux[i] << "\n";
 	}
 */
-
+/*
 	double temperatureMin = 0.010;
 	double temperatureMax = 0.100;
 	double cp = 0.100;
 	int numberTemperature = 10;
 	runPhaseDiagramAtFixedDegenerateChemicalPotential(qmParams, gridParams, flowParams, cubic, 7, temperatureMin, temperatureMax, cp, numberTemperature);
-
+*/
 
 	//STOP CLOCK AND PRINT RUN TIME
     double stop_s = omp_get_wtime();

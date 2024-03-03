@@ -68,7 +68,7 @@ private:
     bool saveFlowEvolution = false;
     double saveFlowEvolutionAtEachDeltaK = 0.020;
 
-	QuantitiesToFlow quantitiesToFlow = potDTPot;
+	QuantitiesToFlow quantitiesToFlow = potDTPotDCpPot;
 
 public:
 	QuarkMesonFlowParameters(){};

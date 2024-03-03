@@ -655,8 +655,8 @@ void SU2QuarkMesonModelEffectiveAction::rhsFlowEqsPotDTPotDCpPot(double t, vecto
 
 			rhsU[i] = su2QuarkMesonModelRHSFlowEqPotential(T, cpu, cpd, k, Esigma, Epion, Equark);
 			rhsDTU[i] = su2QuarkMesonModelRHSFlowEqDTPotential(T, cpu, cpd, k, Esigma, Epion, Equark, sigma[i], dsigmaDTU[i], dsigma2DTU[i]);
-			rhsDCpuU[i] = su2QuarkMesonModelRHSFlowEqDTPotential(T, cpu, cpd, k, Esigma, Epion, Equark, sigma[i], dsigmaDCpuU[i], dsigma2DCpuU[i]);
-			rhsDCpdU[i] = su2QuarkMesonModelRHSFlowEqDTPotential(T, cpu, cpd, k, Esigma, Epion, Equark, sigma[i], dsigmaDCpdU[i], dsigma2DCpdU[i]);
+			rhsDCpuU[i] = su2QuarkMesonModelRHSFlowEqDCpfPotential(T, cpu, k, Esigma, Epion, Equark, sigma[i], dsigmaDCpuU[i], dsigma2DCpuU[i]);
+			rhsDCpdU[i] = su2QuarkMesonModelRHSFlowEqDCpfPotential(T, cpd, k, Esigma, Epion, Equark, sigma[i], dsigmaDCpdU[i], dsigma2DCpdU[i]);
 		}
 	}
 	else
