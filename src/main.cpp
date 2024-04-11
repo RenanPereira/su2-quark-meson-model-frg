@@ -100,9 +100,9 @@ int main(void)
 	QuarkMesonFlowParameters flowParams(kUV, kIR);
 
 
-	double temperature = 0.150;
-	double cpMin = 0.01;//0.3458-0.01;//0.325
-	double cpMax = 0.35;//0.3458+0.01;//0.330
+	double temperature = 0.035;//0.150;
+	double cpMin = 0.346;//0.01;//0.3458-0.01;//0.325
+	double cpMax = 0.352;//0.35;//0.3458+0.01;//0.330
 	int numberCp = 50;
 	runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, cpMin, cpMax, numberCp);
 	
