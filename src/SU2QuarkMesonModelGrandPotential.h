@@ -1,0 +1,120 @@
+#ifndef SU2QUARKMESONMODELGRANDPOTENTIAL_H
+#define SU2QUARKMESONMODELGRANDPOTENTIAL_H
+
+#include <vector>
+#include "SU2QuarkMesonModelEffectiveAction.h"
+
+using namespace std;
+
+
+enum branchIdentifier { singleSolution, highSolution, middleSolution, lowSolution };
+
+
+branchIdentifier identifySolution(int );
+
+
+class SU2QuarkMesonModelActionExtremum
+{
+private:
+	double temperature = 0.0;
+	double chemicalPotentialUpQuark = 0.0;
+	double chemicalPotentialDownQuark = 0.0;
+	
+	int numberOfExtrema = 0;
+	branchIdentifier extremumId;
+	double sigmaExtremum = 0.0;
+
+	double quarkMassExtremum = 0.0;
+	double pionCurvMass2Extremum = 0.0;
+	double sigmaCurvMass2Extremum = 0.0;
+
+	double grandPotentialExtremum = 0.0;
+
+	double dTGrandPotentialExtremum = 0.0;
+	double dCpuGrandPotentialExtremum = 0.0;
+	double dCpdGrandPotentialExtremum = 0.0;
+
+public:
+	SU2QuarkMesonModelActionExtremum(){};
+	
+	void setTemperature(double temperatureAux){ temperature = temperatureAux; }
+	void setChemicalPotentialUpQuark(double chemicalPotentialUpQuarkAux){ chemicalPotentialUpQuark = chemicalPotentialUpQuarkAux; }
+	void setChemicalPotentialDownQuark(double chemicalPotentialDownQuarkAux){ chemicalPotentialDownQuark = chemicalPotentialDownQuarkAux; }
+	void setNumberOfExtrema(int numberOfExtremaAux){ numberOfExtrema = numberOfExtremaAux; }
+	void setBranchIdentifier(branchIdentifier extremumIdAux){ extremumId = extremumIdAux; }
+	void setSigmaExtremum(double sigmaExtremumAux){ sigmaExtremum = sigmaExtremumAux; }
+	void setQuarkMassExtremum(double quarkMassExtremumAux){ quarkMassExtremum = quarkMassExtremumAux; }
+	void setPionCurvMass2Extremum(double pionCurvMass2ExtremumAux){ pionCurvMass2Extremum = pionCurvMass2ExtremumAux; }
+	void setSigmaCurvMass2Extremum(double sigmaCurvMass2ExtremumAux){ sigmaCurvMass2Extremum = sigmaCurvMass2ExtremumAux; }
+	void setGrandPotentialExtremum(double grandPotentialExtremumAux){ grandPotentialExtremum = grandPotentialExtremumAux; }
+	void setDTGrandPotentialExtremum(double dTGrandPotentialExtremumAux){ dTGrandPotentialExtremum = dTGrandPotentialExtremumAux; }
+	void setDCpuGrandPotentialExtremum(double dCpuGrandPotentialExtremumAux){ dCpuGrandPotentialExtremum = dCpuGrandPotentialExtremumAux; }
+	void setDCpdGrandPotentialExtremum(double dCpdGrandPotentialExtremumAux){ dCpdGrandPotentialExtremum = dCpdGrandPotentialExtremumAux; }
+	
+	double getTemperature(){ return temperature; }
+	double getChemicalPotentialUpQuark(){ return chemicalPotentialUpQuark; }
+	double getChemicalPotentialDownQuark(){ return chemicalPotentialDownQuark; }
+	int getNumberOfExtrema(){ return numberOfExtrema; }
+	branchIdentifier getBranchIdentifier(){ return extremumId; }
+	double getSigmaExtremum(){ return sigmaExtremum; }
+	double getQuarkMassExtremum(){ return quarkMassExtremum; }
+	double getPionCurvMass2Extremum(){ return pionCurvMass2Extremum; }
+	double getSigmaCurvMass2Extremum(){ return sigmaCurvMass2Extremum; }
+	double getGrandPotentialExtremum(){ return grandPotentialExtremum; }
+	double getDTGrandPotentialExtremum(){ return dTGrandPotentialExtremum; }
+	double getDCpuGrandPotentialExtremum(){ return dCpuGrandPotentialExtremum; }
+	double getDCpdGrandPotentialExtremum(){ return dCpdGrandPotentialExtremum; }
+};
+
+
+class SU2QuarkMesonModelGrandPotential
+{
+private:
+	vector<SU2QuarkMesonModelActionExtremum> grandPotential;
+
+public:
+	SU2QuarkMesonModelGrandPotential(){};
+	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction , InterpolationMethod );
+	SU2QuarkMesonModelGrandPotential(vector<SU2QuarkMesonModelActionExtremum> grandPotentialAux){ grandPotential = grandPotentialAux; }
+	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , double , vector<double> , vector<double> );
+	SU2QuarkMesonModelGrandPotential(string );
+	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , vector<double> , double , double );
+
+	vector<SU2QuarkMesonModelActionExtremum> getExtrema(){ return grandPotential; }
+	SU2QuarkMesonModelActionExtremum getExtremum(int i){ return grandPotential[i]; }
+	int getLength(){ return int(grandPotential.size()); }
+	
+	double getTemperature(int i){ return grandPotential[i].getTemperature(); }
+	double getChemicalPotentialUpQuark(int i){ return grandPotential[i].getChemicalPotentialUpQuark(); }
+	double getChemicalPotentialDownQuark(int i){ return grandPotential[i].getChemicalPotentialDownQuark(); }
+	int getNumberOfExtrema(int i){ return grandPotential[i].getNumberOfExtrema(); }
+	branchIdentifier getBranchIdentifier(int i){ return grandPotential[i].getBranchIdentifier(); }
+	double getSigmaExtremum(int i){ return grandPotential[i].getSigmaExtremum(); }
+	double getQuarkMassExtremum(int i){ return grandPotential[i].getQuarkMassExtremum(); }
+	double getPionCurvMass2Extremum(int i){ return grandPotential[i].getPionCurvMass2Extremum(); }
+	double getSigmaCurvMass2Extremum(int i){ return grandPotential[i].getSigmaCurvMass2Extremum(); }
+	double getGrandPotentialExtremum(int i){ return grandPotential[i].getGrandPotentialExtremum(); }
+	double getDTGrandPotentialExtremum(int i){ return grandPotential[i].getDTGrandPotentialExtremum(); }
+	double getDCpuGrandPotentialExtremum(int i){ return grandPotential[i].getDCpuGrandPotentialExtremum(); }
+	double getDCpdGrandPotentialExtremum(int i){ return grandPotential[i].getDCpdGrandPotentialExtremum(); }
+
+	void addExtrema(vector<SU2QuarkMesonModelActionExtremum> );
+	
+	void sortBySigma();
+	void sortBySigmaAndUpQuarkChemicalPotentialInTheHighBranch();
+	void sortBySigmaAndTemperatureInTheHighBranch();
+
+	void logGrandPotentialToFile(string );
+};
+
+
+void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , double , vector<double> &);
+
+void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , double , double , double , int );
+
+void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , vector<double> &, double );
+
+void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , double , double , double , int );
+
+
+#endif
