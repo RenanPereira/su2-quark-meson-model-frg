@@ -202,8 +202,8 @@ vector<double> Interpolation1DimGSL::findRoots(RootFindingMethod methodAux, doub
 	vector<int> guesses;
 	for (int i = 0; i < N-1; ++i)
 	{
-		if      ( discretizedFunction[i] < 0 && discretizedFunction[i+1]>0 ){ guesses.push_back(i); }
-		else if ( discretizedFunction[i] > 0 && discretizedFunction[i+1]<0 ){ guesses.push_back(i); }
+		if      ( discretizedFunction[i] <= 0 && discretizedFunction[i+1] > 0 ){ guesses.push_back(i); }
+		else if ( discretizedFunction[i] > 0 && discretizedFunction[i+1] <= 0 ){ guesses.push_back(i); }
 	}
 
 	vector<double> roots;
@@ -233,8 +233,8 @@ vector<double> Interpolation1DimGSL::findRoots1stDerivative(RootFindingMethod me
 		double xiPlusOne = discretizedVariable[i+1];
 		double discretizedFunction1stDerivativeAtXi = evaluate1stDerivative(xi);
 		double discretizedFunction1stDerivativeAtPlusOne = evaluate1stDerivative(xiPlusOne);
-		if      ( discretizedFunction1stDerivativeAtXi < 0 && discretizedFunction1stDerivativeAtPlusOne>0 ){ guesses.push_back(i); }
-		else if ( discretizedFunction1stDerivativeAtXi > 0 && discretizedFunction1stDerivativeAtPlusOne<0 ){ guesses.push_back(i); }
+		if      ( discretizedFunction1stDerivativeAtXi <= 0 && discretizedFunction1stDerivativeAtPlusOne > 0 ){ guesses.push_back(i); }
+		else if ( discretizedFunction1stDerivativeAtXi > 0 && discretizedFunction1stDerivativeAtPlusOne <= 0 ){ guesses.push_back(i); }
 	}
 
 	vector<double> roots;
@@ -264,8 +264,8 @@ vector<double> Interpolation1DimGSL::findRoots2ndDerivative(RootFindingMethod me
 		double xiPlusOne = discretizedVariable[i+1];
 		double discretizedFunction2ndDerivativeAtXi = evaluate2ndDerivative(xi);
 		double discretizedFunction2ndDerivativeAtPlusOne = evaluate2ndDerivative(xiPlusOne);
-		if      ( discretizedFunction2ndDerivativeAtXi < 0 && discretizedFunction2ndDerivativeAtPlusOne>0 ){ guesses.push_back(i); }
-		else if ( discretizedFunction2ndDerivativeAtXi > 0 && discretizedFunction2ndDerivativeAtPlusOne<0 ){ guesses.push_back(i); }
+		if      ( discretizedFunction2ndDerivativeAtXi <= 0 && discretizedFunction2ndDerivativeAtPlusOne > 0 ){ guesses.push_back(i); }
+		else if ( discretizedFunction2ndDerivativeAtXi > 0 && discretizedFunction2ndDerivativeAtPlusOne <= 0 ){ guesses.push_back(i); }
 	}
 
 	vector<double> roots;
