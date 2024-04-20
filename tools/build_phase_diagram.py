@@ -8,8 +8,6 @@ import numpy as np
 
 
 filename = "grandPotential_T0.035000_CpMin0.347000_CpMax0.350000.dat"
-#filename = "grandPotential_T0.015000_CpMin0.340000_CpMax0.345000.dat"
-#filename = "grandPotential_T0.010000_CpMin0.333000_CpMax0.339000.dat"
 
 
 root_finding_absolute_error = 1e-8
