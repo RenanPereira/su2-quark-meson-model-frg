@@ -353,9 +353,15 @@ void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams,
 
 void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationMethod method, int numberThreads, double temperature, double cpQuarkMin, double cpQuarkMax, int N)
 {	
-	vector<double> cpQuark;
+	if ( fabs(cpQuarkMax-cpQuarkMin)>0 && N==1 )
+	{
+		cout << "Warning: The maximum and minimum chemical potentials are different, but N==1! Only the minimum value will be calculated!\n";
+	}
 
-	double deltaCpQuark = (cpQuarkMax-cpQuarkMin)/( N-1 );
+	double deltaCpQuark = 0;
+	if ( N>1 ){ deltaCpQuark = (cpQuarkMax-cpQuarkMin)/( N-1 ); }
+	
+	vector<double> cpQuark;
 	for (int i = 0; i < N; i++)
 	{
 		cpQuark.push_back( cpQuarkMin + i*deltaCpQuark );
