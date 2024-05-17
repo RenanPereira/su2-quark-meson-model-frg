@@ -74,6 +74,7 @@ private:
 
 public:
 	SU2QuarkMesonModelGrandPotential(){};
+	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction );
 	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction , InterpolationMethod );
 	SU2QuarkMesonModelGrandPotential(vector<SU2QuarkMesonModelActionExtremum> grandPotentialAux){ grandPotential = grandPotentialAux; }
 	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , double , vector<double> , vector<double> );

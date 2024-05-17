@@ -101,10 +101,10 @@ int main(void)
 
 
 	double temperature = 0.010;//0.150;
-	double cpMin = 0.33703448;//0.01;//0.3458-0.01;//0.325
+	double cpMin = 0.334;//0.33703448;//0.01;//0.3458-0.01;//0.325
 	double cpMax = 0.338;//0.35;//0.3458+0.01;//0.330
-	int numberCp = 1;
-	runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 14, temperature, cpMin, cpMax, numberCp);
+	int numberCp = 30;
+	runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, linear, 16, temperature, cpMin, cpMax, numberCp);
 	
 	//vector<double> chemicalPotentials = { 0.347, 0.348, 0.349 };
 	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials);
