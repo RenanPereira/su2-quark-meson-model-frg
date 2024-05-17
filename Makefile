@@ -1,6 +1,7 @@
 SHELL := /bin/bash
 #CXX = g++ -std=c++11 -fopenmp
-CXX = g++ -O3 -std=c++11 -fopenmp
+#CXX = g++ -O3 -std=c++11 -fopenmp
+CXX = g++ -O3 -Wall -Wextra -Wfloat-equal -Wundef -Wlogical-op -Wmissing-declarations -Wredundant-decls -Wshadow -std=c++11 -fopenmp
 #CXX = g++ -Wall -Wextra -Wfloat-equal -Wundef -Wlogical-op -Wmissing-declarations -Wredundant-decls -Wshadow -std=c++11 -fopenmp
 
 DEPS = src/derivativeByFiniteDifferences.h src/interpolation.h src/OneDimensionalGrid.h src/SU2QuarkMesonModelFlowEquations.h src/SU2QuarkMesonModelEffectiveAction.h src/rootSolverGSL.h src/Interpolation1DimGSL.h src/OneVariableFunction.h src/SU2QuarkMesonModelGrandPotential.h src/SU2QuarkMesonModelPhaseDiagram.h

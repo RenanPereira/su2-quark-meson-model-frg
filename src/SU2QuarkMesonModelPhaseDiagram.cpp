@@ -91,7 +91,7 @@ double SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::calculateUpQuarkChemica
 	int sizeBranch2 = int(branch2.size());
 
 	//obtain the minimum in the cross pattern
-    double cpUpQuarkInitial;
+    double cpUpQuarkInitial = 0.0;
     if ( get<0>(branch1[0])<=get<0>(branch2[0]) )
     {
         cpUpQuarkInitial = get<0>(branch2[0]);
@@ -102,7 +102,7 @@ double SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::calculateUpQuarkChemica
     }
 
 	//obtain the maximum in the cross pattern
-    double cpUpQuarkFinal;
+    double cpUpQuarkFinal = 0.0;
     if ( get<0>(branch1[sizeBranch1-1])<=get<0>(branch2[sizeBranch2-1]) )
     {
         cpUpQuarkFinal = get<0>(branch1[sizeBranch1-1]);

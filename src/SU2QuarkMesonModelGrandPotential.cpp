@@ -339,7 +339,7 @@ SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMeson
 
 SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(string fileName)
 {	
-	double col[11];
+	double col[13];
 
     std::ifstream cin(fileName);
     std::string line;
