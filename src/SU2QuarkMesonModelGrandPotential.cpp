@@ -108,20 +108,20 @@ SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMeson
 }
 
 
-SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction effectiveAction, InterpolationMethod method)
+SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction effectiveAction, InterpolationGSL1DimMethod method)
 { 	
 	double temperature = effectiveAction.getModelParams().getTemperature();
 	double chemicalPotentialUpQuark = effectiveAction.getModelParams().getChemicalPotentialUpQuark();
 	double chemicalPotentialDownQuark = effectiveAction.getModelParams().getChemicalPotentialDownQuark();
 	double g = effectiveAction.getModelParams().getYukawaCoupling();
 	
-	Interpolation1DimGSL sigmaVsPotential(method, effectiveAction.getSigmaField(), effectiveAction.getPotential());
-	Interpolation1DimGSL sigmaVsBrokenPotential(method, effectiveAction.getSigmaField(), effectiveAction.getPotentialWithSymmetryBreakingTerm());
+	InterpolationGSL1Dim sigmaVsPotential(method, effectiveAction.getSigmaField(), effectiveAction.getPotential());
+	InterpolationGSL1Dim sigmaVsBrokenPotential(method, effectiveAction.getSigmaField(), effectiveAction.getPotentialWithSymmetryBreakingTerm());
 	
 	//interpolate derivatives of the grand potential
-	Interpolation1DimGSL sigmaVsDTPotential(method, effectiveAction.getSigmaField(), effectiveAction.getDTPotential());
-	Interpolation1DimGSL sigmaVsDCpuPotential(method, effectiveAction.getSigmaField(), effectiveAction.getDCpuPotential());
-	Interpolation1DimGSL sigmaVsDCpdPotential(method, effectiveAction.getSigmaField(), effectiveAction.getDCpdPotential());
+	InterpolationGSL1Dim sigmaVsDTPotential(method, effectiveAction.getSigmaField(), effectiveAction.getDTPotential());
+	InterpolationGSL1Dim sigmaVsDCpuPotential(method, effectiveAction.getSigmaField(), effectiveAction.getDCpuPotential());
+	InterpolationGSL1Dim sigmaVsDCpdPotential(method, effectiveAction.getSigmaField(), effectiveAction.getDCpdPotential());
 
 
 	vector<double> sigmaExtrema = sigmaVsBrokenPotential.findRoots1stDerivative(brent, 1E-8);
@@ -295,7 +295,7 @@ void SU2QuarkMesonModelGrandPotential::logGrandPotentialToFile(string fileName)
 }
 
 
-SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationMethod method, int numberThreads, double temperature, vector<double> cpUpQuark, vector<double> cpDownQuark)
+SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationGSL1DimMethod method, int numberThreads, double temperature, vector<double> cpUpQuark, vector<double> cpDownQuark)
 {	
 	if( int(cpUpQuark.size())!=int(cpDownQuark.size()) )
 	{ 
@@ -381,7 +381,7 @@ SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(string fileNa
 }
 
 
-SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationMethod method, int numberThreads, vector<double> temperature, double cpUpQuark, double cpDownQuark)
+SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationGSL1DimMethod method, int numberThreads, vector<double> temperature, double cpUpQuark, double cpDownQuark)
 {	
 	#pragma omp parallel num_threads(numberThreads)
 	{
@@ -417,7 +417,7 @@ SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMeson
 }
 
 
-void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationMethod method, int numberThreads, double temperature, vector<double> &cpQuark)
+void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationGSL1DimMethod method, int numberThreads, double temperature, vector<double> &cpQuark)
 {	
 	sort(cpQuark.begin(), cpQuark.end());
 	SU2QuarkMesonModelGrandPotential grandPotFixedTemp(modelParams, sigmaGrid, flowParams, method, numberThreads, temperature, cpQuark, cpQuark);
@@ -443,7 +443,7 @@ void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams,
 }
 
 
-void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationMethod method, int numberThreads, double temperature, double cpQuarkMin, double cpQuarkMax, int N)
+void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationGSL1DimMethod method, int numberThreads, double temperature, double cpQuarkMin, double cpQuarkMax, int N)
 {	
 	if ( fabs(cpQuarkMax-cpQuarkMin)>0 && N==1 )
 	{
@@ -463,7 +463,7 @@ void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams,
 }
 
 
-void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationMethod method, int numberThreads, vector<double> &temperature, double cpQuark)
+void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationGSL1DimMethod method, int numberThreads, vector<double> &temperature, double cpQuark)
 {	
 	sort(temperature.begin(), temperature.end());
 	SU2QuarkMesonModelGrandPotential grandPotFixedTemp(modelParams, sigmaGrid, flowParams, method, numberThreads, temperature, cpQuark, cpQuark);
@@ -489,7 +489,7 @@ void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParamet
 }
 
 
-void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationMethod method, int numberThreads, double temperatureMin, double temperatureMax, double cpQuark, int N)
+void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationGSL1DimMethod method, int numberThreads, double temperatureMin, double temperatureMax, double cpQuark, int N)
 {	
 	vector<double> temperature;
 

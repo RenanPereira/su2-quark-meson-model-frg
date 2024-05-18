@@ -35,25 +35,25 @@ bool SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::checkNumberOf3Solutions()
 }
 
 
-SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelGrandPotential grandPotentialAux, InterpolationMethod method)
+SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelGrandPotential grandPotentialAux, InterpolationGSL1DimMethod method)
 {
     //check if temperature is fixed
     checkIfTemperatureIsFixed();
 
     grandPotential = grandPotentialAux;
 
-    interpolationMethodAux = method;
+    interpolationMethod = method;
 }
 
 
-SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(string fileName, InterpolationMethod method)
+SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(string fileName, InterpolationGSL1DimMethod method)
 {
     //check if temperature is fixed
     checkIfTemperatureIsFixed();
 
     grandPotential = SU2QuarkMesonModelGrandPotential(fileName);
 
-    interpolationMethodAux = method;
+    interpolationMethod = method;
 }
 
 
@@ -139,7 +139,7 @@ double SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::calculateUpQuarkChemica
         branchSubtraction[i] = get<1>(branch2Modified[i]) - get<1>(branch1Modified[i]);
     }
 
-	Interpolation1DimGSL transition(interpolationMethodAux, chemicalPotential, branchSubtraction);
+	InterpolationGSL1Dim transition(interpolationMethod, chemicalPotential, branchSubtraction);
 	vector<double> phaseTransitionPoint = transition.findRoots(rootFindingMethodAux, rootFindingPrecision);
 
     //check that there is only one transition point
@@ -161,7 +161,7 @@ vector<double> SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::calculateUpQuar
 		if( grandPotential.getSigmaExtremum(i)>grandPotential.getSigmaExtremum(sigmaMaxIndex) ){ sigmaMaxIndex = i; }
 	}
 
-	//the sigma field is organized from large->small it must be small-large for the Interpolation1DimGSL class
+	//the sigma field is organized from large->small it must be small-large for the InterpolationGSL1Dim class
 	vector<double> increasingSigma;
 	vector<double> chemicalPotential;
 	for (int i = grandPotential.getLength()-1; i >= sigmaMaxIndex; i--)
@@ -171,7 +171,7 @@ vector<double> SU2QuarkMesonModelPhaseDiagramAtFixedTemperature::calculateUpQuar
 	}
 	
 	//interpolate chemical potential as a function of the sigma field
-	Interpolation1DimGSL transition(interpolationMethodAux, increasingSigma, chemicalPotential);
+	InterpolationGSL1Dim transition(interpolationMethod, increasingSigma, chemicalPotential);
 	vector<double> spinodalSigma;
 	vector<double> spinodalChemicalPotential;
 	spinodalSigma = transition.findRoots1stDerivative(rootFindingMethodAux, rootFindingPrecision);

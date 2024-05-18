@@ -11,13 +11,13 @@ class SU2QuarkMesonModelPhaseDiagramAtFixedTemperature
 {
 private:
 	SU2QuarkMesonModelGrandPotential grandPotential;
-	InterpolationMethod interpolationMethodAux;
+	InterpolationGSL1DimMethod interpolationMethod;
 	RootFindingMethod rootFindingMethodAux = brent;
 	double rootFindingPrecision = 1E-8;
 
 public:
-	SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelGrandPotential , InterpolationMethod );
-	SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(string , InterpolationMethod );
+	SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelGrandPotential , InterpolationGSL1DimMethod );
+	SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(string , InterpolationGSL1DimMethod );
 
 	void setRootFindingMethod(RootFindingMethod method){ rootFindingMethodAux = method; }
 	void setRootFindingPrecision(double precision){ rootFindingPrecision = precision; }

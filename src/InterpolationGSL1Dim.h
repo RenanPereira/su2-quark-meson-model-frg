@@ -1,5 +1,5 @@
-#ifndef INTERPOLATION1DIMGSL_H
-#define INTERPOLATION1DIMGSL_H
+#ifndef INTERPOLATIONGSL1DIM_H
+#define INTERPOLATIONGSL1DIM_H
 
 #include <vector> 
 #include <iostream>
@@ -10,12 +10,12 @@
 using namespace std;
 
 
-enum InterpolationMethod { linear, steffen, cubic, akima, polynomial };
+enum InterpolationGSL1DimMethod { linear, steffen, cubic, akima, polynomial };
 
-class Interpolation1DimGSL
+class InterpolationGSL1Dim
 {
 private:
-	InterpolationMethod method;
+	InterpolationGSL1DimMethod method;
     vector<double> discretizedVariable;
     vector<double> discretizedFunction;
     int interpolationSize;
@@ -31,16 +31,16 @@ private:
     void unsetAccelerator();
     
 public:
-    Interpolation1DimGSL(InterpolationMethod , vector<double> , vector<double> );//constructor
-    Interpolation1DimGSL(InterpolationMethod, double , double , int , OneVariableFunction );
+    InterpolationGSL1Dim(InterpolationGSL1DimMethod , vector<double> , vector<double> );//constructor
+    InterpolationGSL1Dim(InterpolationGSL1DimMethod, double , double , int , OneVariableFunction );
     
-    ~Interpolation1DimGSL()//destructor
+    ~InterpolationGSL1Dim()//destructor
     {   
         unsetSpline();
         unsetAccelerator();
     }
 
-    Interpolation1DimGSL(const Interpolation1DimGSL &interpolation)//copy constructor
+    InterpolationGSL1Dim(const InterpolationGSL1Dim &interpolation)//copy constructor
     {   
         method = interpolation.method;
         discretizedVariable = interpolation.discretizedVariable;
@@ -52,7 +52,7 @@ public:
         setAccelerator();
     }    
 
-    Interpolation1DimGSL& operator=(const Interpolation1DimGSL& interpolation)//copy assignment
+    InterpolationGSL1Dim& operator=(const InterpolationGSL1Dim& interpolation)//copy assignment
     {   
         if (this == &interpolation){ return *this; }
  

@@ -14,7 +14,7 @@
 #include "SU2QuarkMesonModelEffectiveAction.h"
 #include "OneVariableFunction.h"
 #include "rootSolverGSL.h"
-#include "Interpolation1DimGSL.h"
+#include "InterpolationGSL1Dim.h"
 #include "SU2QuarkMesonModelGrandPotential.h"
 #include "SU2QuarkMesonModelPhaseDiagram.h"
 

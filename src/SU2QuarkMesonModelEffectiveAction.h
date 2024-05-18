@@ -3,7 +3,7 @@
 
 #include <tuple>
 #include "OneDimensionalGrid.h"
-#include "Interpolation1DimGSL.h"
+#include "InterpolationGSL1Dim.h"
 
 using namespace std;
 
