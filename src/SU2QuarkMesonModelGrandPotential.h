@@ -108,6 +108,9 @@ public:
 	void logGrandPotentialToFile(string );
 };
 
+vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustom(SU2QuarkMesonModelEffectiveAction );
+
+vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationGSL(SU2QuarkMesonModelEffectiveAction , InterpolationGSL1DimMethod );
 
 void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationGSL1DimMethod , int , double , vector<double> &);
 

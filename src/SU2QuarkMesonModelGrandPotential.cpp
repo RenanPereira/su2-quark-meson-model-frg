@@ -19,9 +19,10 @@ branchIdentifier identifySolution(int a)
 	else{ cout << "No such type of branch exists!"; abort(); }
 }
 
+vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustom(SU2QuarkMesonModelEffectiveAction effectiveAction)
+{
+	vector<SU2QuarkMesonModelActionExtremum> grandPotential;
 
-SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction effectiveAction)
-{ 	
 	double temperature = effectiveAction.getModelParams().getTemperature();
 	double chemicalPotentialUpQuark = effectiveAction.getModelParams().getChemicalPotentialUpQuark();
 	double chemicalPotentialDownQuark = effectiveAction.getModelParams().getChemicalPotentialDownQuark();
@@ -105,11 +106,15 @@ SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMeson
 		
 		grandPotential.push_back( sol );
 	}
+	
+	return grandPotential;
 }
 
 
-SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction effectiveAction, InterpolationGSL1DimMethod method)
-{ 	
+vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationGSL(SU2QuarkMesonModelEffectiveAction effectiveAction, InterpolationGSL1DimMethod method)
+{
+	vector<SU2QuarkMesonModelActionExtremum> grandPotential;
+
 	double temperature = effectiveAction.getModelParams().getTemperature();
 	double chemicalPotentialUpQuark = effectiveAction.getModelParams().getChemicalPotentialUpQuark();
 	double chemicalPotentialDownQuark = effectiveAction.getModelParams().getChemicalPotentialDownQuark();
@@ -158,6 +163,20 @@ SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMeson
 
 		grandPotential.push_back( sol );
 	}
+	
+	return grandPotential;
+}
+
+
+SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction effectiveAction)
+{ 	
+	grandPotential = evaluateExtremaInterpolationCustom(effectiveAction);
+}
+
+
+SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction effectiveAction, InterpolationGSL1DimMethod method)
+{ 	
+	grandPotential = evaluateExtremaInterpolationGSL(effectiveAction, method);
 }
 
 
