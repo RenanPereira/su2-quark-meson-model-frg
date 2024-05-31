@@ -104,7 +104,8 @@ int main(void)
 	double cpMin = 0.334;//0.33703448;//0.01;//0.3458-0.01;//0.325
 	double cpMax = 0.338;//0.35;//0.3458+0.01;//0.330
 	int numberCp = 30;
-	runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, linear, 16, temperature, cpMin, cpMax, numberCp);
+	SU2QuarkMesonModelInterpolation interpolation(SU2QuarkMesonModelInterpolation::cubicGSL, brent, 1E-8);
+	runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, interpolation, 16, temperature, cpMin, cpMax, numberCp);
 	
 	//vector<double> chemicalPotentials = { 0.347, 0.348, 0.349 };
 	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials);

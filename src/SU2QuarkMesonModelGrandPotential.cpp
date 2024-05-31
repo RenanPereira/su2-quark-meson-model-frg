@@ -19,7 +19,57 @@ branchIdentifier identifySolution(int a)
 	else{ cout << "No such type of branch exists!"; abort(); }
 }
 
-vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustom(SU2QuarkMesonModelEffectiveAction effectiveAction)
+
+InterpolationGSL1DimMethod SU2QuarkMesonModelInterpolation::convertMethod()
+{
+	switch (method)
+	{
+		case linearGSL: return linear;
+		case steffenGSL: return steffen;
+		case cubicGSL: return cubic;
+		case akimaGSL: return akima;
+		case polynomialGSL: return polynomial;
+		default: throw std::invalid_argument("Invalid InterpolationMethod value");
+	}
+}
+
+
+bool SU2QuarkMesonModelInterpolation::usingGSLMethod()
+{
+	if (method==linearGSL || method==steffenGSL || method==cubicGSL || method==akimaGSL || method ==polynomialGSL)
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+}
+
+
+string SU2QuarkMesonModelInterpolation::getInterpolationMethodName() 
+{
+	switch (method) 
+	{
+		case customQELO:
+			return "customQELO";
+		case linearGSL:
+			return "linearGSL";
+		case steffenGSL:
+			return "steffenGSL";
+		case cubicGSL:
+			return "cubicGSL";
+		case akimaGSL:
+			return "akimaGSL";
+		case polynomialGSL:
+			return "polynomialGSL";
+		default:
+			return "UnknownMethod";
+	}
+}
+
+
+vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustomQELO(SU2QuarkMesonModelEffectiveAction effectiveAction)
 {
 	vector<SU2QuarkMesonModelActionExtremum> grandPotential;
 
@@ -111,7 +161,7 @@ vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustom(SU2Q
 }
 
 
-vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationGSL(SU2QuarkMesonModelEffectiveAction effectiveAction, InterpolationGSL1DimMethod method)
+vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationGSL(SU2QuarkMesonModelEffectiveAction effectiveAction, InterpolationGSL1DimMethod method, RootFindingMethod methodRoot, double precision)
 {
 	vector<SU2QuarkMesonModelActionExtremum> grandPotential;
 
@@ -129,7 +179,7 @@ vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationGSL(SU2Quar
 	InterpolationGSL1Dim sigmaVsDCpdPotential(method, effectiveAction.getSigmaField(), effectiveAction.getDCpdPotential());
 
 
-	vector<double> sigmaExtrema = sigmaVsBrokenPotential.findRoots1stDerivative(brent, 1E-8);
+	vector<double> sigmaExtrema = sigmaVsBrokenPotential.findRoots1stDerivative(methodRoot, precision);
 	sort(sigmaExtrema.begin(), sigmaExtrema.end());
 	
 	for (int i = 0; i < int(sigmaExtrema.size()); i++)
@@ -168,15 +218,20 @@ vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationGSL(SU2Quar
 }
 
 
-SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction effectiveAction)
+SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction effectiveAction, SU2QuarkMesonModelInterpolation interpolation)
 { 	
-	grandPotential = evaluateExtremaInterpolationCustom(effectiveAction);
-}
-
-
-SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction effectiveAction, InterpolationGSL1DimMethod method)
-{ 	
-	grandPotential = evaluateExtremaInterpolationGSL(effectiveAction, method);
+	if ( interpolation.getMethod()==SU2QuarkMesonModelInterpolation::customQELO )
+	{
+		grandPotential = evaluateExtremaInterpolationCustomQELO(effectiveAction);
+	}
+	else if ( interpolation.usingGSLMethod()==true )
+	{
+		grandPotential = evaluateExtremaInterpolationGSL(effectiveAction, interpolation.convertMethod(), interpolation.getMethodRootFindingGSL(), interpolation.getPrecisionRootFindingGSL());
+	}
+	else
+	{
+		cout << "The interpolation method selected was not correctly configured!\n";
+	}
 }
 
 
@@ -314,8 +369,9 @@ void SU2QuarkMesonModelGrandPotential::logGrandPotentialToFile(string fileName)
 }
 
 
-SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationGSL1DimMethod method, int numberThreads, double temperature, vector<double> cpUpQuark, vector<double> cpDownQuark)
+SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, SU2QuarkMesonModelInterpolation interpolation, int numberThreads, double temperature, vector<double> cpUpQuark, vector<double> cpDownQuark)
 {	
+	//Evaluating Grand Potential for fixed temperature and given a list of chemical potentials
 	if( int(cpUpQuark.size())!=int(cpDownQuark.size()) )
 	{ 
 		cout << "The size of the lists of chemical potentials for the up and down quarks are not the same!";
@@ -339,8 +395,7 @@ SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMeson
 			SU2QuarkMesonModelEffectiveAction action(modelParamsAux, sigmaGrid, flowParams);
 			action.solveFlowEqsLPA();
 
-			SU2QuarkMesonModelGrandPotential grandPot(action);
-			//SU2QuarkMesonModelGrandPotential grandPot(action, method);
+			SU2QuarkMesonModelGrandPotential grandPot(action, interpolation);
 
 			grandPotFixedTempPrivate.addExtrema( grandPot.getExtrema() );
 		}
@@ -400,8 +455,9 @@ SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(string fileNa
 }
 
 
-SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationGSL1DimMethod method, int numberThreads, vector<double> temperature, double cpUpQuark, double cpDownQuark)
+SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, SU2QuarkMesonModelInterpolation interpolation, int numberThreads, vector<double> temperature, double cpUpQuark, double cpDownQuark)
 {	
+	//Evaluating Grand Potential for a list of temperatures and given values for the up and down chemical potentials
 	#pragma omp parallel num_threads(numberThreads)
 	{
 		SU2QuarkMesonModelGrandPotential grandPotFixedTempPrivate;
@@ -419,8 +475,7 @@ SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMeson
 			SU2QuarkMesonModelEffectiveAction action(modelParamsAux, sigmaGrid, flowParams);
 			action.solveFlowEqsLPA();
 
-			SU2QuarkMesonModelGrandPotential grandPot(action);
-			//SU2QuarkMesonModelGrandPotential grandPot(action, method);
+			SU2QuarkMesonModelGrandPotential grandPot(action, interpolation);
 
 			grandPotFixedTempPrivate.addExtrema( grandPot.getExtrema() );
 		}
@@ -436,10 +491,10 @@ SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMeson
 }
 
 
-void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationGSL1DimMethod method, int numberThreads, double temperature, vector<double> &cpQuark)
+void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, SU2QuarkMesonModelInterpolation interpolation, int numberThreads, double temperature, vector<double> &cpQuark)
 {	
 	sort(cpQuark.begin(), cpQuark.end());
-	SU2QuarkMesonModelGrandPotential grandPotFixedTemp(modelParams, sigmaGrid, flowParams, method, numberThreads, temperature, cpQuark, cpQuark);
+	SU2QuarkMesonModelGrandPotential grandPotFixedTemp(modelParams, sigmaGrid, flowParams, interpolation, numberThreads, temperature, cpQuark, cpQuark);
 
 	//print results in the screen
 	for (int i = 0; i < grandPotFixedTemp.getLength(); i++)
@@ -457,12 +512,12 @@ void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams,
 	//save results to file
 	double cpMin = cpQuark[0];
 	double cpMax = cpQuark[int(cpQuark.size())-1];
-	string fileName = "T"+to_string(temperature)+"_CpMin"+to_string(cpMin)+"_CpMax"+to_string(cpMax);
+	string fileName = "T"+to_string(temperature)+"_CpMin"+to_string(cpMin)+"_CpMax"+to_string(cpMax)+"_"+interpolation.getInterpolationMethodName();
 	grandPotFixedTemp.logGrandPotentialToFile(fileName);
 }
 
 
-void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationGSL1DimMethod method, int numberThreads, double temperature, double cpQuarkMin, double cpQuarkMax, int N)
+void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, SU2QuarkMesonModelInterpolation interpolation, int numberThreads, double temperature, double cpQuarkMin, double cpQuarkMax, int N)
 {	
 	if ( fabs(cpQuarkMax-cpQuarkMin)>0 && N==1 )
 	{
@@ -478,14 +533,14 @@ void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters modelParams,
 		cpQuark.push_back( cpQuarkMin + i*deltaCpQuark );
 	}
 
-	runPhaseDiagramAtFixedTemperature(modelParams, sigmaGrid, flowParams, method, numberThreads, temperature, cpQuark);
+	runPhaseDiagramAtFixedTemperature(modelParams, sigmaGrid, flowParams, interpolation, numberThreads, temperature, cpQuark);
 }
 
 
-void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationGSL1DimMethod method, int numberThreads, vector<double> &temperature, double cpQuark)
+void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, SU2QuarkMesonModelInterpolation interpolation, int numberThreads, vector<double> &temperature, double cpQuark)
 {	
 	sort(temperature.begin(), temperature.end());
-	SU2QuarkMesonModelGrandPotential grandPotFixedTemp(modelParams, sigmaGrid, flowParams, method, numberThreads, temperature, cpQuark, cpQuark);
+	SU2QuarkMesonModelGrandPotential grandPotFixedTemp(modelParams, sigmaGrid, flowParams, interpolation, numberThreads, temperature, cpQuark, cpQuark);
 
 	//print results in the screen
 	for (int i = 0; i < grandPotFixedTemp.getLength(); i++)
@@ -503,12 +558,12 @@ void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParamet
 	//save results to file
 	double tempMin = temperature[0];
 	double tempMax = temperature[int(temperature.size())-1];
-	string fileName = "TempMin"+to_string(tempMin)+"_TempMax"+to_string(tempMax)+"_Cp"+to_string(cpQuark);
+	string fileName = "TempMin"+to_string(tempMin)+"_TempMax"+to_string(tempMax)+"_Cp"+to_string(cpQuark)+"_"+interpolation.getInterpolationMethodName();
 	grandPotFixedTemp.logGrandPotentialToFile(fileName);
 }
 
 
-void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, InterpolationGSL1DimMethod method, int numberThreads, double temperatureMin, double temperatureMax, double cpQuark, int N)
+void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters modelParams, OneDimensionalGrid sigmaGrid, QuarkMesonFlowParameters flowParams, SU2QuarkMesonModelInterpolation interpolation, int numberThreads, double temperatureMin, double temperatureMax, double cpQuark, int N)
 {	
 	vector<double> temperature;
 
@@ -518,7 +573,7 @@ void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParamet
 		temperature.push_back( temperatureMin + i*deltaTemperature );
 	}
 
-	runPhaseDiagramAtFixedDegenerateChemicalPotential(modelParams, sigmaGrid, flowParams, method, numberThreads, temperature, cpQuark);
+	runPhaseDiagramAtFixedDegenerateChemicalPotential(modelParams, sigmaGrid, flowParams, interpolation, numberThreads, temperature, cpQuark);
 }
 
 
