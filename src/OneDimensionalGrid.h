@@ -3,8 +3,6 @@
 
 #include <vector>
 
-using namespace std;
-
 
 enum DifferentiationMethod1D { NONE,
 							   FiniteDifferences3PointRule,
@@ -20,7 +18,7 @@ private:
 	double gridMax = 0;
 	int gridLength = 0;
 	double gridDelta = 0;
-	vector<double> gridPoints;
+	std::vector<double> gridPoints;
 	DifferentiationMethod1D derivativeMethod1D;
 
 private:
@@ -28,9 +26,9 @@ private:
 	
 public:
 	DifferentiationMethod1D getDerivativeMethod1D(){ return derivativeMethod1D; }
-	string toStringDerivativeMethod1D()
+	std::string toStringDerivativeMethod1D()
 	{ 	
-		string methodName = "";
+		std::string methodName = "";
 		if     ( derivativeMethod1D==NONE ){ methodName="NONE"; }
 		else if( derivativeMethod1D==FiniteDifferences3PointRule ){ methodName="FiniteDifferences3PointRule"; }
 		else if( derivativeMethod1D==FiniteDifferences5PointRule ){ methodName="FiniteDifferences5PointRule"; }
@@ -48,10 +46,10 @@ public:
 	int getGridLength(){ return gridLength; }
 	double getGridDelta(){ return gridDelta; }
 	double getGridPoint(int i){ return gridPoints[i]; }
-	vector<double> getGridPoints(){ return gridPoints; }
+	std::vector<double> getGridPoints(){ return gridPoints; }
 
-	vector<double> calculate1stDerivative(vector<double> );
-	vector<double> calculate2ndDerivative(vector<double> );
+	std::vector<double> calculate1stDerivative(std::vector<double> );
+	std::vector<double> calculate2ndDerivative(std::vector<double> );
 	void test1stDerivative();
 	void test2ndDerivative();
 };

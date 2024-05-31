@@ -558,7 +558,7 @@ void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParamet
 	//save results to file
 	double tempMin = temperature[0];
 	double tempMax = temperature[int(temperature.size())-1];
-	string fileName = "TempMin"+to_string(tempMin)+"_TempMax"+to_string(tempMax)+"_Cp"+to_string(cpQuark)+"_"+interpolation.getInterpolationMethodName();
+	string fileName = "TempMin"+to_string(tempMin)+"_TempMax"+to_string(tempMax)+"_Cp"+to_string(cpQuark);
 	grandPotFixedTemp.logGrandPotentialToFile(fileName);
 }
 

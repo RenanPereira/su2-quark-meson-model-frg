@@ -4,8 +4,6 @@
 #include <vector>
 #include "SU2QuarkMesonModelEffectiveAction.h"
 
-using namespace std;
-
 
 enum branchIdentifier { singleSolution, highSolution, middleSolution, lowSolution };
 
@@ -102,17 +100,17 @@ public:
 class SU2QuarkMesonModelGrandPotential
 {
 private:
-	vector<SU2QuarkMesonModelActionExtremum> grandPotential;
+	std::vector<SU2QuarkMesonModelActionExtremum> grandPotential;
 
 public:
 	SU2QuarkMesonModelGrandPotential(){};
 	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction , SU2QuarkMesonModelInterpolation );
-	SU2QuarkMesonModelGrandPotential(vector<SU2QuarkMesonModelActionExtremum> grandPotentialAux){ grandPotential = grandPotentialAux; }
-	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , SU2QuarkMesonModelInterpolation , int , double , vector<double> , vector<double> );
-	SU2QuarkMesonModelGrandPotential(string );
-	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , SU2QuarkMesonModelInterpolation , int , vector<double> , double , double );
+	SU2QuarkMesonModelGrandPotential(std::vector<SU2QuarkMesonModelActionExtremum> grandPotentialAux){ grandPotential = grandPotentialAux; }
+	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , SU2QuarkMesonModelInterpolation , int , double , std::vector<double> , std::vector<double> );
+	SU2QuarkMesonModelGrandPotential(std::string );
+	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , SU2QuarkMesonModelInterpolation , int , std::vector<double> , double , double );
 
-	vector<SU2QuarkMesonModelActionExtremum> getExtrema(){ return grandPotential; }
+	std::vector<SU2QuarkMesonModelActionExtremum> getExtrema(){ return grandPotential; }
 	SU2QuarkMesonModelActionExtremum getExtremum(int i){ return grandPotential[i]; }
 	int getLength(){ return int(grandPotential.size()); }
 	
@@ -130,24 +128,24 @@ public:
 	double getDCpuGrandPotentialExtremum(int i){ return grandPotential[i].getDCpuGrandPotentialExtremum(); }
 	double getDCpdGrandPotentialExtremum(int i){ return grandPotential[i].getDCpdGrandPotentialExtremum(); }
 
-	void addExtrema(vector<SU2QuarkMesonModelActionExtremum> );
+	void addExtrema(std::vector<SU2QuarkMesonModelActionExtremum> );
 	
 	void sortBySigma();
 	void sortBySigmaAndUpQuarkChemicalPotentialInTheHighBranch();
 	void sortBySigmaAndTemperatureInTheHighBranch();
 
-	void logGrandPotentialToFile(string );
+	void logGrandPotentialToFile(std::string );
 };
 
-vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustomQELO(SU2QuarkMesonModelEffectiveAction );
+std::vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustomQELO(SU2QuarkMesonModelEffectiveAction );
 
-vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationGSL(SU2QuarkMesonModelEffectiveAction , InterpolationGSL1DimMethod , RootFindingMethod , double );
+std::vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationGSL(SU2QuarkMesonModelEffectiveAction , InterpolationGSL1DimMethod , RootFindingMethod , double );
 
-void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , SU2QuarkMesonModelInterpolation , int , double , vector<double> &);
+void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , SU2QuarkMesonModelInterpolation , int , double , std::vector<double> &);
 
 void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , SU2QuarkMesonModelInterpolation , int , double , double , double , int );
 
-void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , SU2QuarkMesonModelInterpolation , int , vector<double> &, double );
+void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , SU2QuarkMesonModelInterpolation , int , std::vector<double> &, double );
 
 void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , SU2QuarkMesonModelInterpolation , int , double , double , double , int );
 

@@ -3,22 +3,20 @@
 
 #include <vector>
 
-using namespace std;
+std::vector<double> calculate1stDerivative3PointRule(const double , const int , std::vector<double> &);
 
-vector<double> calculate1stDerivative3PointRule(const double , const int , vector<double> &);
+std::vector<double> calculate2ndDerivative3PointRule(const double , const int , std::vector<double> &);
 
-vector<double> calculate2ndDerivative3PointRule(const double , const int , vector<double> &);
+std::vector<double> calculate1stDerivative5PointRule(const double , const int , std::vector<double> &);
 
-vector<double> calculate1stDerivative5PointRule(const double , const int , vector<double> &);
+std::vector<double> calculate2ndDerivative5PointRule(const double , const int , std::vector<double> &);
 
-vector<double> calculate2ndDerivative5PointRule(const double , const int , vector<double> &);
+std::vector<double> calculate1stDerivative7PointRule(const double , const int , std::vector<double> &);
 
-vector<double> calculate1stDerivative7PointRule(const double , const int , vector<double> &);
+std::vector<double> calculate2ndDerivative7PointRule(const double , const int , std::vector<double> &);
 
-vector<double> calculate2ndDerivative7PointRule(const double , const int , vector<double> &);
+std::vector<double> calculate1stDerivative9PointRule(const double , const int , std::vector<double> &);
 
-vector<double> calculate1stDerivative9PointRule(const double , const int , vector<double> &);
-
-vector<double> calculate2ndDerivative9PointRule(const double , const int , vector<double> &);
+std::vector<double> calculate2ndDerivative9PointRule(const double , const int , std::vector<double> &);
 
 #endif

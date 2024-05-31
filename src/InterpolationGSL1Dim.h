@@ -7,8 +7,6 @@
 #include "OneVariableFunction.h"
 #include "rootSolverGSL.h"
 
-using namespace std;
-
 
 enum InterpolationGSL1DimMethod { linear, steffen, cubic, akima, polynomial };
 
@@ -16,8 +14,8 @@ class InterpolationGSL1Dim
 {
 private:
 	InterpolationGSL1DimMethod method;
-    vector<double> discretizedVariable;
-    vector<double> discretizedFunction;
+    std::vector<double> discretizedVariable;
+    std::vector<double> discretizedFunction;
     int interpolationSize;
     double interpolationLowerBound;
     double interpolationUpperBound;
@@ -31,7 +29,7 @@ private:
     void unsetAccelerator();
     
 public:
-    InterpolationGSL1Dim(InterpolationGSL1DimMethod , vector<double> , vector<double> );//constructor
+    InterpolationGSL1Dim(InterpolationGSL1DimMethod , std::vector<double> , std::vector<double> );//constructor
     InterpolationGSL1Dim(InterpolationGSL1DimMethod, double , double , int , OneVariableFunction );
     
     ~InterpolationGSL1Dim()//destructor
@@ -79,9 +77,9 @@ public:
     double evaluate2ndDerivative(double );
     double evaluateIntegral(double , double );
     
-    vector<double> findRoots(RootFindingMethod, double );
-    vector<double> findRoots1stDerivative(RootFindingMethod , double );
-    vector<double> findRoots2ndDerivative(RootFindingMethod , double );
+    std::vector<double> findRoots(RootFindingMethod, double );
+    std::vector<double> findRoots1stDerivative(RootFindingMethod , double );
+    std::vector<double> findRoots2ndDerivative(RootFindingMethod , double );
     
     void tests(OneVariableFunction );
 };

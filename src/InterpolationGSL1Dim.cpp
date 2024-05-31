@@ -1,5 +1,6 @@
 #include "InterpolationGSL1Dim.h"
 
+using namespace std;
 
 void InterpolationGSL1Dim::setSpline()
 {   

@@ -5,7 +5,6 @@
 #include "SU2QuarkMesonModelEffectiveAction.h"
 #include "SU2QuarkMesonModelGrandPotential.h"
 
-using namespace std;
 
 class SU2QuarkMesonModelPhaseDiagramAtFixedTemperature
 {
@@ -17,7 +16,7 @@ private:
 
 public:
 	SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelGrandPotential , InterpolationGSL1DimMethod );
-	SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(string , InterpolationGSL1DimMethod );
+	SU2QuarkMesonModelPhaseDiagramAtFixedTemperature(std::string , InterpolationGSL1DimMethod );
 
 	void setRootFindingMethod(RootFindingMethod method){ rootFindingMethodAux = method; }
 	void setRootFindingPrecision(double precision){ rootFindingPrecision = precision; }
@@ -26,7 +25,7 @@ public:
 	bool checkNumberOf3Solutions();
 
 	double calculateUpQuarkChemicalPotentialOfPhaseTransition();
-	vector<double> calculateUpQuarkChemicalPotentialOfSpinodals();
+	std::vector<double> calculateUpQuarkChemicalPotentialOfSpinodals();
 };
 
 
