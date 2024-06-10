@@ -105,7 +105,8 @@ int main(void)
 	double cpMax = 0.338;//0.35;//0.3458+0.01;//0.330
 	int numberCp = 30;
 	SU2QuarkMesonModelInterpolation interpolation(SU2QuarkMesonModelInterpolation::customQELO);
-	runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, interpolation, 16, temperature, cpMin, cpMax, numberCp);
+	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, interpolation, 16, temperature, cpMin, cpMax, numberCp);
+	evalPhaseDiagramFixedTempEqualChemPot(qmParams, gridParams, flowParams, 16, temperature, cpMin, cpMax, numberCp);
 	
 	//vector<double> chemicalPotentials = { 0.347, 0.348, 0.349 };
 	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials);

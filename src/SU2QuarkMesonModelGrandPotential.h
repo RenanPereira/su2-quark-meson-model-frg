@@ -68,7 +68,7 @@ public:
 class SU2QuarkMesonModelInterpolation
 {
 public:
-	enum InterpolationMethod { customQELO, linearGSL, steffenGSL, cubicGSL, akimaGSL, polynomialGSL };
+	enum InterpolationMethod { customQELO, linearGSL, steffenGSL, cubicGSL, akimaGSL, polynomialGSL, InterpolationMethodCount };
 
 private:
 	InterpolationMethod method;
@@ -76,6 +76,7 @@ private:
 	double precisionRootFindingGSL = 1E-8;
 
 public:
+	SU2QuarkMesonModelInterpolation(){};
 	SU2QuarkMesonModelInterpolation(InterpolationMethod methodAux)
 	{
 		method = methodAux;
@@ -90,10 +91,12 @@ public:
 	InterpolationMethod getMethod(){ return method; }
 	double getPrecisionRootFindingGSL(){ return precisionRootFindingGSL; }
 	RootFindingMethod getMethodRootFindingGSL(){ return methodRootFindingGSL; }
-
 	InterpolationGSL1DimMethod convertMethod();
 	bool usingGSLMethod();
-	std::string getInterpolationMethodName();
+	static std::string getInterpolationMethodName(InterpolationMethod methodAux);
+	std::string getInterpolationMethodName(){ return getInterpolationMethodName(method); }
+	static int getNumberOfInterpolationMethods(){ return InterpolationMethodCount; }
+	static InterpolationMethod getInterpolationMethod(int index){ return static_cast<InterpolationMethod>(index); }
 };
 
 
@@ -149,5 +152,8 @@ void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParamet
 
 void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , SU2QuarkMesonModelInterpolation , int , double , double , double , int );
 
+void evalPhaseDiagramFixedTempEqualChemPot(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , std::vector<SU2QuarkMesonModelInterpolation> , int , double , double , double , int );
+
+void evalPhaseDiagramFixedTempEqualChemPot(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , int , double , double , double , int );
 
 #endif
