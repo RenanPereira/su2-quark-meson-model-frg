@@ -2,6 +2,7 @@
 #define ONEDIMENSIONALGRID_H
 
 #include <vector>
+#include <string>
 
 
 enum DifferentiationMethod1D { NONE,
