@@ -4,7 +4,7 @@
 #include <iostream>
 
 
-//linear interpolation between 2 points: y = m*x + b
+// Linear interpolation between 2 points: y = m*x + b
 class LinearInterpolation
 {	
 private:

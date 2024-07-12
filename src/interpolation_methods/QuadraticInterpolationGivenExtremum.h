@@ -1,10 +1,10 @@
-#ifndef QuadraticInterpolationGivenExtremum_H
-#define INTERPOLATION_H
+#ifndef QUADRATICINTERPOLATIONGIVENEXTREMUM_H
+#define QUADRATICINTERPOLATIONGIVENEXTREMUM_H
 
 #include <iostream>
 
 
-//quadratic interpolation between 2 points + extrema: y = A*x^2 + B*x + C
+// Quadratic interpolation between 2 points + extrema: y = A*x^2 + B*x + C
 class QuadraticInterpolationGivenExtremum
 {	
 private:
@@ -70,5 +70,6 @@ namespace QuadraticInterpolationGivenExtremumTests
     void testAllGivenParameters(double , double , double , double , double , double , double );
     void testAllGivenParametersHardcoded(double );
 }
+
 
 #endif
