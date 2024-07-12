@@ -4,7 +4,8 @@
 #include <sstream>
 #include <algorithm>
 #include "SU2QuarkMesonModelGrandPotential.h"
-#include "interpolation.h"
+#include "interpolation_methods/LinearInterpolation.h"
+#include "interpolation_methods/QuadraticInterpolationGivenExtremum.h"
 
 
 using namespace std;
@@ -29,7 +30,7 @@ InterpolationGSL1DimMethod SU2QuarkMesonModelInterpolation::convertMethod()
 		case cubicGSL: return cubic;
 		case akimaGSL: return akima;
 		case polynomialGSL: return polynomial;
-		default: throw std::invalid_argument("Invalid InterpolationMethod value");
+		default: cout << "Invalid InterpolationMethod value! Aborting!\n"; abort();
 	}
 }
 
@@ -99,7 +100,7 @@ vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustomQELO(
 		double sigmaXiPlusOne = effectiveAction.getSigmaField(index+1);
 
 		LinearInterpolation DSigmaPotentialWSB(sigmaXi, DSigmaPotentialWSBVec[index], sigmaXiPlusOne, DSigmaPotentialWSBVec[index+1]);
-		sigmaExtrema.push_back( DSigmaPotentialWSB.evaluteZeroCrossing() );
+		sigmaExtrema.push_back( DSigmaPotentialWSB.evaluateZeroCrossing() );
 	}
 	sort(sigmaExtrema.begin(), sigmaExtrema.end());
 

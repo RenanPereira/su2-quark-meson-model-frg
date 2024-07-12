@@ -1,41 +1,7 @@
-#ifndef INTERPOLATION_H
+#ifndef QuadraticInterpolationGivenExtremum_H
 #define INTERPOLATION_H
 
-
-//linear interpolation between 2 points: y = m*x + b
-class LinearInterpolation
-{	
-private:
-    double xA = 1.0/0.0;
-    double yA = 1.0/0.0;
-    
-    double xB = 1.0/0.0;
-    double yB = 1.0/0.0;
-	
-public:
-    LinearInterpolation(double xAAux, double yAAux, double xBAux, double yBAux)
-    {   
-        // Make sure that the provided points do not have the same x coordinate
-        if ( xAAux<xBAux || xAAux>xBAux )
-        {
-            xA = xAAux;
-            yA = yAAux;
-
-            xB = xBAux;
-            yB = yBAux;
-        }
-        else
-        {
-            throw std::invalid_argument("Problem! xA==xB! I cannot define the LinearInterpolation if the points have the same x value!\n");
-        }
-    };
-
-    double slopeParameter();
-    double yInterceptParameter();
-    double evaluate(double );
-    double evaluteZeroCrossing();
-
-};
+#include <iostream>
 
 
 //quadratic interpolation between 2 points + extrema: y = A*x^2 + B*x + C
@@ -90,23 +56,6 @@ public:
     double evaluateExtremumOrdinate();
 };
 
-
-namespace LinearInterpolationTests 
-{
-    enum TestResult { FAILED, PASSED };
-
-    double linearPolynomial(double , double , double );
-    TestResult testSlopeParameter(double , double , double , double , double , double );
-    TestResult testYInterceptParameter(double , double , double , double , double , double );
-    TestResult testEvaluate(double , double , double , double , double , double , double );
-    TestResult testEvaluateZeroCrossing(double , double , double , double , double , double );
-    TestResult testEvaluateNoZeroCrossing(double , double , double , double );
-    TestResult testBoundaryCases(double , double , double , double );
-    TestResult testAllHardcodedExample();
-    TestResult testAllGivenParameters(double , double , double , double , double , double );
-    TestResult testAllGivenParametersHardcoded(double );
-    TestResult testAllGivenParametersRandom(int , double );
-}
 
 namespace QuadraticInterpolationGivenExtremumTests 
 {  

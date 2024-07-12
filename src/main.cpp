@@ -18,8 +18,8 @@
 #include "SU2QuarkMesonModelGrandPotential.h"
 #include "SU2QuarkMesonModelGrandPotentialCalculator.h"
 #include "SU2QuarkMesonModelPhaseDiagram.h"
-
-#include "interpolation.h"
+#include "interpolation_methods/LinearInterpolation.h"
+#include "interpolation_methods/QuadraticInterpolationGivenExtremum.h"
 
 using namespace std;
 
