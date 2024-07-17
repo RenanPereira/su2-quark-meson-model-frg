@@ -39,22 +39,24 @@ public:
 };
 
 
-namespace LinearInterpolationTests 
+class LinearInterpolationTests
 {
+public:
     enum TestResult { FAILED, PASSED };
 
-    double linearPolynomial(double , double , double );
-    TestResult testSlopeParameter(double , double , double , double , double , double );
-    TestResult testYInterceptParameter(double , double , double , double , double , double );
-    TestResult testEvaluate(double , double , double , double , double , double , double );
-    TestResult testEvaluateZeroCrossing(double , double , double , double , double , double );
-    TestResult testEvaluateNoZeroCrossing(double , double , double , double );
-    TestResult testBoundaryCases(double , double , double , double );
-    TestResult testAllHardcodedExample();
-    TestResult testAllGivenParameters(double , double , double , double , double , double );
-    TestResult testAllGivenParametersHardcoded(double );
-    TestResult testAllGivenParametersRandom(int , double );
-}
+public:
+    static double linearPolynomial(double , double , double );
+    static TestResult testSlopeParameter(double , double , double , double , double , double );
+    static TestResult testYInterceptParameter(double , double , double , double , double , double );
+    static TestResult testEvaluate(double , double , double , double , double , double , double );
+    static TestResult testEvaluateZeroCrossing(double , double , double , double , double , double );
+    static TestResult testEvaluateNoZeroCrossing(double , double , double , double );
+    static TestResult testBoundaryCases(double , double , double , double );
+    static TestResult testAllHardcodedExample();
+    static TestResult testAllGivenParameters(double , double , double , double , double , double );
+    static TestResult testAllGivenParametersHardcoded(double );
+    static TestResult testAllGivenParametersRandom(int , double );
+};
 
 
 #endif

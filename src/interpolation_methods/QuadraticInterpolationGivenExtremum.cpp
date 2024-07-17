@@ -2,7 +2,6 @@
 #include <iostream>
 #include <cstdlib>
 #include <vector>
-#include "interpolation_methods/LinearInterpolation.h"
 #include "interpolation_methods/QuadraticInterpolationGivenExtremum.h"
 
 using namespace std;

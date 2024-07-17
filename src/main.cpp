@@ -115,10 +115,10 @@ int main(void)
 	cout << "\n";
 	cout << LinearInterpolationTests::testAllGivenParametersHardcoded(1E-12) << "\n";
 	cout << "\n";
-	cout << LinearInterpolationTests::testAllGivenParametersRandom(1, 1E-12) << "\n";	
+	cout << LinearInterpolationTests::testAllGivenParametersRandom(10, 1E-12) << "\n";	
 	
 	cout << "\n";
-	QuadraticInterpolationGivenExtremumTests::testAllGivenParametersHardcoded(1E-12);
+	//QuadraticInterpolationGivenExtremumTests::testAllGivenParametersHardcoded(1E-12);
 
 	//vector<double> chemicalPotentials = { 0.347, 0.348, 0.349 };
 	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials);

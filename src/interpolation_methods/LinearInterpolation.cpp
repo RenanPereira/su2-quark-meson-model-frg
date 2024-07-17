@@ -242,7 +242,7 @@ LinearInterpolationTests::TestResult LinearInterpolationTests::testAllGivenParam
 		cout << "The parameter m cannot be equal to zero! It must be a first order polynomial! Aborting!\n";
 		abort();
 	}
-	
+
 	//validate that alpha in ]0,1[
 	if( !(alpha>0 && alpha<1) )
 	{
