@@ -312,6 +312,7 @@ LinearInterpolationTests::TestResult LinearInterpolationTests::testAllGivenParam
 	srand(static_cast<unsigned int>(time(0))); // Seed the random number generator
 
 	std::vector<TestResult> result;
+	std::vector<std::vector<double>> resultParameters(numberOfTests);
 	
 	for (int i = 0; i < numberOfTests; i++)
 	{
@@ -329,12 +330,17 @@ LinearInterpolationTests::TestResult LinearInterpolationTests::testAllGivenParam
 		double xA = xASign*( rand() % 10 + ( 1.0 + rand() % 99 )/1E2 );
 		double alpha = ( 1.0 + rand() % 99999 )/1E5;
 		double xToEvaluateAt = xToEvaluateAtSign*( rand() % 10 + ( 1.0 + rand() % 99 )/1E2 );
+		resultParameters[i].push_back(m);
+		resultParameters[i].push_back(b);
+		resultParameters[i].push_back(xA);
+		resultParameters[i].push_back(alpha);
+		resultParameters[i].push_back(xToEvaluateAt);
 
-		cout << "m=" << m << "\n";
-		cout << "b=" << b << "\n";
-		cout << "xA=" << xA << "\n";
-		cout << "alpha=" << alpha << "\n";
-		cout << "xToEvaluateAt=" << xToEvaluateAt << "\n";
+		std::cout << "m=" 			  << resultParameters[i][0] << "\n";
+		std::cout << "b=" 			  << resultParameters[i][1] << "\n";
+		std::cout << "xA=" 			  << resultParameters[i][2] << "\n";
+		std::cout << "alpha="         << resultParameters[i][3] << "\n";
+		std::cout << "xToEvaluateAt=" << resultParameters[i][4] << "\n";
 
 		result.push_back( testAllGivenParameters(m, b, xA, alpha, xToEvaluateAt, absError) );
 	}
@@ -353,5 +359,26 @@ LinearInterpolationTests::TestResult LinearInterpolationTests::testAllGivenParam
 		}
 	}
 
+	if ( totalResult==FAILED )
+	{	
+		std::cout << "testAllGivenParametersRandom FAILED! It failed for the following cases: \n";
+
+		for (int i = 0; i < int(result.size()); i++)
+		{	
+			if ( result[i]==FAILED )
+			{
+				std::cout << "m=" 			  << resultParameters[i][0] << "\n";
+				std::cout << "b=" 			  << resultParameters[i][1] << "\n";
+				std::cout << "xA=" 			  << resultParameters[i][2] << "\n";
+				std::cout << "alpha="         << resultParameters[i][3] << "\n";
+				std::cout << "xToEvaluateAt=" << resultParameters[i][4] << "\n";
+			}
+		}
+	}
+	else
+	{
+		std::cout << "testAllGivenParametersRandom PASSED for " << numberOfTests << " random cases!\n";
+	}
+	
 	return totalResult;
 }

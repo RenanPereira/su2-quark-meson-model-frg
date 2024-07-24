@@ -111,14 +111,12 @@ int main(void)
 	//SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, interpolation, 16, temperature, cpMin, cpMax, numberCp);
 	//SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, 16, temperature, cpMin, cpMax, numberCp);
 	
-	cout << LinearInterpolationTests::testAllHardcodedExample() << "\n";
-	cout << "\n";
-	cout << LinearInterpolationTests::testAllGivenParametersHardcoded(1E-12) << "\n";
-	cout << "\n";
-	cout << LinearInterpolationTests::testAllGivenParametersRandom(10, 1E-12) << "\n";	
-	
-	cout << "\n";
-	//QuadraticInterpolationGivenExtremumTests::testAllGivenParametersHardcoded(1E-12);
+	LinearInterpolationTests::testAllHardcodedExample();
+	LinearInterpolationTests::testAllGivenParametersHardcoded(1E-12);
+	LinearInterpolationTests::testAllGivenParametersRandom(10, 1E-12);
+	cout << "\n\n\n";
+	QuadraticInterpolationGivenExtremumTests::testAllHardcodedExample();
+	QuadraticInterpolationGivenExtremumTests::testAllGivenParametersHardcoded(1E-12);
 
 	//vector<double> chemicalPotentials = { 0.347, 0.348, 0.349 };
 	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials);
