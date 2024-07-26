@@ -73,6 +73,7 @@ public:
     static TestResult testAllHardcodedExample();
     static TestResult testAllGivenParameters(double , double , double , double , double , double , double );
     static TestResult testAllGivenParametersHardcoded(double );
+    static TestResult testAllGivenParametersRandom(int , double );
 };
 
 #endif

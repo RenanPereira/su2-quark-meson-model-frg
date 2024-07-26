@@ -56,14 +56,14 @@ QuadraticInterpolationGivenExtremumTests::TestResult QuadraticInterpolationGiven
 {
     QuadraticInterpolationGivenExtremum interp(xA, yA, xB, yB, xExtremum);
     double result = interp.secondOrderCoefficient();
-    if ( fabs(result-expected)<absError ) 
+    if ( fabs( (result-expected) )<absError ) 
 	{
         std::cout << "testSecondOrderCoefficient PASSED\n";
 		return PASSED;
     } 
 	else 
 	{
-        std::cout << "testSecondOrderCoefficient FAILED: Expected " << expected << ", got " << result << "\n";
+        std::cout << "testSecondOrderCoefficient FAILED: Expected " << expected << ", got " << result << ", the difference is: " << fabs( (result-expected) ) << "\n";
 		return FAILED;
     }
 }
@@ -72,14 +72,14 @@ QuadraticInterpolationGivenExtremumTests::TestResult QuadraticInterpolationGiven
 {
     QuadraticInterpolationGivenExtremum interp(xA, yA, xB, yB, xExtremum);
     double result = interp.firstOrderCoefficient();
-    if ( fabs(result-expected)<absError ) 
+    if ( fabs( (result-expected) )<absError ) 
 	{
         std::cout << "testFirstOrderCoefficient PASSED\n";
 		return PASSED;
     } 
 	else 
 	{
-        std::cout << "testFirstOrderCoefficient FAILED: Expected " << expected << ", got " << result << "\n";
+        std::cout << "testFirstOrderCoefficient FAILED: Expected " << expected << ", got " << result << ", the difference is: " << fabs( (result-expected) ) << "\n";
 		return FAILED;
     }
 }
@@ -88,14 +88,14 @@ QuadraticInterpolationGivenExtremumTests::TestResult QuadraticInterpolationGiven
 {
     QuadraticInterpolationGivenExtremum interp(xA, yA, xB, yB, xExtremum);
     double result = interp.zerothOrderCoefficient();
-    if ( fabs(result-expected)<absError ) 
+    if ( fabs( (result-expected) )<absError ) 
 	{
         std::cout << "testZerothOrderCoefficient PASSED\n";
 		return PASSED;
     } 
 	else 
-	{
-        std::cout << "testZerothOrderCoefficient FAILED: Expected " << expected << ", got " << result << "\n";
+	{	
+        std::cout << "testZerothOrderCoefficient FAILED: Expected " << expected << ", got " << result << ", the difference is: " << fabs( (result-expected) ) << "\n";
 		return FAILED;
     }
 }
@@ -104,14 +104,14 @@ QuadraticInterpolationGivenExtremumTests::TestResult QuadraticInterpolationGiven
 {
     QuadraticInterpolationGivenExtremum interp(xA, yA, xB, yB, xExtremum);
     double result = interp.evaluate(x);
-    if ( fabs(result-expected)<absError ) 
+    if ( fabs( (result-expected) )<absError ) 
 	{
         std::cout << "testEvaluate PASSED\n";
 		return PASSED;
     } 
 	else 
 	{
-        std::cout << "testEvaluate FAILED: Expected " << expected << ", got " << result << "\n";
+        std::cout << "testEvaluate FAILED: Expected " << expected << ", got " << result << ", the difference is: " << fabs( (result-expected) ) << "\n";
 		return FAILED;
     }
 }
@@ -120,14 +120,14 @@ QuadraticInterpolationGivenExtremumTests::TestResult QuadraticInterpolationGiven
 {
     QuadraticInterpolationGivenExtremum interp(xA, yA, xB, yB, xExtremum);
     double result = interp.evaluateExtremumOrdinate();
-    if ( fabs(result-expected)<absError ) 
+    if ( fabs( (result-expected) )<absError ) 
 	{
         std::cout << "testEvaluateExtremumOrdinate PASSED\n";
 		return PASSED;
     } 
 	else 
 	{
-        std::cout << "testEvaluateExtremumOrdinate FAILED: Expected " << expected << ", got " << result << "\n";
+        std::cout << "testEvaluateExtremumOrdinate FAILED: Expected " << expected << ", got " << result << ", the difference is: " << fabs( (result-expected) ) << "\n";
 		return FAILED;
     }
 }
@@ -273,13 +273,13 @@ QuadraticInterpolationGivenExtremumTests::TestResult QuadraticInterpolationGiven
 		abort(); 
 	}
 	
-	//alpha cannot be equal to 0, 1 2
-	bool fDiffZero = (alpha<0 || alpha>0);
-	bool fDiffOne = (alpha<1 || alpha>1);
-	bool fDiffTwo = (alpha<2 || alpha>2);
-	if ( !fDiffZero || !fDiffOne || !fDiffTwo )
+	//alpha cannot be equal to 0, 1 or 2
+	bool alphaDiffZero = (alpha<0 || alpha>0);
+	bool alphaDiffOne = (alpha<1 || alpha>1);
+	bool alphaDiffTwo = (alpha<2 || alpha>2);
+	if ( !alphaDiffZero || !alphaDiffOne || !alphaDiffTwo )
 	{ 
-		cout << "The parameter alpha cannot be equal to 0 or 1!\n";
+		cout << "The parameter alpha cannot be equal to 0, 1 or 2!\n";
 		abort();
 	}
 	
@@ -325,4 +325,88 @@ QuadraticInterpolationGivenExtremumTests::TestResult QuadraticInterpolationGiven
 	alpha = 0.5;
 	xToEvaluateAt = 3.0;
 	return testAllGivenParameters(a, b, c, xA, alpha, xToEvaluateAt, absError);
+}
+
+QuadraticInterpolationGivenExtremumTests::TestResult QuadraticInterpolationGivenExtremumTests::testAllGivenParametersRandom(int numberOfTests, double absError)
+{	
+	srand(static_cast<unsigned int>(time(0))); // Seed the random number generator
+
+	std::vector<TestResult> result;
+	std::vector<std::vector<double>> resultParameters(numberOfTests);
+	
+	for (int i = 0; i < numberOfTests; i++)
+	{	
+		double aSign = + 1;
+		double bSign = + 1;
+		double cSign = + 1;
+		double xASign = + 1;
+		double alphaSign = +1;
+		double xToEvaluateAtSign = + 1;
+		if( (rand() % 2)==0 ){ aSign = -1.0; }
+		if( (rand() % 2)==0 ){ bSign = -1.0; }
+		if( (rand() % 2)==0 ){ cSign = -1.0; }
+		if( (rand() % 2)==0 ){ xASign = -1.0; }
+		if( (rand() % 2)==0 ){ alphaSign = -1.0; }
+		if( (rand() % 2)==0 ){ xToEvaluateAtSign = -1.0; }
+		
+		double a = aSign*( rand() % 10 + ( 1.0 + rand() % 99 )/1E2 );
+		double b = bSign*( rand() % 10 + ( 0.0 + rand() % 99 )/1E2 );
+		double c = cSign*( rand() % 10 + ( 0.0 + rand() % 99 )/1E2 );
+		double xA = xASign*( rand() % 10 + ( 1.0 + rand() % 99 )/1E2 );
+		double alpha = alphaSign*( rand() % 5 + ( 1.0 + rand() % 99 )/1E2 );
+		double xToEvaluateAt = xToEvaluateAtSign*( rand() % 10 + ( 1.0 + rand() % 99 )/1E2 );
+		resultParameters[i].push_back(a);
+		resultParameters[i].push_back(b);
+		resultParameters[i].push_back(c);
+		resultParameters[i].push_back(xA);
+		resultParameters[i].push_back(alpha);
+		resultParameters[i].push_back(xToEvaluateAt);
+
+		std::cout << "a=" 			  << resultParameters[i][0] << "\n";
+		std::cout << "b=" 			  << resultParameters[i][1] << "\n";
+		std::cout << "c=" 			  << resultParameters[i][2] << "\n";
+		std::cout << "xA=" 			  << resultParameters[i][3] << "\n";
+		std::cout << "alpha="         << resultParameters[i][4] << "\n";
+		std::cout << "xToEvaluateAt=" << resultParameters[i][5] << "\n";
+
+		result.push_back( testAllGivenParameters(a, b, c, xA, alpha, xToEvaluateAt, absError) );
+	}
+
+	TestResult totalResult = PASSED;
+	for (int i = 0; i < int(result.size()); i++)
+	{	
+		if ( result[i]==PASSED )
+		{
+			totalResult = PASSED;
+		}
+		else
+		{
+			totalResult = FAILED;
+			break;
+		}
+	}
+
+	if ( totalResult==FAILED )
+	{	
+		std::cout << "testAllGivenParametersRandom FAILED! It failed for the following cases: \n";
+
+		for (int i = 0; i < int(result.size()); i++)
+		{	
+			if ( result[i]==FAILED )
+			{
+				std::cout << "a=" 			  << resultParameters[i][0] << "\n";
+				std::cout << "b=" 			  << resultParameters[i][1] << "\n";
+				std::cout << "c=" 			  << resultParameters[i][2] << "\n";
+				std::cout << "xA=" 			  << resultParameters[i][3] << "\n";
+				std::cout << "alpha="         << resultParameters[i][4] << "\n";
+				std::cout << "xToEvaluateAt=" << resultParameters[i][5] << "\n";
+			}
+		}
+	}
+	else
+	{
+		std::cout << "testAllGivenParametersRandom PASSED for " << numberOfTests << " random cases!\n";
+	}
+
+	return totalResult;
 }

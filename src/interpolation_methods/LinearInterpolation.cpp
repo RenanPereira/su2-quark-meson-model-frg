@@ -70,14 +70,14 @@ LinearInterpolationTests::TestResult LinearInterpolationTests::testSlopeParamete
 {
     LinearInterpolation interp(xA, yA, xB, yB);
 	double result = interp.slopeParameter();
-	if ( fabs(result-expected)<absError ) 
+	if ( fabs( (result-expected) )<absError ) 
 	{
         std::cout << "testSlopeParameter PASSED\n";
 		return PASSED;
     } 
 	else 
 	{
-        std::cout << "testSlopeParameter FAILED: Expected " << expected << ", got " << result << "\n";
+        std::cout << "testSlopeParameter FAILED: Expected " << expected << ", got " << result << ", the difference is: " << fabs( (result-expected) ) << "\n";
 		return FAILED;
     }
 }
@@ -86,14 +86,14 @@ LinearInterpolationTests::TestResult LinearInterpolationTests::testYInterceptPar
 {
     LinearInterpolation interp(xA, yA, xB, yB);
     double result = interp.yInterceptParameter();
-    if ( fabs(result-expected)<absError ) 
+    if ( fabs( (result-expected) )<absError ) 
 	{
         std::cout << "testYInterceptParameter PASSED\n";
 		return PASSED;
     } 
 	else 
 	{
-        std::cout << "testYInterceptParameter FAILED: Expected " << expected << ", got " << result << "\n";
+        std::cout << "testYInterceptParameter FAILED: Expected " << expected << ", got " << result << ", the difference is: " << fabs( (result-expected) ) << "\n";
 		return FAILED;
     }
 }
@@ -102,14 +102,14 @@ LinearInterpolationTests::TestResult LinearInterpolationTests::testEvaluate(doub
 {
     LinearInterpolation interp(xA, yA, xB, yB);
     double result = interp.evaluate(x);
-    if ( fabs(result-expected)<absError ) 
+    if ( fabs( (result-expected) )<absError ) 
 	{
         std::cout << "testEvaluate PASSED\n";
 		return PASSED;
     } 
 	else 
 	{
-        std::cout << "testEvaluate FAILED: Expected " << expected << ", got " << result << "\n";
+        std::cout << "testEvaluate FAILED: Expected " << expected << ", got " << result << ", the difference is: " << fabs( (result-expected) ) << "\n";
 		return FAILED;
     }
 }
@@ -118,14 +118,14 @@ LinearInterpolationTests::TestResult LinearInterpolationTests::testEvaluateZeroC
 {
  	LinearInterpolation interp(xA, yA, xB, yB);
 	double result = interp.evaluateZeroCrossing();
-    if ( fabs(result-expected)<absError ) 
+    if ( fabs( (result-expected) )<absError ) 
 	{
         std::cout << "testEvaluateZeroCrossing PASSED\n";
 		return PASSED;
     } 
 	else 
 	{
-    	std::cout << "testEvaluateZeroCrossing FAILED: Expected " << expected << ", got " << result << "\n";
+    	std::cout << "testEvaluateZeroCrossing FAILED: Expected " << expected << ", got " << result << ", the difference is: " << fabs( (result-expected) ) << "\n";
 		return FAILED;
 	}
 }
@@ -233,7 +233,7 @@ LinearInterpolationTests::TestResult LinearInterpolationTests::testAllHardcodedE
 	}
 }
 
-LinearInterpolationTests::TestResult LinearInterpolationTests::testAllGivenParameters(double m, double b, double xA, double alpha, double xToEvaluateAt, double absError)
+LinearInterpolationTests::TestResult LinearInterpolationTests::testAllGivenParameters(double m, double b, double delta, double alpha, double xToEvaluateAt, double absError)
 {
 	//validate that m is not zero
 	bool mDiffZero = (m<0 || m>0);
@@ -243,28 +243,26 @@ LinearInterpolationTests::TestResult LinearInterpolationTests::testAllGivenParam
 		abort();
 	}
 
+	//validate that delta is bigger than zero
+	if ( delta<0 )
+	{ 	
+		cout << delta << "\t" << "The parameter delta must be bigger than zero! Aborting!\n";
+		abort();
+	}
+
 	//validate that alpha in ]0,1[
 	if( !(alpha>0 && alpha<1) )
 	{
-		cout << "The parameter alpha mus belong to the interval ]0,1[! Aborting!\n";
+		cout << "The parameter alpha must belong to the interval ]0,1[! Aborting!\n";
 		abort();
 	}
 
 	//evaluate the root of the linear equation x0 = -b/m
 	double x0 = -b/m;
 
-	double delta = alpha*fabs( xA - x0 );
-	double xB, xBTilde;
-	if ( xA<x0 )
-	{
-		xB = x0 + delta;
-		xBTilde = x0 - delta;
-	}
-	else
-	{
-		xB = x0 - delta;
-		xBTilde = x0 + delta;
-	}
+	double xA = x0 - delta;
+	double xB = x0 + alpha*delta;
+	double xBTilde = x0 - alpha*delta;
 
 	double yA = linearPolynomial(m, b, xA);
 	double yB = linearPolynomial(m, b, xB);
@@ -296,15 +294,15 @@ LinearInterpolationTests::TestResult LinearInterpolationTests::testAllGivenParam
 
 LinearInterpolationTests::TestResult LinearInterpolationTests::testAllGivenParametersHardcoded(double absError)
 {	
-	double m, b, xA, alpha, xToEvaluateAt;
+	double m, b, delta, alpha, xToEvaluateAt;
 
 	m = 0.5;
 	b = 2.0;
-	xA = -1.0;
+	delta = 1.0;
 	alpha = 0.5;
 	xToEvaluateAt = 4.0;
 
-	return testAllGivenParameters(m, b, xA, alpha, xToEvaluateAt, absError);
+	return testAllGivenParameters(m, b, delta, alpha, xToEvaluateAt, absError);
 }
 
 LinearInterpolationTests::TestResult LinearInterpolationTests::testAllGivenParametersRandom(int numberOfTests, double absError)
@@ -318,31 +316,29 @@ LinearInterpolationTests::TestResult LinearInterpolationTests::testAllGivenParam
 	{
 		double mSign = + 1;
 		double bSign = + 1;
-		double xASign = + 1;
 		double xToEvaluateAtSign = + 1;
 		if( (rand() % 2)==0 ){ mSign = -1.0; }
 		if( (rand() % 2)==0 ){ bSign = -1.0; }
-		if( (rand() % 2)==0 ){ xASign = -1.0; }
 		if( (rand() % 2)==0 ){ xToEvaluateAtSign = -1.0; }
 		
 		double m = mSign*( rand() % 10 + ( 1.0 + rand() % 99 )/1E2 );
 		double b = bSign*( rand() % 10 + ( 1.0 + rand() % 99 )/1E2 );
-		double xA = xASign*( rand() % 10 + ( 1.0 + rand() % 99 )/1E2 );
+		double delta = ( rand() % 10 + ( 1.0 + rand() % 99 )/1E2 );
 		double alpha = ( 1.0 + rand() % 99999 )/1E5;
 		double xToEvaluateAt = xToEvaluateAtSign*( rand() % 10 + ( 1.0 + rand() % 99 )/1E2 );
 		resultParameters[i].push_back(m);
 		resultParameters[i].push_back(b);
-		resultParameters[i].push_back(xA);
+		resultParameters[i].push_back(delta);
 		resultParameters[i].push_back(alpha);
 		resultParameters[i].push_back(xToEvaluateAt);
 
-		std::cout << "m=" 			  << resultParameters[i][0] << "\n";
-		std::cout << "b=" 			  << resultParameters[i][1] << "\n";
-		std::cout << "xA=" 			  << resultParameters[i][2] << "\n";
-		std::cout << "alpha="         << resultParameters[i][3] << "\n";
+		std::cout << "m=" << resultParameters[i][0] << "\n";
+		std::cout << "b=" << resultParameters[i][1] << "\n";
+		std::cout << "delta=" << resultParameters[i][2] << "\n";
+		std::cout << "alpha=" << resultParameters[i][3] << "\n";
 		std::cout << "xToEvaluateAt=" << resultParameters[i][4] << "\n";
 
-		result.push_back( testAllGivenParameters(m, b, xA, alpha, xToEvaluateAt, absError) );
+		result.push_back( testAllGivenParameters(m, b, delta, alpha, xToEvaluateAt, absError) );
 	}
 
 	TestResult totalResult = PASSED;
@@ -367,10 +363,10 @@ LinearInterpolationTests::TestResult LinearInterpolationTests::testAllGivenParam
 		{	
 			if ( result[i]==FAILED )
 			{
-				std::cout << "m=" 			  << resultParameters[i][0] << "\n";
-				std::cout << "b=" 			  << resultParameters[i][1] << "\n";
-				std::cout << "xA=" 			  << resultParameters[i][2] << "\n";
-				std::cout << "alpha="         << resultParameters[i][3] << "\n";
+				std::cout << "m=" << resultParameters[i][0] << "\n";
+				std::cout << "b=" << resultParameters[i][1] << "\n";
+				std::cout << "delta=" << resultParameters[i][2] << "\n";
+				std::cout << "alpha=" << resultParameters[i][3] << "\n";
 				std::cout << "xToEvaluateAt=" << resultParameters[i][4] << "\n";
 			}
 		}
