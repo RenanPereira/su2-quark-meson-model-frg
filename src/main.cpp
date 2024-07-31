@@ -18,8 +18,6 @@
 #include "SU2QuarkMesonModelGrandPotential.h"
 #include "SU2QuarkMesonModelGrandPotentialCalculator.h"
 #include "SU2QuarkMesonModelPhaseDiagram.h"
-#include "interpolation_methods/LinearInterpolation.h"
-#include "interpolation_methods/QuadraticInterpolationGivenExtremum.h"
 
 using namespace std;
 
@@ -108,20 +106,10 @@ int main(void)
 	double cpMax = 0.338;//0.35;//0.3458+0.01;//0.330
 	int numberCp = 30;
 	SU2QuarkMesonModelInterpolation interpolation(SU2QuarkMesonModelInterpolation::customQELO);
-	//SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, interpolation, 16, temperature, cpMin, cpMax, numberCp);
+	SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, interpolation, 16, temperature, cpMin, cpMax, numberCp);
 	//SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, 16, temperature, cpMin, cpMax, numberCp);
 	
-	
-	LinearInterpolationTests::testAllHardcodedExample();
-	LinearInterpolationTests::testAllGivenParametersHardcoded(1E-8);
-	LinearInterpolationTests::testAllGivenParametersRandom(100, 1E-8);
-	cout << "\n\n\n";
 
-	/*
-	QuadraticInterpolationGivenExtremumTests::testAllHardcodedExample();
-	QuadraticInterpolationGivenExtremumTests::testAllGivenParametersHardcoded(1E-8);
-	QuadraticInterpolationGivenExtremumTests::testAllGivenParametersRandom(100000, 1E-8);
-	*/
 	//vector<double> chemicalPotentials = { 0.347, 0.348, 0.349 };
 	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials);
 	//SU2QuarkMesonModelGrandPotential grandPotFixedTemp(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials, chemicalPotentials);

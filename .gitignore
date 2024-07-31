@@ -1,4 +1,8 @@
 .vscode/
+
 obj/
+
 bin/qmFRG.out
 bin/grandPotential*
+
+src/*/*.o*
