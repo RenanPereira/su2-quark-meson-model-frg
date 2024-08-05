@@ -2,8 +2,8 @@
 #include <algorithm>
 #include "SU2QuarkMesonModelGrandPotential.h"
 #include "SU2QuarkMesonModelGrandPotentialCalculator.h"
-#include "interpolation_methods/LinearInterpolation.h"
-#include "interpolation_methods/QuadraticInterpolationGivenExtremum.h"
+#include "LinearInterpolation.h"
+#include "QuadraticInterpolationGivenExtremum.h"
 
 
 using namespace std;

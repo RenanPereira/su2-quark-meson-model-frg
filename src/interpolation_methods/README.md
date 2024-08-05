@@ -42,7 +42,7 @@ $$
 The zero-crossing point is easily obatined via the interpolation parameters:
 $$
 \begin{align}
-y( x_0 ) = 0 = m x_0 + b \rightarrow x_0 = - \frac{b}{m} = \frac{ x_B y_A - x_A y_B }{ y_A - y_B }.
+y( x_0 ) = 0 = m x_0 + b \Rightarrow x_0 = - \frac{b}{m} = \frac{ x_B y_A - x_A y_B }{ y_A - y_B }.
 \end{align}
 $$
 
@@ -75,7 +75,7 @@ y(x_A) = y_A = a x_A^2 + b x_A + c ,
 \\
 y(x_B) = y_B =  a x_B^2 + b x_B + c ,
 \\
-\left.\frac{dy}{dx}\right|_{x_\mathrm{E}=0} = 0 \rightarrow 2 a x_\mathrm{E} + b = 0 .
+\left.\frac{dy}{dx}\right|_{x_\mathrm{E}=0} = 0 \Rightarrow 2 a x_\mathrm{E} + b = 0 .
 \end{align}
 $$
 Solving this system of equations yields the following results for the parameters:
