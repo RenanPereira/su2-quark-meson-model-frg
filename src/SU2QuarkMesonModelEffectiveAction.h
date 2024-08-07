@@ -3,14 +3,12 @@
 
 #include <tuple>
 #include "OneDimensionalGrid.h"
-#include "Interpolation1DimGSL.h"
-
-using namespace std;
+#include "InterpolationGSL1Dim.h"
 
 
-vector<double> vectorFromSet(vector<vector<double>*> , const int );
+std::vector<double> vectorFromSet(std::vector<std::vector<double>*> , const int );
 
-vector<double> vectorSum(vector<double> &, double , vector<double> &);
+std::vector<double> vectorSum(std::vector<double> &, double , std::vector<double> &);
 
 
 double yStepRK4(double , double , double , double , double , double );
@@ -52,7 +50,7 @@ public:
 
 enum QuantitiesToFlow { pot, potDTPot, potDCpPot, potDTPotDCpPot };
 
-string toStringQuantitiesToFlow(QuantitiesToFlow );
+std::string toStringQuantitiesToFlow(QuantitiesToFlow );
 
 
 class QuarkMesonFlowParameters
@@ -100,20 +98,20 @@ private:
 	OneDimensionalGrid sigmaGrid;
 	QuarkMesonFlowParameters flowParams;
 
-	vector<double> sigma;
+	std::vector<double> sigma;
 
-	vector<double> potential;
-	vector<double> dTPotential;
-	vector<double> dCpuPotential;
-	vector<double> dCpdPotential;
+	std::vector<double> potential;
+	std::vector<double> dTPotential;
+	std::vector<double> dCpuPotential;
+	std::vector<double> dCpdPotential;
 	
-	vector<double> potentialWithSymmetryBreakingTerm;
+	std::vector<double> potentialWithSymmetryBreakingTerm;
 
-	vector<double> scaleEvolution;
-	vector<vector<double>> potentialEvolution;
-	vector<vector<double>> dTPotentialEvolution;
-	vector<vector<double>> dCpuPotentialEvolution;
-	vector<vector<double>> dCpdPotentialEvolution;
+	std::vector<double> scaleEvolution;
+	std::vector<std::vector<double>> potentialEvolution;
+	std::vector<std::vector<double>> dTPotentialEvolution;
+	std::vector<std::vector<double>> dCpuPotentialEvolution;
+	std::vector<std::vector<double>> dCpdPotentialEvolution;
 
 	int numberIterativeSteps = 0;
 
@@ -122,23 +120,23 @@ private:
 	void setSigmaField(){ sigma = sigmaGrid.getGridPoints(); }
 	void setNumberIterativeSteps(int numberIterativeStepsAux){ numberIterativeSteps = numberIterativeStepsAux; }
 
-	void nextStepFromRK4Pot(double , double , vector<double> & );
-	void nextStepFromRK4PotDTPot(double , double , vector<double> & , vector<double> & );
-	void nextStepFromRK4PotDCpPot(double , double , vector<double> &, vector<double> &, vector<double> &);
-	void nextStepFromRK4PotDTPotDCpPot(double , double , vector<double> &, vector<double> &, vector<double> &, vector<double> &);
+	void nextStepFromRK4Pot(double , double , std::vector<double> & );
+	void nextStepFromRK4PotDTPot(double , double , std::vector<double> & , std::vector<double> & );
+	void nextStepFromRK4PotDCpPot(double , double , std::vector<double> &, std::vector<double> &, std::vector<double> &);
+	void nextStepFromRK4PotDTPotDCpPot(double , double , std::vector<double> &, std::vector<double> &, std::vector<double> &, std::vector<double> &);
 
 	void saveFlowPropertiesAtThisMomentumScale(double , double , int &);
 
-	void rhsFlowEqsPot(double , vector<double> , vector<double> &);
-	void rhsFlowEqsPotDTPot(double , vector<double> , vector<double> &, 
-									 vector<double> , vector<double> & );
-	void rhsFlowEqsPotDCpPot(double , vector<double> , vector<double> &, 
-									  vector<double> , vector<double> &, 
-									  vector<double> , vector<double> & );
-	void rhsFlowEqsPotDTPotDCpPot(double , vector<double> , vector<double> &, 
-										   vector<double> , vector<double> &, 
-										   vector<double> , vector<double> &, 
-										   vector<double> , vector<double> & );
+	void rhsFlowEqsPot(double , std::vector<double> , std::vector<double> &);
+	void rhsFlowEqsPotDTPot(double , std::vector<double> , std::vector<double> &, 
+									 std::vector<double> , std::vector<double> & );
+	void rhsFlowEqsPotDCpPot(double , std::vector<double> , std::vector<double> &, 
+									  std::vector<double> , std::vector<double> &, 
+									  std::vector<double> , std::vector<double> & );
+	void rhsFlowEqsPotDTPotDCpPot(double , std::vector<double> , std::vector<double> &, 
+										   std::vector<double> , std::vector<double> &, 
+										   std::vector<double> , std::vector<double> &, 
+										   std::vector<double> , std::vector<double> & );
 	
 	void addUVContributionFromHighMomentumModes();
 	void addExplicitSymmetryBreakingTerm();
@@ -152,12 +150,12 @@ public:
 	QuarkMesonFlowParameters getFlowParams(){ return flowParams; }
 
 	int getNumberIterativeSteps(){ return numberIterativeSteps; }
-	vector<double> getSigmaField(){ return sigma; }
-	vector<double> getPotential(){ return potential; }
-	vector<double> getDTPotential(){ return dTPotential; }
-	vector<double> getDCpuPotential(){ return dCpuPotential; }
-	vector<double> getDCpdPotential(){ return dCpdPotential; }
-	vector<double> getPotentialWithSymmetryBreakingTerm(){ return potentialWithSymmetryBreakingTerm; }
+	std::vector<double> getSigmaField(){ return sigma; }
+	std::vector<double> getPotential(){ return potential; }
+	std::vector<double> getDTPotential(){ return dTPotential; }
+	std::vector<double> getDCpuPotential(){ return dCpuPotential; }
+	std::vector<double> getDCpdPotential(){ return dCpdPotential; }
+	std::vector<double> getPotentialWithSymmetryBreakingTerm(){ return potentialWithSymmetryBreakingTerm; }
 	double getSigmaField(int i){ return sigma[i]; }
 	double getPotential(int i){ return potential[i]; }
 	double getDTPotential(int i){ return dTPotential[i]; }
@@ -169,10 +167,10 @@ public:
 
 	double optimalStepYokota(double, double );
 
-	void logParametersToFile(string );
-	void logEffectiveActionToFile(string );
-	void logFlowEvolutionToFile(string );
-	void logAllToFiles(string );
+	void logParametersToFile(std::string );
+	void logEffectiveActionToFile(std::string );
+	void logFlowEvolutionToFile(std::string );
+	void logAllToFiles(std::string );
 
 	void printPotentialVsSigmaOnConsole();
 };

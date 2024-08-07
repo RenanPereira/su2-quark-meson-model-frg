@@ -1,8 +1,6 @@
 #ifndef SU2QUARKMESONMODELFLOWEQUATIONS_H
 #define SU2QUARKMESONMODELFLOWEQUATIONS_H
 
-using namespace std;
-
 
 double fermiDistribution(double , double );
 
@@ -32,7 +30,6 @@ double su2QuarkMesonModelRHSFlowEqPotential(double , double , double , double , 
 double su2QuarkMesonModelRHSFlowEqDTPotential(double , double , double , double , double , double , double , double , double , double );
 
 double su2QuarkMesonModelRHSFlowEqDCpfPotential(double , double , double , double , double , double , double , double , double );
-
 
 
 #endif

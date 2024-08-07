@@ -4,8 +4,6 @@
 #include <vector>
 #include "SU2QuarkMesonModelEffectiveAction.h"
 
-using namespace std;
-
 
 enum branchIdentifier { singleSolution, highSolution, middleSolution, lowSolution };
 
@@ -67,20 +65,55 @@ public:
 };
 
 
+class SU2QuarkMesonModelInterpolation
+{
+public:
+	enum InterpolationMethod { customQELO, linearGSL, steffenGSL, cubicGSL, akimaGSL, polynomialGSL, InterpolationMethodCount };
+
+private:
+	InterpolationMethod method;
+	RootFindingMethod methodRootFindingGSL = brent;
+	double precisionRootFindingGSL = 1E-8;
+
+public:
+	SU2QuarkMesonModelInterpolation(){};
+	SU2QuarkMesonModelInterpolation(InterpolationMethod methodAux)
+	{
+		method = methodAux;
+	}
+	SU2QuarkMesonModelInterpolation(InterpolationMethod methodAux, RootFindingMethod methodRootFindingGSLAux, double precisionRootFindingGSLAux)
+	{
+		method = methodAux;
+		methodRootFindingGSL = methodRootFindingGSLAux;
+		precisionRootFindingGSL = precisionRootFindingGSLAux;
+	}
+	
+	InterpolationMethod getMethod(){ return method; }
+	double getPrecisionRootFindingGSL(){ return precisionRootFindingGSL; }
+	RootFindingMethod getMethodRootFindingGSL(){ return methodRootFindingGSL; }
+	InterpolationGSL1DimMethod convertMethod();
+	bool usingGSLMethod();
+	static std::string getInterpolationMethodName(InterpolationMethod methodAux);
+	std::string getInterpolationMethodName(){ return getInterpolationMethodName(method); }
+	static int getNumberOfInterpolationMethods(){ return InterpolationMethodCount; }
+	static InterpolationMethod getInterpolationMethod(int index){ return static_cast<InterpolationMethod>(index); }
+};
+
+
 class SU2QuarkMesonModelGrandPotential
 {
 private:
-	vector<SU2QuarkMesonModelActionExtremum> grandPotential;
+	std::vector<SU2QuarkMesonModelActionExtremum> grandPotential;
 
 public:
 	SU2QuarkMesonModelGrandPotential(){};
-	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction , InterpolationMethod );
-	SU2QuarkMesonModelGrandPotential(vector<SU2QuarkMesonModelActionExtremum> grandPotentialAux){ grandPotential = grandPotentialAux; }
-	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , double , vector<double> , vector<double> );
-	SU2QuarkMesonModelGrandPotential(string );
-	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , vector<double> , double , double );
+	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction , SU2QuarkMesonModelInterpolation );
+	SU2QuarkMesonModelGrandPotential(std::vector<SU2QuarkMesonModelActionExtremum> grandPotentialAux){ grandPotential = grandPotentialAux; }
+	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , SU2QuarkMesonModelInterpolation , int , double , std::vector<double> , std::vector<double> );
+	SU2QuarkMesonModelGrandPotential(std::string );
+	SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , SU2QuarkMesonModelInterpolation , int , std::vector<double> , double , double );
 
-	vector<SU2QuarkMesonModelActionExtremum> getExtrema(){ return grandPotential; }
+	std::vector<SU2QuarkMesonModelActionExtremum> getExtrema(){ return grandPotential; }
 	SU2QuarkMesonModelActionExtremum getExtremum(int i){ return grandPotential[i]; }
 	int getLength(){ return int(grandPotential.size()); }
 	
@@ -98,23 +131,18 @@ public:
 	double getDCpuGrandPotentialExtremum(int i){ return grandPotential[i].getDCpuGrandPotentialExtremum(); }
 	double getDCpdGrandPotentialExtremum(int i){ return grandPotential[i].getDCpdGrandPotentialExtremum(); }
 
-	void addExtrema(vector<SU2QuarkMesonModelActionExtremum> );
+	void addExtrema(std::vector<SU2QuarkMesonModelActionExtremum> );
 	
 	void sortBySigma();
 	void sortBySigmaAndUpQuarkChemicalPotentialInTheHighBranch();
 	void sortBySigmaAndTemperatureInTheHighBranch();
 
-	void logGrandPotentialToFile(string );
+	void logGrandPotentialToFile(std::string );
 };
 
+std::vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustomQELO(SU2QuarkMesonModelEffectiveAction );
 
-void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , double , vector<double> &);
-
-void runPhaseDiagramAtFixedTemperature(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , double , double , double , int );
-
-void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , vector<double> &, double );
-
-void runPhaseDiagramAtFixedDegenerateChemicalPotential(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , InterpolationMethod , int , double , double , double , int );
+std::vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationGSL(SU2QuarkMesonModelEffectiveAction , InterpolationGSL1DimMethod , RootFindingMethod , double );
 
 
 #endif

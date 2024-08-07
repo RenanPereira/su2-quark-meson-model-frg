@@ -14,8 +14,9 @@
 #include "SU2QuarkMesonModelEffectiveAction.h"
 #include "OneVariableFunction.h"
 #include "rootSolverGSL.h"
-#include "Interpolation1DimGSL.h"
+#include "InterpolationGSL1Dim.h"
 #include "SU2QuarkMesonModelGrandPotential.h"
+#include "SU2QuarkMesonModelGrandPotentialCalculator.h"
 #include "SU2QuarkMesonModelPhaseDiagram.h"
 
 using namespace std;
@@ -100,12 +101,15 @@ int main(void)
 	QuarkMesonFlowParameters flowParams(kUV, kIR);
 
 
-	double temperature = 0.035;//0.150;
-	double cpMin = 0.346;//0.01;//0.3458-0.01;//0.325
-	double cpMax = 0.352;//0.35;//0.3458+0.01;//0.330
-	int numberCp = 50;
-	runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, cpMin, cpMax, numberCp);
+	double temperature = 0.010;//0.150;
+	double cpMin = 0.334;//0.33703448;//0.01;//0.3458-0.01;//0.325
+	double cpMax = 0.338;//0.35;//0.3458+0.01;//0.330
+	int numberCp = 30;
+	SU2QuarkMesonModelInterpolation interpolation(SU2QuarkMesonModelInterpolation::customQELO);
+	SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, interpolation, 16, temperature, cpMin, cpMax, numberCp);
+	//SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, 16, temperature, cpMin, cpMax, numberCp);
 	
+
 	//vector<double> chemicalPotentials = { 0.347, 0.348, 0.349 };
 	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials);
 	//SU2QuarkMesonModelGrandPotential grandPotFixedTemp(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials, chemicalPotentials);
