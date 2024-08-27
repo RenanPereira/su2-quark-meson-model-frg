@@ -5,15 +5,17 @@ from scipy.interpolate import CubicSpline, Akima1DInterpolator
 from scipy.optimize import root_scalar
 
 
-INTERMEDIARY_PNG_PLOTS_FOLDER = 'output_data/intermediary_png_plots/'
-
-
 class PhaseTransitionAnalyzerAtFixedTemperature:
-    def __init__(self, filename):
+    def __init__(self, filename, interpolation_method, build_intermediary_png_plots='False'):
         self.filename = filename
-        self.interpolation_method = 'cubic'
+        self.interpolation_method = interpolation_method
         self.root_finding_absolute_error = 1E-8
-        self.build_intermediary_png_plots = False
+        self.build_intermediary_png_plots = build_intermediary_png_plots
+        self.intermediary_png_plots_folder = 'output_data/intermediary_png_plots/'
+
+        # Variables used in all plots
+        self.figure_size = 6 # the size is in inches
+        self.figure_ppi = 100
 
         # Initialize lists to store the data
         self.T_GeV = []
@@ -56,29 +58,128 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         print("Analysing file", self.filename)
         print("Interpolations are going to be made using the", self.interpolation_method, "method")
 
-        self.temperature = self.T_GeV[0]
+        self.temperature_GeV = self.T_GeV[0]
         for temperature in self.T_GeV:
-            if(temperature>self.temperature or temperature<self.temperature):
+            if(temperature>self.temperature_GeV or temperature<self.temperature_GeV):
                 exit("Problem building PhaseTransitionAnalyzerAtFixedTemperature! The temperature is not fixed! Exiting the program!")
-        print("The temperature is fixed to", self.temperature, "GeV")
-
+        print("The temperature is fixed to", self.temperature_GeV, "GeV")
 
         self.phase_transition_Cpu_GeV = 0.0
         self.phase_transition_sigma_GeV = []
         self.spinodals_sigma_GeV = []
         self.spinodals_Cpu_GeV = []
+        self.spinodals_Omega_GeV4 = []
 
-        print("CREATE AND SET ALL VARIABLES OF INTEREST")
 
+    def png_plot_Cpu_vs_Omega(self, folder):
+        plt.figure(figsize=(self.figure_size, self.figure_size), dpi=self.figure_ppi)
+        
+        plt.plot(self.Cpu_GeV, self.Omega_GeV4, linestyle='-', color='red', linewidth=2.5)
+        plt.xlabel(r'$\mu_q\,[\mathrm{GeV}]$', fontsize=16)
+        plt.ylabel(r'$\Omega\,[\mathrm{GeV}^4]$', fontsize=16)
 
-    def plot_chemical_potential_vs_omega(self, plot_name='Cpu_vs_Omega_plot.png'):
-        # Plot Cpu_GeV vs Omega_GeV4
-        plt.plot(self.Cpu_GeV, self.Omega_GeV4, marker='o', linestyle='-')
-        plt.xlabel('Cpu [GeV]')
-        plt.ylabel('Omega [GeV^4]')
-        plt.title('Cpu vs Omega')
+        # Set x and y limits to a given range
+        xmin = min(self.Cpu_GeV)
+        xmax = max(self.Cpu_GeV)
+        plt.xlim([xmin, xmax])
+
+        # Setup x-axis ticks
+        x_num_ticks = 6
+        x_ticks = np.linspace(xmin, xmax, x_num_ticks)
+        
+        plt.xticks(x_ticks)
+        plt.gca().set_xticklabels([f'{tick:.4f}' for tick in x_ticks])
+        
+        # Setup y-axis ticks
+        y_num_ticks = 6 
+        y_ticks = np.linspace(min(self.Omega_GeV4), max(self.Omega_GeV4), y_num_ticks)
+        plt.yticks(y_ticks)
+        plt.gca().set_yticklabels([f'{tick:.10f}' for tick in y_ticks])
+
+        plt.title('T='+str(self.temperature_GeV)+'GeV', fontsize=16)
         plt.grid(True)
-        plt.savefig(plot_name)
+
+        # Make the axis and tics lines thicker
+        for axis in ['top','bottom','left','right']:
+            plt.gca().spines[axis].set_linewidth(1.5)
+        plt.tick_params(axis='both', width=1.5, length=6)  # Width for tick thickness and length for tick size
+        
+        # Automatically adjusts layout for label visibility
+        plt.tight_layout()
+
+        plot_name = 'Cpu_vs_Omega_plot_T'+str(self.temperature_GeV)+'.png'
+        plt.savefig(folder + plot_name)
+        plt.clf() # Clean up before creating another plot
+
+
+    def png_plot_Cpu_vs_Omega_zoom_transition(self, folder):
+        if( len(self.spinodals_Cpu_GeV)>0 and len(self.spinodals_Omega_GeV4)>0 ):
+            plt.figure(figsize=(self.figure_size, self.figure_size), dpi=self.figure_ppi)
+            
+            plt.plot(self.Cpu_GeV, self.Omega_GeV4, linestyle='-', color='red', linewidth=2.5)
+            plt.xlabel(r'$\mu_q\,[\mathrm{GeV}]$', fontsize=16)
+            plt.ylabel(r'$\Omega\,[\mathrm{GeV}^4]$', fontsize=16)
+
+            # Set x and y limits to a given range
+            xmin = min(self.spinodals_Cpu_GeV)
+            xmax = max(self.spinodals_Cpu_GeV)
+            ymin = min(self.spinodals_Omega_GeV4)
+            ymax = max(self.spinodals_Omega_GeV4)
+            plt.xlim([xmin, xmax])
+            plt.ylim([ymin, ymax])
+
+            # Setup x-axis ticks
+            x_num_ticks = 6
+            x_ticks = np.linspace(xmin, xmax, x_num_ticks)
+            
+            plt.xticks(x_ticks)
+            plt.gca().set_xticklabels([f'{tick:.4f}' for tick in x_ticks])
+            
+            # Setup y-axis ticks
+            y_num_ticks = 6 
+            y_ticks = np.linspace(ymin, ymax, y_num_ticks)
+            plt.yticks(y_ticks)
+            plt.gca().set_yticklabels([f'{tick:.10f}' for tick in y_ticks])
+
+            plt.title('T='+str(self.temperature_GeV)+'GeV', fontsize=16)
+            plt.grid(True)
+
+            # Make the axis and tics lines thicker
+            for axis in ['top','bottom','left','right']:
+                plt.gca().spines[axis].set_linewidth(1.5)
+            plt.tick_params(axis='both', width=1.5, length=6)  # Width for tick thickness and length for tick size
+
+            # Automatically adjusts layout for label visibility
+            plt.tight_layout()
+
+            plot_name = 'Cpu_vs_Omega_plot_T'+str(self.temperature_GeV)+'_zoom.png'
+            plt.savefig(folder + plot_name)
+            plt.clf() # Clean up before creating another plot
+        
+        else:
+            print("I was not able to build the Cpu_vs_Omega zoomed! I am lacking the calculation of certain values!")
+
+
+    def png_plot_Cpu_vs_Omega_plot_branches(self, branch_1_Cpu_GeV, branch_1_Omega_GeV4, branch_2_Cpu_GeV, branch_2_Omega_GeV4, plot_name):
+        plt.figure(figsize=(self.figure_size, self.figure_size), dpi=self.figure_ppi)
+        
+        plt.plot(branch_1_Cpu_GeV, branch_1_Omega_GeV4, marker='o', linestyle='-', color='red', linewidth=2.5, markersize=4)
+        plt.plot(branch_2_Cpu_GeV, branch_2_Omega_GeV4, marker='o', linestyle='-', color='blue', linewidth=2.5, markersize=4)
+        plt.xlabel(r'$\mu_q\,[\mathrm{GeV}]$', fontsize=16)
+        plt.ylabel(r'$\Omega\,[\mathrm{GeV}^4]$', fontsize=16)
+
+        plt.title('T='+str(self.temperature_GeV)+'GeV', fontsize=16)
+        plt.grid(True)
+
+        # Make the axis and tics lines thicker
+        for axis in ['top','bottom','left','right']:
+            plt.gca().spines[axis].set_linewidth(1.5)
+        plt.tick_params(axis='both', width=1.5, length=6)  # Width for tick thickness and length for tick size
+        
+        # Automatically adjusts layout for label visibility
+        plt.tight_layout()
+
+        plt.savefig(self.intermediary_png_plots_folder + plot_name)
         plt.clf() # Clean up before creating another plot
 
 
@@ -117,17 +218,12 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
                 branch_2_Cpu_GeV.append(self.Cpu_GeV[i+1])
                 branch_2_Omega_GeV4.append(self.Omega_GeV4[i+1])
 
-        print("WORK ON THIS!")
-        if(self.build_intermediary_png_plots):
-            plt.plot(branch_1_Cpu_GeV, branch_1_Omega_GeV4, marker='o', linestyle='-')
-            plt.plot(branch_2_Cpu_GeV, branch_2_Omega_GeV4, marker='o', linestyle='-')
-            plt.xlabel('Cpu [GeV]')
-            plt.ylabel('Omega [GeV^4]')
-            plt.title('Cpu vs Omega')
-            plt.grid(True)
-            plot_name = 'Cpu_vs_Omega_plot_branches_T' + str(self.temperature) + '.png'
-            plt.savefig(INTERMEDIARY_PNG_PLOTS_FOLDER + plot_name)
-            plt.clf() # Clean up before creating another plot
+        # Build plot for branches that will be used to get the transition point
+        if(self.build_intermediary_png_plots==True):
+            plot_name = 'Cpu_vs_Omega_plot_branches_T'+str(self.temperature_GeV)+'.png'
+            self.png_plot_Cpu_vs_Omega_plot_branches(branch_1_Cpu_GeV, branch_1_Omega_GeV4, 
+                                                     branch_2_Cpu_GeV, branch_2_Omega_GeV4, 
+                                                     plot_name)
 
         # Calculate the minimum and maximum in the X pattern and subtract branches
         ini_Cpu_GeV = 0
@@ -156,32 +252,30 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
                 cut_branch_2_Cpu_GeV.append(branch_2_Cpu_GeV[i])
                 cut_branch_2_Omega_GeV4.append(branch_2_Omega_GeV4[i])
 
-        print("WORK ON THIS!")
-        if(self.build_intermediary_png_plots):
-            plt.plot(cut_branch_1_Cpu_GeV, cut_branch_1_Omega_GeV4, marker='o', linestyle='-')
-            plt.plot(cut_branch_2_Cpu_GeV, cut_branch_2_Omega_GeV4, marker='o', linestyle='-')
-            plt.xlabel('Cpu [GeV]')
-            plt.ylabel('Omega [GeV^4]')
-            plt.title('Cpu vs Omega')
-            plt.grid(True)
-            plt.savefig('Cpu_vs_Omega_plot_cut_branches.png') # Save the plot as a PNG file
-            plt.clf() # Clean up before creating another plot
+        # Build plot for branches that will be used to get the transition point after cutting
+        if(self.build_intermediary_png_plots==True):
+            plot_name = 'Cpu_vs_Omega_plot_cut_branches_T' + str(self.temperature_GeV) + '.png'
+            self.png_plot_Cpu_vs_Omega_plot_branches(cut_branch_1_Cpu_GeV, cut_branch_1_Omega_GeV4, 
+                                                     cut_branch_2_Cpu_GeV, cut_branch_2_Omega_GeV4, 
+                                                     plot_name)
 
         branch_subtraction_Omega_GeV4  = []
         for i in range (0, len(cut_branch_1_Cpu_GeV)):
             branch_subtraction_Omega_GeV4.append( cut_branch_1_Omega_GeV4[i] - cut_branch_2_Omega_GeV4[i] )
 
         # Create interpolation function and find its zero
+        x_list = cut_branch_1_Cpu_GeV
+        y_list = branch_subtraction_Omega_GeV4
         if self.interpolation_method == 'cubic':
-            interpolation_function = CubicSpline(cut_branch_1_Cpu_GeV, branch_subtraction_Omega_GeV4)
+            interpolated_function = CubicSpline(x_list, y_list)
         elif self.interpolation_method == 'akima':
-            interpolation_function = Akima1DInterpolator(cut_branch_1_Cpu_GeV, branch_subtraction_Omega_GeV4)
+            interpolated_function = Akima1DInterpolator(x_list, y_list)
         else:
             raise ValueError(f"Unsupported interpolation method: {self.interpolation_method}")
 
         lower_bound = cut_branch_1_Cpu_GeV[0]
         upper_bound = cut_branch_1_Cpu_GeV[len(cut_branch_1_Cpu_GeV)-1]
-        result = root_scalar(interpolation_function, bracket=[lower_bound, upper_bound], method='brentq', xtol=self.root_finding_absolute_error)
+        result = root_scalar(interpolated_function, bracket=[lower_bound, upper_bound], method='brentq', xtol=self.root_finding_absolute_error)
 
         if(result.converged):
             self.phase_transition_Cpu_GeV = result.root
@@ -205,10 +299,12 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
                 index_before_change_of_sign.append(i)
 
         # Create interpolation of the sigma field versus the subtraction list created above
+        x_list = self.sigma_GeV[::-1]
+        y_list = Cpu_minus_Cpu_at_transition_GeV[::-1]
         if self.interpolation_method == 'cubic':
-            interpolation_function = CubicSpline(self.sigma_GeV[::-1], Cpu_minus_Cpu_at_transition_GeV[::-1])
+            interpolated_function = CubicSpline(x_list, y_list)
         elif self.interpolation_method == 'akima':
-            interpolation_function = Akima1DInterpolator(self.sigma_GeV[::-1], Cpu_minus_Cpu_at_transition_GeV[::-1])
+            interpolated_function = Akima1DInterpolator(x_list, y_list)
         else:
             raise ValueError(f"Unsupported interpolation method: {self.interpolation_method}")
 
@@ -218,7 +314,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             upper_bound_index = lower_bound_index + 1
             lower_bound = self.sigma_GeV[lower_bound_index]
             upper_bound = self.sigma_GeV[upper_bound_index]
-            result = root_scalar(interpolation_function, bracket=[lower_bound, upper_bound], method='brentq', xtol=self.root_finding_absolute_error)
+            result = root_scalar(interpolated_function, bracket=[lower_bound, upper_bound], method='brentq', xtol=self.root_finding_absolute_error)
             if(result.converged):
                 self.phase_transition_sigma_GeV.append(result.root)
             else:
@@ -237,19 +333,21 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             print("ERROR: I have detected that the sigma field is increasing after being sorted! This happened for", points_increasing_sigma, "points!")
 
         # Interpolate sigma vs chemical potential
+        x_list = self.sigma_GeV[::-1]
+        y_list = self.Omega_GeV4[::-1]
         if self.interpolation_method == 'cubic':
-            sigma_vs_omega_interpolation = CubicSpline(self.sigma_GeV[::-1], self.Omega_GeV4[::-1])
+            interpolated_function = CubicSpline(x_list, y_list)
         elif self.interpolation_method == 'akima':
-            sigma_vs_omega_interpolation = Akima1DInterpolator(self.sigma_GeV[::-1], self.Omega_GeV4[::-1])
+            interpolated_function = Akima1DInterpolator(x_list, y_list)
         else:
             raise ValueError(f"Unsupported interpolation method: {self.interpolation_method}")
         
         # Search for the index exactly before the extrema point by calculating the derivative
         index_before_extrema = []
         for i in range(0, len(self.sigma_GeV)-1):
-            if( sigma_vs_omega_interpolation.derivative()(self.sigma_GeV[i])>0 and sigma_vs_omega_interpolation.derivative()(self.sigma_GeV[i+1])<0):
+            if( interpolated_function.derivative()(self.sigma_GeV[i])>0 and interpolated_function.derivative()(self.sigma_GeV[i+1])<0):
                 index_before_extrema.append(i)
-            elif( sigma_vs_omega_interpolation.derivative()(self.sigma_GeV[i])<0 and sigma_vs_omega_interpolation.derivative()(self.sigma_GeV[i+1])>0):
+            elif( interpolated_function.derivative()(self.sigma_GeV[i])<0 and interpolated_function.derivative()(self.sigma_GeV[i+1])>0):
                 index_before_extrema.append(i)
 
         # Use root finding algorithm to search for the zero of the derivative, i.e., the extrema point
@@ -258,7 +356,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             upper_bound_index = lower_bound_index + 1
             lower_bound = self.sigma_GeV[lower_bound_index]
             upper_bound = self.sigma_GeV[upper_bound_index]
-            result = root_scalar(sigma_vs_omega_interpolation.derivative(), bracket=[lower_bound, upper_bound], method='brentq', xtol=self.root_finding_absolute_error)
+            result = root_scalar(interpolated_function.derivative(), bracket=[lower_bound, upper_bound], method='brentq', xtol=self.root_finding_absolute_error)
             if(result.converged):
                 self.spinodals_sigma_GeV.append(result.root)
             else:
@@ -271,23 +369,50 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         # Check if the sigma field of the spinodals were calculated
         if( len(self.spinodals_sigma_GeV)>0 ):
         # Interpolate sigma vs chemical potential
+            x_list = self.sigma_GeV[::-1]
+            y_list = self.Cpu_GeV[::-1]
             if self.interpolation_method == 'cubic':
-                sigma_vs_Cpu_interpolation = CubicSpline(self.sigma_GeV[::-1], self.Cpu_GeV[::-1])
+                interpolated_function = CubicSpline(x_list, y_list)
             elif self.interpolation_method == 'akima':
-                sigma_vs_Cpu_interpolation = Akima1DInterpolator(self.sigma_GeV[::-1], self.Cpu_GeV[::-1])
+                interpolated_function = Akima1DInterpolator(x_list, y_list)
             else:
                 raise ValueError(f"Unsupported interpolation method: {self.interpolation_method}")
             
-            self.spinodals_Cpu_GeV = sorted( sigma_vs_Cpu_interpolation(self.spinodals_sigma_GeV) )
+            self.spinodals_Cpu_GeV = sorted( interpolated_function(self.spinodals_sigma_GeV) )
             print("The chemical potential (up quark) of the spinodals are [GeV]:", self.spinodals_Cpu_GeV)
 
         else:
             print("I was not able to calculate the chemical potential (up quark) of the spinodals for this temperature!")
 
 
-    def calculate_all(self):
+    def calculate_spinodals_Omega_GeV4(self):
+        # Check if the sigma field of the spinodals were calculated
+        if( len(self.spinodals_sigma_GeV)>0 ):
+        # Interpolate sigma vs omega
+            x_list = self.sigma_GeV[::-1]
+            y_list = self.Omega_GeV4[::-1]
+            if self.interpolation_method == 'cubic':
+                interpolated_function = CubicSpline(x_list, y_list)
+            elif self.interpolation_method == 'akima':
+                interpolated_function = Akima1DInterpolator(x_list, y_list)
+            else:
+                raise ValueError(f"Unsupported interpolation method: {self.interpolation_method}")
+            
+            self.spinodals_Omega_GeV4 = sorted( interpolated_function(self.spinodals_sigma_GeV) )
+            print("The grand potential of the spinodals are [GeV]:", self.spinodals_Omega_GeV4)
+
+        else:
+            print("I was not able to calculate the grand potential of the spinodals for this temperature!")
+
+
+    def calculate_all(self, build_Cpu_vs_Omega_plots=False):
         # Calculate all the quantities of interest
         self.calculate_phase_transition_Cpu_GeV()
         self.calculate_phase_transition_sigma_GeV()
         self.calculate_spinodals_sigma_GeV()
         self.calculate_spinodals_Cpu_GeV()
+        self.calculate_spinodals_Omega_GeV4()
+
+        if(build_Cpu_vs_Omega_plots==True):
+            self.png_plot_Cpu_vs_Omega(self.intermediary_png_plots_folder)
+            self.png_plot_Cpu_vs_Omega_zoom_transition(self.intermediary_png_plots_folder)
