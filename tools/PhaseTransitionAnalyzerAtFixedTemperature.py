@@ -1,6 +1,5 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from xml.etree.ElementTree import tostring
 from scipy.interpolate import CubicSpline, Akima1DInterpolator
 from scipy.optimize import root_scalar
 
@@ -14,7 +13,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         self.intermediary_png_plots_folder = 'output_data/intermediary_png_plots/'
 
         # Variables used in all plots
-        self.figure_size = 6 # the size is in inches
+        self.figure_size = 6 # size of the width and height of the plot in inches
         self.figure_ppi = 100
 
         # Initialize lists to store the data
@@ -58,12 +57,14 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         print("Analysing file", self.filename)
         print("Interpolations are going to be made using the", self.interpolation_method, "method")
 
+        # Check if the temperature is constant in the file
         self.temperature_GeV = self.T_GeV[0]
         for temperature in self.T_GeV:
             if(temperature>self.temperature_GeV or temperature<self.temperature_GeV):
                 exit("Problem building PhaseTransitionAnalyzerAtFixedTemperature! The temperature is not fixed! Exiting the program!")
         print("The temperature is fixed to", self.temperature_GeV, "GeV")
 
+        # Initialize output variables
         self.phase_transition_Cpu_GeV = 0.0
         self.phase_transition_sigma_GeV = []
         self.spinodals_sigma_GeV = []
