@@ -1,0 +1,149 @@
+
+# IniFileParser Class
+
+## Introduction
+
+The `IniFileParser` class provides a simple and efficient way to read and parse INI configuration files in C++. It supports reading values from different sections and keys within the INI file and also offers utility methods to retrieve integer and double values. This class includes the following features:
+- Parse sections and key-value pairs from an INI file.
+- Retrieve values as `string`, `int`, and `double`.
+- Get sections with a specific prefix.
+- Handles various common INI file formatting styles (comments, empty lines, etc.).
+  
+[[_TOC_]]
+
+## Usage
+
+### Include the Header
+
+```cpp
+#include "IniFileParser.h"
+```
+
+### Create a `IniFileParser` Object
+
+You can instantiate the `IniFileParser` by providing the path to the INI file you want to parse:
+
+```cpp
+IniFileParser parser("config.ini");
+```
+
+### Methods
+
+#### `std::string getValue(const std::string& section, const std::string& key) const`
+
+This method retrieves the value of a specific key from a given section in the INI file. It returns an empty string if the section or key does not exist.
+
+**Parameters:**
+- `section`: The section in the INI file.
+- `key`: The key within the section.
+
+**Example:**
+```cpp
+std::string value = parser.getValue("Settings", "LogLevel");
+```
+
+#### `std::vector<std::map<std::string, std::string>> getSectionData(const std::string& sectionPrefix) const`
+
+This method retrieves all sections that start with a specific prefix. It returns a `vector` containing the key-value pairs from all matching sections.
+
+**Parameters:**
+- `sectionPrefix`: The prefix to match the section names.
+
+**Example:**
+```cpp
+std::vector<std::map<std::string, std::string>> sections = parser.getSectionData("Database");
+```
+
+#### `int getInt(const std::string& section, const std::string& key) const`
+
+This method retrieves an integer value from a specific section and key. It throws an exception if the value cannot be converted to an integer.
+
+**Parameters:**
+- `section`: The section in the INI file.
+- `key`: The key within the section.
+
+**Example:**
+```cpp
+int port = parser.getInt("Database", "Port");
+```
+
+#### `int getInt(const std::map<std::string, std::string>& section, const std::string& key) const`
+
+This overloaded method retrieves an integer value from a map representing a section, instead of looking it up from the entire INI file.
+
+**Parameters:**
+- `section`: A map representing a section.
+- `key`: The key within the map.
+
+**Example:**
+```cpp
+std::map<std::string, std::string> dbSettings = parser.getSectionData("Database")[0];
+int maxConnections = parser.getInt(dbSettings, "MaxConnections");
+```
+
+#### `double getDouble(const std::string& section, const std::string& key) const`
+
+This method retrieves a double value from a specific section and key. It throws an exception if the value cannot be converted to a double.
+
+**Parameters:**
+- `section`: The section in the INI file.
+- `key`: The key within the section.
+
+**Example:**
+```cpp
+double timeout = parser.getDouble("Network", "Timeout");
+```
+
+#### `double getDouble(const std::map<std::string, std::string>& section, const std::string& key) const`
+
+This overloaded method retrieves a double value from a map representing a section.
+
+**Parameters:**
+- `section`: A map representing a section.
+- `key`: The key within the map.
+
+**Example:**
+```cpp
+std::map<std::string, std::string> netSettings = parser.getSectionData("Network")[0];
+double retryInterval = parser.getDouble(netSettings, "RetryInterval");
+```
+
+#### `static std::string trim(const std::string& str)`
+
+This helper method removes leading and trailing whitespace characters from a string.
+
+**Parameters:**
+- `str`: The string to be trimmed.
+
+## Exception Handling
+
+If the INI file cannot be opened or the contents are malformed (missing section headers or keys), the class will throw a `std::runtime_error`. Always ensure proper error handling when instantiating and using the class.
+
+**Example:**
+```cpp
+try 
+{
+    IniFileParser parser("config.ini");
+} 
+catch (const std::runtime_error& e) 
+{
+    std::cerr << "Error: " << e.what() << std::endl;
+}
+```
+
+## Example INI File Format
+
+```
+[Settings]
+LogLevel = debug
+MaxRetries = 5
+
+[Database]
+Host = localhost
+Port = 5432
+MaxConnections = 100
+
+[Network]
+Timeout = 30.5
+RetryInterval = 5.0
+```

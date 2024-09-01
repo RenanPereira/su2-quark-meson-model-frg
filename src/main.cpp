@@ -1,4 +1,4 @@
-//Renan Câmara Pereira 2022
+//Renan Câmara Pereira 2022-OnGoing
 
 //Everything is in GeV and c=hbar=1
 //The UV potential is defined as U(sigma) = (1/2) m^2 sigma^2 + (1/4) lambda sigma^4
@@ -9,18 +9,15 @@
 #include <sstream>
 #include <vector>
 #include <omp.h>
-#include <algorithm>
 #include "OneDimensionalGrid.h"
 #include "SU2QuarkMesonModelEffectiveAction.h"
 #include "OneVariableFunction.h"
-#include "rootSolverGSL.h"
-#include "InterpolationGSL1Dim.h"
 #include "SU2QuarkMesonModelGrandPotential.h"
 #include "SU2QuarkMesonModelGrandPotentialCalculator.h"
 #include "SU2QuarkMesonModelPhaseDiagram.h"
+#include "IniFileParser.h"
 
 using namespace std;
-
 
 int main(void)
 {	
@@ -78,43 +75,83 @@ int main(void)
 */
 
 
-	
-	////////////////////////////////////////////////////////
+	// Open configuration file
+	IniFileParser config("test_config.ini");
 
-	//model parameters
-	double Lambda = 1.0;
-	double gS = 4.2;
-	double m = 0.969*Lambda;
-	double lambda = 0.001;
-	double c = 0.00175*pow(Lambda,3);
-	SU2QuarkMesonModelParameters qmParams(Lambda, gS, m, lambda, c, 0.0, 0.0, 0.0);	
+    // Get the file type
+    string fileTypeStr = config.getValue("file_type", "type");
+	cout << fileTypeStr << "\n";
 
-	//grid parameters
-	double sMin = 0.002;
-	double sMax = 0.122;
-	int Ns = 80;
+	// Model parameters (single section usage)
+    double Lambda = config.getDouble("ModelParameters", "Lambda");
+    double gS = config.getDouble("ModelParameters", "gS");
+    double m = config.getDouble("ModelParameters", "m") * Lambda;
+    double lambda = config.getDouble("ModelParameters", "lambda");
+    double c = config.getDouble("ModelParameters", "c") * pow(Lambda, 3);
+    SU2QuarkMesonModelParameters qmParams(Lambda, gS, m, lambda, c, 0.0, 0.0, 0.0);
+
+    std::cout << "Model Parameters:" << std::endl;
+    std::cout << "Lambda = " << Lambda << std::endl;
+    std::cout << "gS = " << gS << std::endl;
+    std::cout << "m = " << m << std::endl;
+    std::cout << "lambda = " << lambda << std::endl;
+    std::cout << "c = " << c << std::endl;
+
+    // Grid parameters
+    double sMin = config.getDouble("GridParameters", "sMin");
+    double sMax = config.getDouble("GridParameters", "sMax");
+    int Ns = config.getInt("GridParameters", "Ns");
 	OneDimensionalGrid gridParams(sMin, sMax, Ns, FiniteDifferences5PointRule);
 
-	//flow parameters
-	double kUV = Lambda;
-	double kIR = 0.080;
+    std::cout << "\nGrid Parameters:" << std::endl;
+    std::cout << "sMin = " << sMin << std::endl;
+    std::cout << "sMax = " << sMax << std::endl;
+    std::cout << "Ns = " << Ns << std::endl;
+
+	// Flow parameters
+    double kUV = config.getDouble("FlowParameters", "kUV");
+    double kIR = config.getDouble("FlowParameters", "kIR");
 	QuarkMesonFlowParameters flowParams(kUV, kIR);
 
+    std::cout << "\nFlow Parameters:" << std::endl;
+    std::cout << "kUV = " << kUV << std::endl;
+    std::cout << "kIR = " << kIR << std::endl;
 
-	double temperature = 0.010;//0.150;
-	double cpMin = 0.334;//0.33703448;//0.01;//0.3458-0.01;//0.325
-	double cpMax = 0.338;//0.35;//0.3458+0.01;//0.330
-	int numberCp = 30;
-	SU2QuarkMesonModelInterpolation interpolation(SU2QuarkMesonModelInterpolation::customQELO);
-	SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, interpolation, 16, temperature, cpMin, cpMax, numberCp);
-	//SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, 16, temperature, cpMin, cpMax, numberCp);
-	
+	// Interpolation parameters from ini file
+    std::string interpolationMethod = config.getValue("Interpolation", "type");
 
-	//vector<double> chemicalPotentials = { 0.347, 0.348, 0.349 };
-	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials);
-	//SU2QuarkMesonModelGrandPotential grandPotFixedTemp(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials, chemicalPotentials);
+	// Print interpolation type
+	std::cout << "\nInterpolation:" << std::endl;
+    std::cout << "type = " << interpolationMethod << std::endl;
+	SU2QuarkMesonModelInterpolation interpolation(SU2QuarkMesonModelInterpolation::getInterpolationMethod(interpolationMethod));
 
-	//SU2QuarkMesonModelGrandPotential grandPotFixedTemp("grandPotential_T0.020000_CpMin0.342000_CpMax0.348000.dat");
+	// Temperature and chemical potentials
+    std::vector<std::map<std::string, std::string>> temperatureData = config.getSectionData("TemperatureAndChemicalPotential");
+
+    std::cout << "\nTemperature and Chemical Potentials:" << std::endl;
+    for (size_t i = 0; i < temperatureData.size(); ++i) 
+	{
+        const auto& section = temperatureData[i];
+
+        double temperature = config.getDouble(section, "temperature");
+        double cpMin = config.getDouble(section, "cpMin");
+        double cpMax = config.getDouble(section, "cpMax");
+        int numberCp = config.getInt(section, "numberCp");
+
+        // Print temperature and chemical potential parameters
+        std::cout << "Set " << i + 1 << ":" << std::endl;
+        std::cout << "Temperature = " << temperature << std::endl;
+        std::cout << "cpMin = " << cpMin << std::endl;
+        std::cout << "cpMax = " << cpMax << std::endl;
+        std::cout << "numberCp = " << numberCp << std::endl;
+
+        // Call the function that performs the calculations
+		SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, interpolation, 16, temperature, cpMin, cpMax, numberCp);
+    }
+
+
+
+
 /*	
 	SU2QuarkMesonModelPhaseDiagramAtFixedTemperature grandPot("grandPotential_T0.020000_CpMin0.342000_CpMax0.348000.dat", akima);
 	cout << grandPot.calculateUpQuarkChemicalPotentialOfPhaseTransition() << "\n";
@@ -124,6 +161,7 @@ int main(void)
 		cout << aux[i] << "\n";
 	}
 */
+
 /*
 	double temperatureMin = 0.010;
 	double temperatureMax = 0.100;

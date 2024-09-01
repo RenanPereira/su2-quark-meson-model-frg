@@ -97,6 +97,7 @@ public:
 	std::string getInterpolationMethodName(){ return getInterpolationMethodName(method); }
 	static int getNumberOfInterpolationMethods(){ return InterpolationMethodCount; }
 	static InterpolationMethod getInterpolationMethod(int index){ return static_cast<InterpolationMethod>(index); }
+	static InterpolationMethod getInterpolationMethod(const std::string& );
 };
 
 
