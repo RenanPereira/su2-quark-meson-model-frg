@@ -3,6 +3,7 @@
 
 #include <vector>
 #include "SU2QuarkMesonModelGrandPotential.h"
+#include "IniFileParser.h"
 
 
 namespace SU2QuarkMesonModelGrandPotentialCalculator
@@ -19,6 +20,8 @@ void evalGrandPotentialFixedQuarkChemPotpRangeOfTemp(SU2QuarkMesonModelParameter
 void evalGrandPotentialFixedTempRangeOfQuarkChemPot(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , std::vector<SU2QuarkMesonModelInterpolation> , int , double , double , double , int );
 
 void evalGrandPotentialFixedTempRangeOfQuarkChemPot(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , int , double , double , double , int );
+
+void evalGrandPotentialFixedTemp(IniFileParser configFile);
 
 }
 
