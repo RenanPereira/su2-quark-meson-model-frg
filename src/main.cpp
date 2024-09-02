@@ -31,9 +31,6 @@ int commandLineArgsProcessor(int argc, char* argv[])
     if (argc > 1) 
 	{
         std::string command = argv[1];
-
-		cout << argc << std::endl;
-
         // Check for the "use-file" command
         if (command == "use-config-file") 
 		{

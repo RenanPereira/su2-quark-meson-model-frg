@@ -220,21 +220,28 @@ void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(Ini
     std::cout << "kIR = " << kIR << std::endl;
 
 
-	// Interpolation parameters from ini file
-    std::string interpolationMethod = config.getValue("Interpolation", "type");
+	// Interpolation parameters
+    std::string interpolationMethod = config.getValue("InterpolationParameters", "type");
 
-	std::cout << "\nInterpolation:" << std::endl;
+	std::cout << "\nInterpolationParameters:" << std::endl;
     std::cout << "type = " << interpolationMethod << std::endl;
 	SU2QuarkMesonModelInterpolation interpolation(SU2QuarkMesonModelInterpolation::getInterpolationMethod(interpolationMethod));
 
 
-	// Temperature and chemical potentials
-    std::vector<std::map<std::string, std::string>> temperatureData = config.getSectionData("TemperatureAndChemicalPotential");
+	// Parallel Computing parameters
+	int numberOfCPUs = config.getInt("ParallelComputingParameters", "numberOfCPUs");
 
-    std::cout << "\nTemperature and Chemical Potentials:" << std::endl;
-    for (size_t i = 0; i < temperatureData.size(); ++i) 
+	std::cout << "\nParallelComputingParameters:" << std::endl;
+	std::cout << "numberOfCPUs = " << numberOfCPUs << std::endl;
+
+
+	// Temperature and chemical potentials
+    std::vector<std::map<std::string, std::string>> thermodynamicData = config.getSectionData("ThermodynamicParameters");
+
+    std::cout << "\nThermodynamicParameters:" << std::endl;
+    for (size_t i = 0; i < thermodynamicData.size(); ++i) 
 	{
-        const auto& section = temperatureData[i];
+        const auto& section = thermodynamicData[i];
 
         double temperature = config.getDouble(section, "temperature");
         double cpMin = config.getDouble(section, "cpMin");
@@ -249,6 +256,6 @@ void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(Ini
         std::cout << "numberCp = " << numberCp << std::endl;
 
         // Call the function that performs the calculations
-		SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, interpolation, 16, temperature, cpMin, cpMax, numberCp);
+		SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, interpolation, numberOfCPUs, temperature, cpMin, cpMax, numberCp);
     }
 }
