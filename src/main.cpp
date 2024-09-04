@@ -20,9 +20,8 @@
 using namespace std;
 
 
-int commandLineArgsProcessor(int argc, char* argv[]);
-
-void selectPathBasedOnFileType(IniFileParser configFile);
+int commandLineArgsProcessor(int , char* []);
+void selectPathBasedOnFileType(IniFileParser );
 
 
 int commandLineArgsProcessor(int argc, char* argv[])

@@ -31,7 +31,7 @@ IniFileParser parser("config.ini");
 
 #### `std::string getValue(const std::string& section, const std::string& key) const`
 
-This method retrieves the value of a specific key from a given section in the INI file. It returns an empty string if the section or key does not exist.
+This method retrieves the value of a specific key from a given section of the INI file. It returns an empty string if the section or key does not exist.
 
 **Parameters:**
 - `section`: The section in the INI file.
@@ -56,7 +56,7 @@ std::vector<std::map<std::string, std::string>> sections = parser.getSectionData
 
 #### `int getInt(const std::string& section, const std::string& key) const`
 
-This method retrieves an integer value from a specific section and key. It throws an exception if the value cannot be converted to an integer.
+This method retrieves an integer value from a specific section and key of the INI file. It throws an exception if the value cannot be converted to an integer.
 
 **Parameters:**
 - `section`: The section in the INI file.
@@ -65,6 +65,20 @@ This method retrieves an integer value from a specific section and key. It throw
 **Example:**
 ```cpp
 int port = parser.getInt("Database", "Port");
+```
+
+#### `int getInt(const std::string& section, const std::string& key, int defaultValue) const`
+
+This overloaded method retrieves an integer value associated with a specific key in a given section of the INI file. If the key is missing or its value is empty, the method returns the specified `defaultValue`. If the key exists but its value cannot be converted to an integer, the method may throw an exception (e.g., std::invalid_argument).
+
+**Parameters:**
+- `section`: The section in the INI file.
+- `key`: The key within the section.
+- `defaultValue`: The value to return if the key is missing or its value is empty.
+
+**Example:**
+```cpp
+int port = parser.getInt("Database", "Port", 20);
 ```
 
 #### `int getInt(const std::map<std::string, std::string>& section, const std::string& key) const`
@@ -92,6 +106,20 @@ This method retrieves a double value from a specific section and key. It throws 
 **Example:**
 ```cpp
 double timeout = parser.getDouble("Network", "Timeout");
+```
+
+#### `double getDouble(const std::string& section, const std::string& key, double defaultValue) const `
+
+This overloaded method retrieves a double value associated with a specific key in a given section of the INI file. If the key is missing or its value is empty, the method returns the specified `defaultValue`. If the key exists but its value cannot be converted to a double, the method may throw an exception (e.g., std::invalid_argument).
+
+**Parameters:**
+- `section`: The section in the INI file.
+- `key`: The key within the section.
+- `defaultValue`: The value to return if the key is missing or its value is empty.
+
+**Example:**
+```cpp
+double timeout = parser.getDouble("Network", "Timeout", 50.5);
 ```
 
 #### `double getDouble(const std::map<std::string, std::string>& section, const std::string& key) const`
@@ -147,3 +175,22 @@ MaxConnections = 100
 Timeout = 30.5
 RetryInterval = 5.0
 ```
+
+## Testing
+
+Tests for the `IniFileParser` class are provided in the `mainTests.cpp` file. The tests provided cover all major functionalities:
+- testGetValue() tests string value retrieval, including non-existent keys.
+- testGetInt() covers integer retrieval, including cases with missing or malformed data.
+- testGetDouble() handles double precision values, ensuring correct conversion and handling of defaults.
+- testGetSectionData() ensures correct section filtering based on prefixes.
+
+In order to execute the tests, simply compile the code in this folder using the Makefile:
+```bash
+cd ini_file_parser
+make && ./runTests.out
+make clean
+```
+In the commands above,
+- `make`: Compiles the test suite and the IniFileParser class.
+- `./runTests.out`: Runs the compiled tests.
+- `make clean`: Removes the compiled binaries and any temporary files after running the tests.

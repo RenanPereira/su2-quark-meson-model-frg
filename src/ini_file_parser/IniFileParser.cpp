@@ -78,7 +78,28 @@ std::vector<std::map<std::string, std::string>> IniFileParser::getSectionData(co
 
 int IniFileParser::getInt(const std::string& section, const std::string& key) const 
 {
-    return std::stoi(getValue(section, key));
+    std::string value = getValue(section, key);
+    if (value.empty()) 
+    {
+        return 0;
+    }
+    else
+    {
+        return std::stoi(value);
+    }
+}
+
+int IniFileParser::getInt(const std::string& section, const std::string& key, int defaultValue) const 
+{
+    std::string value = getValue(section, key);
+    if (value.empty()) 
+    {
+        return defaultValue;
+    }
+    else
+    {
+        return std::stoi(value);
+    }
 }
 
 int IniFileParser::getInt(const std::map<std::string, std::string>& section, const std::string& key) const 
@@ -94,9 +115,43 @@ int IniFileParser::getInt(const std::map<std::string, std::string>& section, con
     }   
 }
 
-double IniFileParser::getDouble(const std::string& section, const std::string& key) const 
+int IniFileParser::getInt(const std::map<std::string, std::string>& section, const std::string& key, int defaultValue) const 
 {
-    return std::stod(getValue(section, key));
+    auto it = section.find(key);
+    if ( it != section.end() )
+    {
+        return std::stoi(it->second);
+    }
+    else
+    {
+        return defaultValue;
+    }   
+}
+
+double IniFileParser::getDouble(const std::string& section, const std::string& key) const 
+{   
+    std::string value = getValue(section, key);
+    if (value.empty()) 
+    {
+        return 0.0;
+    }
+    else
+    {
+        return std::stod(value);
+    }
+}
+
+double IniFileParser::getDouble(const std::string& section, const std::string& key, double defaultValue) const 
+{
+    std::string value = getValue(section, key);
+    if (value.empty()) 
+    {
+        return defaultValue;
+    }
+    else
+    {
+        return std::stod(value);
+    }
 }
 
 double IniFileParser::getDouble(const std::map<std::string, std::string>& section, const std::string& key) const 
@@ -109,8 +164,20 @@ double IniFileParser::getDouble(const std::map<std::string, std::string>& sectio
     else
     {
         return 0.0;
+    }   
+}
+
+double IniFileParser::getDouble(const std::map<std::string, std::string>& section, const std::string& key, double defaultValue) const 
+{
+    auto it = section.find(key);
+    if ( it != section.end() )
+    {
+        return std::stod(it->second);
     }
-    
+    else
+    {
+        return defaultValue;
+    }   
 }
 
 std::string IniFileParser::trim(const std::string& str) 
@@ -127,4 +194,3 @@ std::string IniFileParser::trim(const std::string& str)
 		return str.substr(start, end - start + 1);
 	}
 }
-

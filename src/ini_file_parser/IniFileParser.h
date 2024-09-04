@@ -24,11 +24,15 @@ public:
 
     // Method for getting an int variable
     int getInt(const std::string& , const std::string& ) const;
+    int getInt(const std::string& , const std::string& , int ) const;
     int getInt(const std::map<std::string, std::string>& , const std::string& ) const;
+    int getInt(const std::map<std::string, std::string>& , const std::string& , int ) const;
 
     // Method for getting a double variable
     double getDouble(const std::string& , const std::string& ) const;
+    double getDouble(const std::string& , const std::string& , double ) const;
     double getDouble(const std::map<std::string, std::string>& , const std::string& ) const;
+    double getDouble(const std::map<std::string, std::string>& , const std::string& , double ) const;
 
     static std::string trim(const std::string& );
 };
