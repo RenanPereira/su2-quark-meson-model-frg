@@ -180,7 +180,7 @@ void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRang
 }
 
 
-void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(IniFileParser config)
+void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(const IniFileParser& config)
 {
 	// Model parameters
     double Lambda = config.getDouble("ModelParameters", "Lambda");

@@ -21,7 +21,7 @@ using namespace std;
 
 
 int commandLineArgsProcessor(int , char* []);
-void selectPathBasedOnFileType(IniFileParser );
+void selectPathBasedOnFileType(const IniFileParser& );
 
 
 int commandLineArgsProcessor(int argc, char* argv[])
@@ -59,7 +59,7 @@ int commandLineArgsProcessor(int argc, char* argv[])
 }
 
 
-void selectPathBasedOnFileType(IniFileParser configFile)
+void selectPathBasedOnFileType(const IniFileParser& configFile)
 {	
     // Get the file type
     string fileTypeStr = configFile.getValue("FileType", "type");

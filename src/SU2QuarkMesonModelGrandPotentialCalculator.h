@@ -21,7 +21,7 @@ void evalGrandPotentialFixedTempRangeOfQuarkChemPot(SU2QuarkMesonModelParameters
 
 void evalGrandPotentialFixedTempRangeOfQuarkChemPot(SU2QuarkMesonModelParameters , OneDimensionalGrid , QuarkMesonFlowParameters , int , double , double , double , int );
 
-void evalGrandPotentialFixedTemp(IniFileParser configFile);
+void evalGrandPotentialFixedTemp(const IniFileParser& );
 
 }
 
