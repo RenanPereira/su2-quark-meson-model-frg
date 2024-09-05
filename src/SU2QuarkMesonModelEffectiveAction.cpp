@@ -98,7 +98,25 @@ string toStringQuantitiesToFlow(QuantitiesToFlow quantitiesToFlow)
 	else if( quantitiesToFlow==potDTPot ){ return "potDTPot"; }
 	else if( quantitiesToFlow==potDCpPot ){ return "potDCpPot"; }
 	else if( quantitiesToFlow==potDTPotDCpPot ){ return "potDTPotDCpPot"; }
-	else{ return "none"; }
+	else
+	{ 
+		cout << "The QuantitiesToFlow given is not listed in the toString method! Returning an empty string!\n";
+		return ""; 
+	}
+}
+
+
+QuantitiesToFlow stringToQuantitiesToFlow(const string& quantitiesToFlow) 
+{
+    if (quantitiesToFlow=="pot"){ return pot; } 
+	else if (quantitiesToFlow=="potDTPot"){ return potDTPot; } 
+	else if (quantitiesToFlow=="potDCpPot"){ return potDCpPot; }
+	else if (quantitiesToFlow=="potDTPotDCpPot"){ return potDTPotDCpPot; }
+	else
+	{ 
+		cout << "Invalid input string: " + quantitiesToFlow + ". Returning pot!\n"; 
+		return pot; 
+	}
 }
 
 
@@ -106,6 +124,14 @@ QuarkMesonFlowParameters::QuarkMesonFlowParameters(double kUV, double kIR)
 {	
 	uvMomentumCutoff = kUV;
 	irMomentumCutoff = kIR;
+}
+
+
+QuarkMesonFlowParameters::QuarkMesonFlowParameters(double kUV, double kIR, QuantitiesToFlow quantitiesToFlowAux)
+{	
+	uvMomentumCutoff = kUV;
+	irMomentumCutoff = kIR;
+	quantitiesToFlow = quantitiesToFlowAux;
 }
 
 

@@ -68,7 +68,7 @@ void selectPathBasedOnFileType(const IniFileParser& configFile)
 	cout << fileTypeStr << "\n";
 
 
-	if(fileTypeStr=="evalGrandPotentialFixedTemp")
+	if(fileTypeStr=="evaluateGrandPotentialFixedTemperature")
 	{
 		SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(configFile);
 	}

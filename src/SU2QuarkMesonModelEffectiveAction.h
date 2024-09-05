@@ -52,6 +52,8 @@ enum QuantitiesToFlow { pot, potDTPot, potDCpPot, potDTPotDCpPot };
 
 std::string toStringQuantitiesToFlow(QuantitiesToFlow );
 
+QuantitiesToFlow stringToQuantitiesToFlow(const std::string& );
+
 
 class QuarkMesonFlowParameters
 {	
@@ -70,7 +72,8 @@ private:
 
 public:
 	QuarkMesonFlowParameters(){};
-	QuarkMesonFlowParameters(double, double );
+	QuarkMesonFlowParameters(double , double );
+	QuarkMesonFlowParameters(double , double , QuantitiesToFlow );
 	
 	double getUVMomentumCutoff(){ return uvMomentumCutoff; }
 	double getIRMomentumCutoff(){ return irMomentumCutoff; }

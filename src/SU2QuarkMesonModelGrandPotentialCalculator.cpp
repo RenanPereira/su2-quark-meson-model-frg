@@ -213,11 +213,13 @@ void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(con
 	// Flow parameters
     double kUV = config.getDouble("FlowParameters", "kUV");
     double kIR = config.getDouble("FlowParameters", "kIR");
-	QuarkMesonFlowParameters flowParams(kUV, kIR);
+	std::string quantitiesToFlow = config.getValue("FlowParameters", "quantitiesToFlow");
+	QuarkMesonFlowParameters flowParams(kUV, kIR, stringToQuantitiesToFlow(quantitiesToFlow));
 
     std::cout << "\nFlow Parameters:" << std::endl;
     std::cout << "kUV = " << kUV << std::endl;
     std::cout << "kIR = " << kIR << std::endl;
+	std::cout << "quantitiesToFlow = " << toStringQuantitiesToFlow( stringToQuantitiesToFlow(quantitiesToFlow) ) << std::endl;
 
 
 	// Interpolation parameters
