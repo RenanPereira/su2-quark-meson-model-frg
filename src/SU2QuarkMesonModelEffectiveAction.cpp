@@ -91,20 +91,23 @@ SU2QuarkMesonModelParameters::SU2QuarkMesonModelParameters(SU2QuarkMesonModelPar
 	chemicalPotentialDownQuark = ((class SU2QuarkMesonModelParameters *)(modelParams))->chemicalPotentialDownQuark;
 };
 
-
-string toStringQuantitiesToFlow(QuantitiesToFlow quantitiesToFlow)
-{	
-	if ( quantitiesToFlow==pot ){ return "pot"; }
-	else if( quantitiesToFlow==potDTPot ){ return "potDTPot"; }
-	else if( quantitiesToFlow==potDCpPot ){ return "potDCpPot"; }
-	else if( quantitiesToFlow==potDTPotDCpPot ){ return "potDTPotDCpPot"; }
-	else
-	{ 
-		cout << "The QuantitiesToFlow given is not listed in the toString method! Returning an empty string!\n";
-		return ""; 
-	}
+std::string toStringQuantitiesToFlow(QuantitiesToFlow quantitiesToFlow)
+{
+    switch (quantitiesToFlow)
+    {
+        case pot:
+            return "pot";
+        case potDTPot:
+            return "potDTPot";
+        case potDCpPot:
+            return "potDCpPot";
+        case potDTPotDCpPot:
+            return "potDTPotDCpPot";
+        default:
+            std::cout << "The QuantitiesToFlow given is not listed in the toString method! Returning an empty string!\n";
+            return "";
+    }
 }
-
 
 QuantitiesToFlow stringToQuantitiesToFlow(const string& quantitiesToFlow) 
 {
