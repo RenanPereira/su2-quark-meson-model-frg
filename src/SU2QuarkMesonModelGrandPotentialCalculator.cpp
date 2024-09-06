@@ -190,60 +190,60 @@ void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(con
     double c = config.getDouble("ModelParameters", "c") * pow(Lambda, 3);
     SU2QuarkMesonModelParameters qmParams(Lambda, gS, m, lambda, c, 0.0, 0.0, 0.0);
 
-    std::cout << "\nModelParameters:" << std::endl;
-    std::cout << "Lambda = " << Lambda << std::endl;
-    std::cout << "gS = " << gS << std::endl;
-    std::cout << "m = " << m << std::endl;
-    std::cout << "lambda = " << lambda << std::endl;
-    std::cout << "c = " << c << std::endl;
+    cout << "\nModelParameters:" << endl;
+    cout << "Lambda = " << Lambda << endl;
+    cout << "gS = " << gS << endl;
+    cout << "m = " << m << endl;
+    cout << "lambda = " << lambda << endl;
+    cout << "c = " << c << endl;
 
 
     // Grid parameters
     double sigmaMin = config.getDouble("GridParameters", "sigmaMin");
     double sigmaMax = config.getDouble("GridParameters", "sigmaMax");
     int numberOfGridPoints = config.getInt("GridParameters", "numberOfGridPoints");
-	std::string derivativeMethodOnGrid = config.getValue("GridParameters", "derivativeMethodOnGrid");
+	string derivativeMethodOnGrid = config.getValue("GridParameters", "derivativeMethodOnGrid");
 	OneDimensionalGrid gridParams(sigmaMin, sigmaMax, numberOfGridPoints, stringToDifferentiationMethod1D(derivativeMethodOnGrid));
 
-    std::cout << "\nGrid Parameters:" << std::endl;
-    std::cout << "sigmaMin = " << sigmaMin << std::endl;
-    std::cout << "sigmaMax = " << sigmaMax << std::endl;
-    std::cout << "numberOfGridPoints = " << numberOfGridPoints << std::endl;
-	std::cout << "derivativeMethodOnGrid = " << derivativeMethodOnGrid << std::endl;
+    cout << "\nGrid Parameters:" << endl;
+    cout << "sigmaMin = " << sigmaMin << endl;
+    cout << "sigmaMax = " << sigmaMax << endl;
+    cout << "numberOfGridPoints = " << numberOfGridPoints << endl;
+	cout << "derivativeMethodOnGrid = " << derivativeMethodOnGrid << endl;
 
 
 	// Flow parameters
     double kUV = config.getDouble("FlowParameters", "kUV");
     double kIR = config.getDouble("FlowParameters", "kIR");
-	std::string quantitiesToFlow = config.getValue("FlowParameters", "quantitiesToFlow");
+	string quantitiesToFlow = config.getValue("FlowParameters", "quantitiesToFlow");
 	QuarkMesonFlowParameters flowParams(kUV, kIR, stringToQuantitiesToFlow(quantitiesToFlow));
 
-    std::cout << "\nFlow Parameters:" << std::endl;
-    std::cout << "kUV = " << kUV << std::endl;
-    std::cout << "kIR = " << kIR << std::endl;
-	std::cout << "quantitiesToFlow = " << toStringQuantitiesToFlow( stringToQuantitiesToFlow(quantitiesToFlow) ) << std::endl;
+    cout << "\nFlow Parameters:" << endl;
+    cout << "kUV = " << kUV << endl;
+    cout << "kIR = " << kIR << endl;
+	cout << "quantitiesToFlow = " << toStringQuantitiesToFlow( stringToQuantitiesToFlow(quantitiesToFlow) ) << endl;
 
 
 	// Interpolation parameters
-    std::string interpolationMethod = config.getValue("InterpolationParameters", "type");
+    string interpolationMethod = config.getValue("InterpolationParameters", "type");
 
-	std::cout << "\nInterpolationParameters:" << std::endl;
-    std::cout << "type = " << interpolationMethod << std::endl;
+	cout << "\nInterpolationParameters:" << endl;
+    cout << "type = " << interpolationMethod << endl;
 	SU2QuarkMesonModelInterpolation interpolation(SU2QuarkMesonModelInterpolation::getInterpolationMethod(interpolationMethod));
 
 
 	// Parallel Computing parameters
 	int numberOfCPUs = config.getInt("ParallelComputingParameters", "numberOfCPUs");
 
-	std::cout << "\nParallelComputingParameters:" << std::endl;
-	std::cout << "numberOfCPUs = " << numberOfCPUs << std::endl;
+	cout << "\nParallelComputingParameters:" << endl;
+	cout << "numberOfCPUs = " << numberOfCPUs << endl;
 
 
 	// Temperature and chemical potentials
-    std::vector<std::map<std::string, std::string>> thermodynamicData = config.getSectionData("ThermodynamicParameters");
+    vector<map<string, string>> thermodynamicData = config.getSectionData("ThermodynamicParameters");
 
-    std::cout << "\nThermodynamicParameters:" << std::endl;
-    for (size_t i = 0; i < thermodynamicData.size(); ++i) 
+    cout << "\nThermodynamicParameters:" << endl;
+    for (int i = 0; i < thermodynamicData.size(); ++i) 
 	{
         const auto& section = thermodynamicData[i];
 
@@ -253,12 +253,12 @@ void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(con
         int numberCp = config.getInt(section, "numberCp");
 
         // Print temperature and chemical potential parameters
-        std::cout << "Set " << i + 1 << ":" << std::endl;
-        std::cout << "Temperature = " << temperature << std::endl;
-        std::cout << "cpMin = " << cpMin << std::endl;
-        std::cout << "cpMax = " << cpMax << std::endl;
-        std::cout << "numberCp = " << numberCp << std::endl;
-		std::cout << std::endl;
+        cout << "Set " << i + 1 << ":" << endl;
+        cout << "Temperature = " << temperature << endl;
+        cout << "cpMin = " << cpMin << endl;
+        cout << "cpMax = " << cpMax << endl;
+        cout << "numberCp = " << numberCp << endl;
+		cout << endl;
 
         // Call the function that performs the calculations
 		SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, interpolation, numberOfCPUs, temperature, cpMin, cpMax, numberCp);
