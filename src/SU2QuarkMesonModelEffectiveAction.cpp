@@ -805,7 +805,7 @@ void SU2QuarkMesonModelEffectiveAction::logParametersToFile(string fileName)
     fileLog << "gridMax[GeV] = " << sigmaGrid.getGridMax() << "\n";
 	fileLog << "gridLength = " << sigmaGrid.getGridLength() << "\n";
 	fileLog << "gridDelta[GeV] = " << sigmaGrid.getGridDelta() << "\n";
-	fileLog << "DerivativeMethod1D = " << sigmaGrid.toStringDerivativeMethod1D() << "\n";
+	fileLog << "DerivativeMethod1D = " << sigmaGrid.getDerivativeMethod1DString() << "\n";
 
 	fileLog << "\n\n\n";
 

@@ -21,7 +21,7 @@ using namespace std;
 
 
 int commandLineArgsProcessor(int , char* []);
-void selectPathBasedOnFileType(const IniFileParser& );
+void selectPathBasedOnFileDetails(const IniFileParser& );
 
 
 int commandLineArgsProcessor(int argc, char* argv[])
@@ -40,7 +40,7 @@ int commandLineArgsProcessor(int argc, char* argv[])
 
 				// Open configuration file and parse it
 				IniFileParser configFile(configFileName);
-				selectPathBasedOnFileType(configFile);
+				selectPathBasedOnFileDetails(configFile);
             } 
 			else 
 			{
@@ -59,13 +59,13 @@ int commandLineArgsProcessor(int argc, char* argv[])
 }
 
 
-void selectPathBasedOnFileType(const IniFileParser& configFile)
+void selectPathBasedOnFileDetails(const IniFileParser& configFile)
 {	
     // Get the file type
-    string fileTypeStr = configFile.getValue("FileType", "type");
+    string fileTypeStr = configFile.getValue("FileDetails", "type");
 
-	std::cout << "FileType:" << std::endl;
-	cout << fileTypeStr << "\n";
+	std::cout << "\nFileDetails:" << std::endl;
+	std::cout << "type = " << fileTypeStr << std::endl;
 
 
 	if(fileTypeStr=="evaluateGrandPotentialFixedTemperature")
@@ -74,7 +74,7 @@ void selectPathBasedOnFileType(const IniFileParser& configFile)
 	}
 	else
 	{
-		cout << "The provided .ini file does not match any known configuration! Check the value of FileType: type.\n";
+		cout << "The provided .ini file does not match any known configuration! Check the FileDetails.\n";
 	}
 }
 

@@ -190,7 +190,7 @@ void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(con
     double c = config.getDouble("ModelParameters", "c") * pow(Lambda, 3);
     SU2QuarkMesonModelParameters qmParams(Lambda, gS, m, lambda, c, 0.0, 0.0, 0.0);
 
-    std::cout << "ModelParameters:" << std::endl;
+    std::cout << "\nModelParameters:" << std::endl;
     std::cout << "Lambda = " << Lambda << std::endl;
     std::cout << "gS = " << gS << std::endl;
     std::cout << "m = " << m << std::endl;
@@ -199,15 +199,17 @@ void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(con
 
 
     // Grid parameters
-    double sMin = config.getDouble("GridParameters", "sMin");
-    double sMax = config.getDouble("GridParameters", "sMax");
-    int Ns = config.getInt("GridParameters", "Ns");
-	OneDimensionalGrid gridParams(sMin, sMax, Ns, FiniteDifferences5PointRule);
+    double sigmaMin = config.getDouble("GridParameters", "sigmaMin");
+    double sigmaMax = config.getDouble("GridParameters", "sigmaMax");
+    int numberOfGridPoints = config.getInt("GridParameters", "numberOfGridPoints");
+	std::string derivativeMethodOnGrid = config.getValue("GridParameters", "derivativeMethodOnGrid");
+	OneDimensionalGrid gridParams(sigmaMin, sigmaMax, numberOfGridPoints, stringToDifferentiationMethod1D(derivativeMethodOnGrid));
 
     std::cout << "\nGrid Parameters:" << std::endl;
-    std::cout << "sMin = " << sMin << std::endl;
-    std::cout << "sMax = " << sMax << std::endl;
-    std::cout << "Ns = " << Ns << std::endl;
+    std::cout << "sigmaMin = " << sigmaMin << std::endl;
+    std::cout << "sigmaMax = " << sigmaMax << std::endl;
+    std::cout << "numberOfGridPoints = " << numberOfGridPoints << std::endl;
+	std::cout << "derivativeMethodOnGrid = " << derivativeMethodOnGrid << std::endl;
 
 
 	// Flow parameters
@@ -256,6 +258,7 @@ void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(con
         std::cout << "cpMin = " << cpMin << std::endl;
         std::cout << "cpMax = " << cpMax << std::endl;
         std::cout << "numberCp = " << numberCp << std::endl;
+		std::cout << std::endl;
 
         // Call the function that performs the calculations
 		SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, interpolation, numberOfCPUs, temperature, cpMin, cpMax, numberCp);
