@@ -16,6 +16,7 @@
 #include "SU2QuarkMesonModelGrandPotentialCalculator.h"
 #include "SU2QuarkMesonModelPhaseDiagram.h"
 #include "IniFileParser.h"
+#include "SU2QuarkMesonModelGrandPotentialFileParser.h"
 
 using namespace std;
 
@@ -64,13 +65,23 @@ void selectPathBasedOnFileDetails(const IniFileParser& configFile)
     // Get the file type
     string fileTypeStr = configFile.getValue("FileDetails", "type");
 
-	std::cout << "\nFileDetails:" << std::endl;
-	std::cout << "type = " << fileTypeStr << std::endl;
+	cout << "\nFileDetails:" << endl;
+	cout << "type = " << fileTypeStr << endl;
 
 
 	if(fileTypeStr=="evaluateGrandPotentialFixedTemperature")
-	{
-		SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(configFile);
+	{	
+		//Check if file is written conrrectly
+		const SU2QuarkMesonModelGrandPotentialFileParser checker(configFile);
+		bool fileIsNice = checker.validateFileQuality();
+		if( fileIsNice==true )
+		{
+			SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(configFile);
+		}
+		else
+		{
+			cout << "The quality check failed for the provided .ini file!" << endl;
+		}
 	}
 	else
 	{

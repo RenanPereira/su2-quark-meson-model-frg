@@ -48,7 +48,7 @@ bool SU2QuarkMesonModelInterpolation::usingGSLMethod()
 }
 
 
-string SU2QuarkMesonModelInterpolation::getInterpolationMethodName(InterpolationMethod methodAux) 
+string SU2QuarkMesonModelInterpolation::toStringInterpolationMethod(InterpolationMethod methodAux) 
 {
 	switch (methodAux) 
 	{
@@ -70,7 +70,7 @@ string SU2QuarkMesonModelInterpolation::getInterpolationMethodName(Interpolation
 }
 
 
-SU2QuarkMesonModelInterpolation::InterpolationMethod SU2QuarkMesonModelInterpolation::getInterpolationMethod(const string& methodName) 
+SU2QuarkMesonModelInterpolation::InterpolationMethod SU2QuarkMesonModelInterpolation::stringToInterpolationMethod(const string& methodName) 
 {
 	if (methodName == "customQELO") 
 	{

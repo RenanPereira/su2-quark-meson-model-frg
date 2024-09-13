@@ -116,8 +116,8 @@ QuantitiesToFlow stringToQuantitiesToFlow(const string& quantitiesToFlow)
 	else if (quantitiesToFlow=="potDCpPot"){ return potDCpPot; }
 	else if (quantitiesToFlow=="potDTPotDCpPot"){ return potDTPotDCpPot; }
 	else
-	{ 
-		cout << "Invalid input string: " + quantitiesToFlow + ". Returning pot!\n"; 
+	{ 	
+		cout << "Invalid input string to convert to 'QuantitiesToFlow'! Providing: " + quantitiesToFlow + ". Returning 'pot'!\n"; 
 		return pot; 
 	}
 }

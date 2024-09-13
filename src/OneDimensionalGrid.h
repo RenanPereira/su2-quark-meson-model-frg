@@ -5,13 +5,15 @@
 #include <string>
 
 
-enum DifferentiationMethod1D { 
-							   NONE,
-							   FiniteDifferences3PointRule,
-							   FiniteDifferences5PointRule, 
-							   FiniteDifferences7PointRule,
-							   FiniteDifferences9PointRule
-							 };
+enum DifferentiationMethod1D
+{ 
+	NONE, 
+	FiniteDifferences3PointRule, 
+	FiniteDifferences5PointRule, 
+	FiniteDifferences7PointRule, 
+	FiniteDifferences9PointRule, 
+	DifferentiationMethod1DCount // Used as the boundary, add new methods above this value! 
+};
 
 std::string toStringDifferentiationMethod1D(DifferentiationMethod1D );
 

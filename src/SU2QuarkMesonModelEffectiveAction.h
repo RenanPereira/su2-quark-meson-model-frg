@@ -48,7 +48,14 @@ public:
 };
 
 
-enum QuantitiesToFlow { pot, potDTPot, potDCpPot, potDTPotDCpPot };
+enum QuantitiesToFlow 
+{ 
+	pot, 
+	potDTPot, 
+	potDCpPot, 
+	potDTPotDCpPot,
+	QuantitiesToFlowCount // Used as the boundary, add new methods above this value! 
+};
 
 std::string toStringQuantitiesToFlow(QuantitiesToFlow );
 

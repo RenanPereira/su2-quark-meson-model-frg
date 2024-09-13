@@ -20,7 +20,8 @@ public:
     std::string getValue(const std::string& , const std::string& ) const;
 
     // Method for getting all sections with a common prefix
-    std::vector<std::map<std::string, std::string>> getSectionData(const std::string& ) const;
+    std::vector<std::map<std::string, std::string>> getSectionsData(const std::string& ) const;
+    std::vector<std::pair<std::string, std::map<std::string, std::string>>> getSections(const std::string& ) const;
 
     // Method for getting an int variable
     int getInt(const std::string& , const std::string& ) const;

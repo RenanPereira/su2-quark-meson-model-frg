@@ -62,7 +62,7 @@ std::string IniFileParser::getValue(const std::string& section, const std::strin
     return "";
 }
 
-std::vector<std::map<std::string, std::string>> IniFileParser::getSectionData(const std::string& sectionPrefix) const 
+std::vector<std::map<std::string, std::string>> IniFileParser::getSectionsData(const std::string& sectionPrefix) const 
 {
     std::vector<std::map<std::string, std::string>> results;
     for (const auto& entry : sections) 
@@ -70,6 +70,21 @@ std::vector<std::map<std::string, std::string>> IniFileParser::getSectionData(co
         if (entry.first.find(sectionPrefix) == 0) 
 		{
             results.push_back(entry.second);
+        }
+    }
+
+    return results;
+}
+
+std::vector<std::pair<std::string, std::map<std::string, std::string>>> IniFileParser::getSections(const std::string& sectionPrefix) const 
+{
+    std::vector<std::pair<std::string, std::map<std::string, std::string>>> results;
+
+    for (const auto& entry : sections) 
+	{
+        if (entry.first.find(sectionPrefix) == 0) 
+		{
+            results.emplace_back(entry.first, entry.second);  // Store section name and its data as a pair
         }
     }
 

@@ -68,7 +68,16 @@ public:
 class SU2QuarkMesonModelInterpolation
 {
 public:
-	enum InterpolationMethod { customQELO, linearGSL, steffenGSL, cubicGSL, akimaGSL, polynomialGSL, InterpolationMethodCount };
+	enum InterpolationMethod 
+	{ 
+		customQELO, 
+		linearGSL, 
+		steffenGSL, 
+		cubicGSL, 
+		akimaGSL, 
+		polynomialGSL, 
+		InterpolationMethodCount // Used as the boundary, add new methods above this value! 
+	};
 
 private:
 	InterpolationMethod method;
@@ -93,11 +102,11 @@ public:
 	RootFindingMethod getMethodRootFindingGSL(){ return methodRootFindingGSL; }
 	InterpolationGSL1DimMethod convertMethod();
 	bool usingGSLMethod();
-	static std::string getInterpolationMethodName(InterpolationMethod methodAux);
-	std::string getInterpolationMethodName(){ return getInterpolationMethodName(method); }
+	static std::string toStringInterpolationMethod(InterpolationMethod methodAux);
+	std::string getInterpolationMethodName(){ return toStringInterpolationMethod(method); }
 	static int getNumberOfInterpolationMethods(){ return InterpolationMethodCount; }
 	static InterpolationMethod getInterpolationMethod(int index){ return static_cast<InterpolationMethod>(index); }
-	static InterpolationMethod getInterpolationMethod(const std::string& );
+	static InterpolationMethod stringToInterpolationMethod(const std::string& );
 };
 
 

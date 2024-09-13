@@ -157,8 +157,8 @@ bool testGetSectionData()
 
     IniFileParser parser(testIniFile);
 
-    // Test getSectionData() with a common prefix "User"
-    auto sections = parser.getSectionData("User");
+    // Test getSectionsData() with a common prefix "User"
+    auto sections = parser.getSectionsData("User");
 
     bool passed = true;
     passed &= check(sections.size() == 3, "Expected 3 sections with prefix 'User'");

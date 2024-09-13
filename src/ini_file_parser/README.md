@@ -42,7 +42,7 @@ This method retrieves the value of a specific key from a given section of the IN
 std::string value = parser.getValue("Settings", "LogLevel");
 ```
 
-#### `std::vector<std::map<std::string, std::string>> getSectionData(const std::string& sectionPrefix) const`
+#### `std::vector<std::map<std::string, std::string>> getSectionsData(const std::string& sectionPrefix) const`
 
 This method retrieves all sections that start with a specific prefix. It returns a `vector` containing the key-value pairs from all matching sections.
 
@@ -51,7 +51,19 @@ This method retrieves all sections that start with a specific prefix. It returns
 
 **Example:**
 ```cpp
-std::vector<std::map<std::string, std::string>> sections = parser.getSectionData("Database");
+std::vector<std::map<std::string, std::string>> sections = parser.getSectionsData("Database");
+```
+
+#### `std::vector<std::pair<std::string, std::map<std::string, std::string>>> getSections(const std::string& sectionPrefix) const`
+
+This method retrieves all sections that start with a specific prefix. It returns a `vector` containing a pair of values, a string with the name of the section and a second, with key-value pairs from all matching sections.
+
+**Parameters:**
+- `sectionPrefix`: The prefix to match the section names.
+
+**Example:**
+```cpp
+std::vector<std::pair<std::string, std::map<std::string, std::string>>> thermodynamicData = parser.getSections("Data");
 ```
 
 #### `int getInt(const std::string& section, const std::string& key) const`
@@ -91,7 +103,7 @@ This overloaded method retrieves an integer value from a map representing a sect
 
 **Example:**
 ```cpp
-std::map<std::string, std::string> dbSettings = parser.getSectionData("Database")[0];
+std::map<std::string, std::string> dbSettings = parser.getSectionsData("Database")[0];
 int maxConnections = parser.getInt(dbSettings, "MaxConnections");
 ```
 
@@ -132,7 +144,7 @@ This overloaded method retrieves a double value from a map representing a sectio
 
 **Example:**
 ```cpp
-std::map<std::string, std::string> netSettings = parser.getSectionData("Network")[0];
+std::map<std::string, std::string> netSettings = parser.getSectionsData("Network")[0];
 double retryInterval = parser.getDouble(netSettings, "RetryInterval");
 ```
 

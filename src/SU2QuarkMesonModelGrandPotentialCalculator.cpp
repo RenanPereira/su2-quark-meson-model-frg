@@ -229,7 +229,7 @@ void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(con
 
 	cout << "\nInterpolationParameters:" << endl;
     cout << "type = " << interpolationMethod << endl;
-	SU2QuarkMesonModelInterpolation interpolation(SU2QuarkMesonModelInterpolation::getInterpolationMethod(interpolationMethod));
+	SU2QuarkMesonModelInterpolation interpolation(SU2QuarkMesonModelInterpolation::stringToInterpolationMethod(interpolationMethod));
 
 
 	// Parallel Computing parameters
@@ -240,12 +240,12 @@ void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(con
 
 
 	// Temperature and chemical potentials
-    vector<map<string, string>> thermodynamicData = config.getSectionData("ThermodynamicParameters");
+    vector<map<string, string>> thermodynamicData = config.getSectionsData("ThermodynamicParameters");
 
     cout << "\nThermodynamicParameters:" << endl;
-    for (int i = 0; i < thermodynamicData.size(); ++i) 
+    for (int i = 0; i < int(thermodynamicData.size()); ++i) 
 	{
-        const auto& section = thermodynamicData[i];
+		const map<string, string>& section = thermodynamicData[i];
 
         double temperature = config.getDouble(section, "temperature");
         double cpMin = config.getDouble(section, "cpMin");

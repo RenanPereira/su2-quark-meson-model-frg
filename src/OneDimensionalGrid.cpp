@@ -50,7 +50,7 @@ DifferentiationMethod1D stringToDifferentiationMethod1D(const string& method)
     }
 	else
 	{ 
-		cout << "Invalid input string: " + method + ". Returning NONE!\n"; 
+		cout << "Invalid input string to convert to 'DifferentiationMethod1D'! Providing: " + method + ". Returning 'NONE'!\n"; 
 		return NONE; 
 	}
 }

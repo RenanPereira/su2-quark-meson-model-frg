@@ -4,7 +4,7 @@ SHELL := /bin/bash
 CXX = g++ -O3 -Wall -Wextra -Wfloat-equal -Wundef -Wlogical-op -Wmissing-declarations -Wredundant-decls -Wshadow -std=c++11 -fopenmp
 #CXX = g++ -Wall -Wextra -Wfloat-equal -Wundef -Wlogical-op -Wmissing-declarations -Wredundant-decls -Wshadow -std=c++11 -fopenmp
 
-INCLUDE_DIRS = -Isrc -Isrc/interpolation_methods -Isrc/ini_file_parser
+INCLUDE_DIRS = -Isrc -Isrc/interpolation_methods -Isrc/ini_file_parser -Isrc/su2_quark_meson_model
 
 DEPS = src/derivativeByFiniteDifferences.h \
 	   src/OneDimensionalGrid.h \
@@ -18,7 +18,8 @@ DEPS = src/derivativeByFiniteDifferences.h \
 	   src/SU2QuarkMesonModelPhaseDiagram.h \
 	   src/interpolation_methods/LinearInterpolation.h \
 	   src/interpolation_methods/QuadraticInterpolationGivenExtremum.h \
-	   src/ini_file_parser/IniFileParser.h
+	   src/ini_file_parser/IniFileParser.h \
+	   src/su2_quark_meson_model/SU2QuarkMesonModelGrandPotentialFileParser.h
 
 OBJ =  obj/main.o \
 	   obj/derivativeByFiniteDifferences.o \
@@ -33,7 +34,8 @@ OBJ =  obj/main.o \
 	   obj/SU2QuarkMesonModelPhaseDiagram.o \
 	   obj/interpolation_methods/LinearInterpolation.o \
 	   obj/interpolation_methods/QuadraticInterpolationGivenExtremum.o \
-	   obj/ini_file_parser/IniFileParser.o
+	   obj/ini_file_parser/IniFileParser.o \
+	   obj/su2_quark_meson_model/SU2QuarkMesonModelGrandPotentialFileParser.o
 
 
 obj/%.o: src/%.cpp $(DEPS)
@@ -44,6 +46,10 @@ obj/interpolation_methods/%.o: src/interpolation_methods/%.cpp $(DEPS)
 	$(CXX) $(INCLUDE_DIRS) -c $< -o $@
 
 obj/ini_file_parser/%.o: src/ini_file_parser/%.cpp $(DEPS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(INCLUDE_DIRS) -c $< -o $@
+
+obj/su2_quark_meson_model/%.o: src/su2_quark_meson_model/%.cpp $(DEPS)
 	@mkdir -p $(dir $@)
 	$(CXX) $(INCLUDE_DIRS) -c $< -o $@
 
