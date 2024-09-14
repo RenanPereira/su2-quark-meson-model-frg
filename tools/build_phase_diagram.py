@@ -1,7 +1,3 @@
-import matplotlib.pyplot as plt
-from scipy.interpolate import interp1d, CubicSpline, Akima1DInterpolator
-from scipy.optimize import root_scalar
-import numpy as np
 import os
 from PhaseTransitionAnalyzerAtFixedTemperature import *
 
