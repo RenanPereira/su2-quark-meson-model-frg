@@ -6,7 +6,8 @@ IniFileParser::IniFileParser(const std::string& filename)
     std::ifstream file(filename);
     if (!file) 
 	{
-        throw std::runtime_error("Error opening file: " + filename);
+        std::cout << "Error opening file: " << filename << std::endl;
+        return;
     }
 
     std::string line;
@@ -23,7 +24,8 @@ IniFileParser::IniFileParser(const std::string& filename)
             size_t closingBracket = line.find(']');
             if (closingBracket == std::string::npos)
 			{
-                throw std::runtime_error("Malformed section header: " + line);
+                std::cout << "Malformed section header: " << line << std::endl;
+                continue;
             }
 
             currentSection = trim(line.substr(1, closingBracket - 1));
@@ -34,7 +36,8 @@ IniFileParser::IniFileParser(const std::string& filename)
             size_t pos = line.find('=');
             if (pos == std::string::npos) 
 			{
-                throw std::runtime_error("Malformed line (missing '=' sign): " + line);
+                std::cout << "Malformed line (missing '=' sign): " << line << std::endl;
+                continue;
             }
 
             std::string key = trim(line.substr(0, pos));
