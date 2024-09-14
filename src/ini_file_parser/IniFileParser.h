@@ -10,12 +10,15 @@
 class IniFileParser 
 {
 private:
+    std::string filename;
     std::map<std::string, std::map<std::string, std::string>> sections;
 
 public:
     IniFileParser(const std::string& );
 
 public:
+    std::string getFilename() const{ return filename; };
+
     // Method for getting a specific value from a given section
     std::string getValue(const std::string& , const std::string& ) const;
 

@@ -26,13 +26,15 @@ void selectPathBasedOnFileDetails(const IniFileParser& );
 
 
 int commandLineArgsProcessor(int argc, char* argv[])
-{
+{	
+	std::string use_file_command = "use-config-file";
+
 	// Handle command line input
     if (argc > 1) 
 	{
         std::string command = argv[1];
-        // Check for the "use-file" command
-        if (command == "use-config-file") 
+        // Check for the commands
+        if (command == use_file_command) 
 		{
             if (argc == 3) 
 			{	
@@ -40,6 +42,7 @@ int commandLineArgsProcessor(int argc, char* argv[])
                 std::string configFileName = argv[2];
 
 				// Open configuration file and parse it
+				cout << "\nFeeding IniFileParser with file " << configFileName << "..." << endl;
 				IniFileParser configFile(configFileName);
 				selectPathBasedOnFileDetails(configFile);
             } 
@@ -64,7 +67,7 @@ void selectPathBasedOnFileDetails(const IniFileParser& configFile)
 {	
     // Get the file type
     string fileTypeStr = configFile.getValue("FileDetails", "type");
-
+	
 	cout << "\nFileDetails:" << endl;
 	cout << "type = " << fileTypeStr << endl;
 
@@ -80,12 +83,12 @@ void selectPathBasedOnFileDetails(const IniFileParser& configFile)
 		}
 		else
 		{
-			cout << "The quality check failed for the provided .ini file!" << endl;
+			cout << "The quality check failed for the " << configFile.getFilename() << " file."  << endl;
 		}
 	}
 	else
 	{
-		cout << "The provided .ini file does not match any known configuration! Check the FileDetails.\n";
+		cout << "The file " << configFile.getFilename() << " does not match any known configuration! Check the FileDetails.\n";
 	}
 }
 
@@ -106,7 +109,7 @@ int main(int argc, char* argv[])
 	else
 	{
     	// Continue the main program execution if the function returns 0
-    	std::cout << "Command processed successfully, continuing execution..." << std::endl;
+    	std::cout << "\nCommands processed successfully, continuing execution..." << std::endl;
 	}
 
 /*

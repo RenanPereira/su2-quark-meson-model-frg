@@ -1,8 +1,11 @@
 #include "IniFileParser.h"
 
 
-IniFileParser::IniFileParser(const std::string& filename) 
-{
+IniFileParser::IniFileParser(const std::string& filenameAux) 
+{   
+    //set the filename
+    filename = filenameAux;
+
     std::ifstream file(filename);
     if (!file) 
 	{

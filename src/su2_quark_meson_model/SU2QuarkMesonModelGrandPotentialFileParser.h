@@ -17,7 +17,7 @@ private:
     std::string sectionParallelComputingParameters = "ParallelComputingParameters";
     std::string sectionThermodynamicParameters = "ThermodynamicParameters";
     
-    std::string invalidFileMessage = "Error: Invalid configuration in the .ini file.";
+    std::string invalidFileMessage = "Error: Invalid configuration found in the " + parser.getFilename() + " file.";
 
 public:
     SU2QuarkMesonModelGrandPotentialFileParser(const IniFileParser& p) : parser(p) {}
