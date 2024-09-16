@@ -8,3 +8,4 @@ bin/grandPotential*
 src/*/*.o*
 
 tools/__*
+tools/test_phase_diagram_tripolt_kIR80/input_data/grandPotential_*
