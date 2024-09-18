@@ -4,6 +4,19 @@ from scipy.interpolate import CubicSpline, Akima1DInterpolator
 from scipy.optimize import root_scalar
 
 
+# Interpolates given x and y lists based on the chosen interpolation method.
+def interpolate_given_lists_and_method(x_list, y_list, interpolation_method):
+    # Perform interpolation based on the selected method
+    if interpolation_method == 'cubic':
+        interpolated_function = CubicSpline(x_list, y_list)
+    elif interpolation_method == 'akima':
+        interpolated_function = Akima1DInterpolator(x_list, y_list)
+    else:
+        raise ValueError(f"ERROR: Unsupported interpolation method: {interpolation_method}")
+
+    return interpolated_function
+
+
 class PhaseTransitionAnalyzerAtFixedTemperature:
     def __init__(self, filename, interpolation_method, build_intermediary_png_plots='False'):
         self.filename = filename
@@ -11,6 +24,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         self.root_finding_absolute_error = 1E-8
         self.build_intermediary_png_plots = build_intermediary_png_plots
         self.intermediary_png_plots_folder = 'output_data/intermediary_png_plots/'
+        self.is_calculation_valid = True
 
         # Variables used in all plots
         self.figure_size = 6 # size of the width and height of the plot in inches
@@ -61,11 +75,13 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         self.temperature_GeV = self.T_GeV[0]
         for temperature in self.T_GeV:
             if(temperature>self.temperature_GeV or temperature<self.temperature_GeV):
-                exit("Problem building PhaseTransitionAnalyzerAtFixedTemperature! The temperature is not fixed! Exiting the program!")
-        print("The temperature is fixed to", self.temperature_GeV, "GeV")
+                print("Problem building PhaseTransitionAnalyzerAtFixedTemperature! The temperature is not fixed!")
+                self.is_calculation_valid = False
+        if( self.is_calculation_valid==True ):
+            print("The temperature is fixed to", self.temperature_GeV, "GeV")
 
         # Initialize output variables
-        self.phase_transition_Cpu_GeV = 0.0
+        self.phase_transition_Cpu_GeV = -1.0 # Default to a negative number which cannot occur for the calculation to be valid
         self.phase_transition_sigma_GeV = []
         self.spinodals_sigma_GeV = []
         self.spinodals_Cpu_GeV = []
@@ -158,7 +174,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             plt.clf() # Clean up before creating another plot
         
         else:
-            print("I was not able to build the Cpu_vs_Omega zoomed! I am lacking the calculation of certain values!")
+            print("ERROR: I was not able to build the Cpu_vs_Omega zoomed! I am lacking the calculation of certain values!")
 
 
     def png_plot_Cpu_vs_Omega_plot_branches(self, branch_1_Cpu_GeV, branch_1_Omega_GeV4, branch_2_Cpu_GeV, branch_2_Omega_GeV4, plot_name):
@@ -194,7 +210,8 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             elif(number==3):
                 number_extrema_equal_3 +=1
         if( int(number_extrema_equal_3/3)<5 ):
-            exit("Not enough points with inside the phase transition in order to define it! Exiting the program!")
+            print("ERROR: Not enough points with inside the phase transition in order to define it!")
+            return
 
         # Create two lists to separate branches in the Gibbs construction
         branch_1_Cpu_GeV = []
@@ -272,7 +289,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         elif self.interpolation_method == 'akima':
             interpolated_function = Akima1DInterpolator(x_list, y_list)
         else:
-            raise ValueError(f"Unsupported interpolation method: {self.interpolation_method}")
+            raise ValueError(f"ERROR: Unsupported interpolation method: {self.interpolation_method}")
 
         lower_bound = cut_branch_1_Cpu_GeV[0]
         upper_bound = cut_branch_1_Cpu_GeV[len(cut_branch_1_Cpu_GeV)-1]
@@ -282,10 +299,15 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             self.phase_transition_Cpu_GeV = result.root
             print("The phase transition chemical potential (up quark) is [GeV] =", self.phase_transition_Cpu_GeV)
         else:
-            print("I was not able to find phase transition chemical potential (up quark) this temperature!")
+            print("ERROR: I was not able to find phase transition chemical potential (up quark) this temperature!")
 
 
     def calculate_phase_transition_sigma_GeV(self):
+        if( self.phase_transition_Cpu_GeV<0 ):
+            print("ERROR: The phase transition chemical potential is negative! Something went wrong! I will not be able to calculate the sigma field at the transition!")
+            self.is_calculation_valid = False
+            return
+
         # Create list containing the subtraction of the list of chemical potentials with the chemical potential at the transition
         Cpu_minus_Cpu_at_transition_GeV = []
         for i in range (0, len(self.Cpu_GeV)):
@@ -307,7 +329,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         elif self.interpolation_method == 'akima':
             interpolated_function = Akima1DInterpolator(x_list, y_list)
         else:
-            raise ValueError(f"Unsupported interpolation method: {self.interpolation_method}")
+            raise ValueError(f"ERROR: Unsupported interpolation method: {self.interpolation_method}")
 
         # Using the indexes at which the list changes sign, find the value of the sigma field at which the subtraction is zero
         for i in range (0, len(index_before_change_of_sign)):
@@ -319,7 +341,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             if(result.converged):
                 self.phase_transition_sigma_GeV.append(result.root)
             else:
-                print("I was not able to find the value of the sigma field for the phase transition for this temperature!")
+                print("ERROR: I was not able to find the value of the sigma field for the phase transition!")
         
         print("The values of the sigma field at the phase transition are [GeV]:", self.phase_transition_sigma_GeV)
 
@@ -332,6 +354,8 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
                 points_increasing_sigma += 1
         if( points_increasing_sigma>0 ):
             print("ERROR: I have detected that the sigma field is increasing after being sorted! This happened for", points_increasing_sigma, "points!")
+            self.is_calculation_valid = False
+            return
 
         # Interpolate sigma vs chemical potential
         x_list = self.sigma_GeV[::-1]
@@ -341,7 +365,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         elif self.interpolation_method == 'akima':
             interpolated_function = Akima1DInterpolator(x_list, y_list)
         else:
-            raise ValueError(f"Unsupported interpolation method: {self.interpolation_method}")
+            raise ValueError(f"ERROR: Unsupported interpolation method: {self.interpolation_method}")
         
         # Search for the index exactly before the extrema point by calculating the derivative
         index_before_extrema = []
@@ -361,59 +385,68 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             if(result.converged):
                 self.spinodals_sigma_GeV.append(result.root)
             else:
-                print("I was not able to calculate the sigma field of the spinodals for this temperature!")
+                print("ERROR: I was not able to calculate the sigma field of the spinodals!")
+                return
 
         print("The sigma field of the spinodals are [GeV]:", self.spinodals_sigma_GeV)
 
 
     def calculate_spinodals_Cpu_GeV(self):
         # Check if the sigma field of the spinodals were calculated
-        if( len(self.spinodals_sigma_GeV)>0 ):
-        # Interpolate sigma vs chemical potential
-            x_list = self.sigma_GeV[::-1]
-            y_list = self.Cpu_GeV[::-1]
-            if self.interpolation_method == 'cubic':
-                interpolated_function = CubicSpline(x_list, y_list)
-            elif self.interpolation_method == 'akima':
-                interpolated_function = Akima1DInterpolator(x_list, y_list)
-            else:
-                raise ValueError(f"Unsupported interpolation method: {self.interpolation_method}")
-            
-            self.spinodals_Cpu_GeV = sorted( interpolated_function(self.spinodals_sigma_GeV) )
-            print("The chemical potential (up quark) of the spinodals are [GeV]:", self.spinodals_Cpu_GeV)
+        if( len(self.spinodals_sigma_GeV)==0 ):
+            print("ERROR: The list of sigma fields at the spinodals is empty! I will not be able to calculate the chemical potential (up quark) of the spinodals!")
+            self.is_calculation_valid = False
+            return
 
+        # Interpolate sigma vs chemical potential
+        x_list = self.sigma_GeV[::-1]
+        y_list = self.Cpu_GeV[::-1]
+        if self.interpolation_method == 'cubic':
+            interpolated_function = CubicSpline(x_list, y_list)
+        elif self.interpolation_method == 'akima':
+            interpolated_function = Akima1DInterpolator(x_list, y_list)
         else:
-            print("I was not able to calculate the chemical potential (up quark) of the spinodals for this temperature!")
+            raise ValueError(f"ERROR: Unsupported interpolation method: {self.interpolation_method}")
+        
+        self.spinodals_Cpu_GeV = sorted( interpolated_function(self.spinodals_sigma_GeV) )
+        print("The chemical potential (up quark) of the spinodals are [GeV]:", self.spinodals_Cpu_GeV)
 
 
     def calculate_spinodals_Omega_GeV4(self):
         # Check if the sigma field of the spinodals were calculated
-        if( len(self.spinodals_sigma_GeV)>0 ):
+        if( len(self.spinodals_sigma_GeV)==0 ):
+            print("ERROR: The list of sigma fields at the spinodals is empty! I will not be able to calculate the grand potential of the spinodals!")
+            self.is_calculation_valid = False
+            return
+        
         # Interpolate sigma vs omega
-            x_list = self.sigma_GeV[::-1]
-            y_list = self.Omega_GeV4[::-1]
-            if self.interpolation_method == 'cubic':
-                interpolated_function = CubicSpline(x_list, y_list)
-            elif self.interpolation_method == 'akima':
-                interpolated_function = Akima1DInterpolator(x_list, y_list)
-            else:
-                raise ValueError(f"Unsupported interpolation method: {self.interpolation_method}")
-            
-            self.spinodals_Omega_GeV4 = sorted( interpolated_function(self.spinodals_sigma_GeV) )
-            print("The grand potential of the spinodals are [GeV]:", self.spinodals_Omega_GeV4)
-
+        x_list = self.sigma_GeV[::-1]
+        y_list = self.Omega_GeV4[::-1]
+        if self.interpolation_method == 'cubic':
+            interpolated_function = CubicSpline(x_list, y_list)
+        elif self.interpolation_method == 'akima':
+            interpolated_function = Akima1DInterpolator(x_list, y_list)
         else:
-            print("I was not able to calculate the grand potential of the spinodals for this temperature!")
+            raise ValueError(f"ERROR: Unsupported interpolation method: {self.interpolation_method}")
+        
+        self.spinodals_Omega_GeV4 = sorted( interpolated_function(self.spinodals_sigma_GeV) )
+        print("The grand potential of the spinodals are [GeV]:", self.spinodals_Omega_GeV4)
 
 
     def calculate_all(self, build_Cpu_vs_Omega_plots=False):
-        # Calculate all the quantities of interest
-        self.calculate_phase_transition_Cpu_GeV()
-        self.calculate_phase_transition_sigma_GeV()
-        self.calculate_spinodals_sigma_GeV()
-        self.calculate_spinodals_Cpu_GeV()
-        self.calculate_spinodals_Omega_GeV4()
+        # Only calculate stuff if the file indeed has the temperature fixed
+        if( self.is_calculation_valid==True ):
+            # Calculate all the quantities of interest
+            self.calculate_phase_transition_Cpu_GeV()
+            self.calculate_phase_transition_sigma_GeV()
+            self.calculate_spinodals_sigma_GeV()
+            self.calculate_spinodals_Cpu_GeV()
+            self.calculate_spinodals_Omega_GeV4()
 
-        if(build_Cpu_vs_Omega_plots==True):
+        if(self.is_calculation_valid == True and build_Cpu_vs_Omega_plots==True):
             self.png_plot_Cpu_vs_Omega(self.intermediary_png_plots_folder)
             self.png_plot_Cpu_vs_Omega_zoom_transition(self.intermediary_png_plots_folder)
+        
+
+    def get_is_calculation_valid(self):
+        return self.is_calculation_valid
