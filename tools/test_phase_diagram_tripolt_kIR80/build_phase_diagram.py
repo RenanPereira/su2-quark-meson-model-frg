@@ -45,7 +45,7 @@ def main(folder_path, prefix_word, interpolation_method):
 
         #Add stuff to say which temperature, if any, was not valid
         for data in phase_transition:
-            if( data.get_is_calculation_valid()==True ):
+            if( data.is_calculation_valid==True ):
                 print(data.temperature_GeV, "\t", data.spinodals_Cpu_GeV[0], "\t", data.phase_transition_Cpu_GeV, "\t", data.spinodals_Cpu_GeV[1])
 
 

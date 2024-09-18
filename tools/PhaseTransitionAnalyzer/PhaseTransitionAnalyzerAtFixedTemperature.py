@@ -18,7 +18,7 @@ def interpolate_given_lists_and_method(x_list, y_list, interpolation_method):
 
 
 class PhaseTransitionAnalyzerAtFixedTemperature:
-    def __init__(self, filename, interpolation_method, build_intermediary_png_plots='False'):
+    def __init__(self, filename, interpolation_method, build_intermediary_png_plots=False):
         self.filename = filename
         self.interpolation_method = interpolation_method
         self.root_finding_absolute_error = 1E-8
@@ -29,6 +29,10 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         # Variables used in all plots
         self.figure_size = 6 # size of the width and height of the plot in inches
         self.figure_ppi = 100
+
+        # Print some information regarding the instance of the class
+        print("Analysing file", self.filename)
+        print("Interpolations are going to be made using the", self.interpolation_method, "method")
 
         # Initialize lists to store the data
         self.T_GeV = []
@@ -45,31 +49,32 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         self.dCpuOmega_GeV3 = []
         self.dCpdOmega_GeV3 = []
 
-        with open(filename, "r") as file:
-            # Skip the header line
-            file.readline()
-            # Read each remaining line in the file
-            for line in file:
-                # Split the line by whitespace
-                values = line.split()
-                # Convert each value to float and append to respective lists
-                self.T_GeV.append(float(values[0]))
-                self.Cpu_GeV.append(float(values[1]))
-                self.Cpd_GeV.append(float(values[2]))
-                self.Nextrema.append(float(values[3]))
-                self.BranchID.append(float(values[4]))
-                self.sigma_GeV.append(float(values[5]))
-                self.Mquark_GeV.append(float(values[6]))
-                self.Mpion2_GeV2.append(float(values[7]))
-                self.Msigma2_GeV2.append(float(values[8]))
-                self.Omega_GeV4.append(float(values[9]))
-                self.dTOmega_GeV3.append(float(values[10]))
-                self.dCpuOmega_GeV3.append(float(values[11]))
-                self.dCpdOmega_GeV3.append(float(values[12]))
-        
-        # Print some information regarding the instance of the class
-        print("Analysing file", self.filename)
-        print("Interpolations are going to be made using the", self.interpolation_method, "method")
+        try:
+            with open(filename, "r") as file:
+                # Skip the header line
+                file.readline()
+                # Read each remaining line in the file
+                for line in file:
+                    # Split the line by whitespace
+                    values = line.split()
+                    # Convert each value to float and append to respective lists
+                    self.T_GeV.append(float(values[0]))
+                    self.Cpu_GeV.append(float(values[1]))
+                    self.Cpd_GeV.append(float(values[2]))
+                    self.Nextrema.append(float(values[3]))
+                    self.BranchID.append(float(values[4]))
+                    self.sigma_GeV.append(float(values[5]))
+                    self.Mquark_GeV.append(float(values[6]))
+                    self.Mpion2_GeV2.append(float(values[7]))
+                    self.Msigma2_GeV2.append(float(values[8]))
+                    self.Omega_GeV4.append(float(values[9]))
+                    self.dTOmega_GeV3.append(float(values[10]))
+                    self.dCpuOmega_GeV3.append(float(values[11]))
+                    self.dCpdOmega_GeV3.append(float(values[12]))
+        except FileNotFoundError:
+            print(f"ERROR: File {filename} not found!")
+        except Exception as error:
+            print(f"An unexpected error occurred: {error}")
 
         # Check if the temperature is constant in the file
         self.temperature_GeV = self.T_GeV[0]
@@ -211,6 +216,13 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
                 number_extrema_equal_3 +=1
         if( int(number_extrema_equal_3/3)<5 ):
             print("ERROR: Not enough points with inside the phase transition in order to define it!")
+            self.is_calculation_valid = False
+            return
+        
+        # check if there are enough chemical potentials in order to proceed with the calculation
+        if( len(self.Cpu_GeV) < 2 ):
+            print("ERROR: Not enough data points to proceed with calculations! Less then 3 chemical potentials (up quark)")
+            self.is_calculation_valid = False
             return
 
         # Create two lists to separate branches in the Gibbs construction
@@ -295,6 +307,8 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             print("The phase transition chemical potential (up quark) is [GeV] =", self.phase_transition_Cpu_GeV)
         else:
             print("ERROR: I was not able to find phase transition chemical potential (up quark) this temperature!")
+            self.is_calculation_valid = False
+            return
 
 
     def calculate_phase_transition_sigma_GeV(self):
@@ -332,6 +346,14 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
                 self.phase_transition_sigma_GeV.append(result.root)
             else:
                 print("ERROR: I was not able to find the value of the sigma field for the phase transition!")
+                self.is_calculation_valid = False
+                return
+        
+        # Check that exaclty 3 values for the sigma field were obtained
+        if( len(self.phase_transition_sigma_GeV)!=3 ):
+            print("ERROR: More than 3 values for the sigma field at the phase transition were obtained!")
+            self.is_calculation_valid = False
+            return
         
         print("The values of the sigma field at the phase transition are [GeV]:", self.phase_transition_sigma_GeV)
 
@@ -371,7 +393,14 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
                 self.spinodals_sigma_GeV.append(result.root)
             else:
                 print("ERROR: I was not able to calculate the sigma field of the spinodals!")
+                self.is_calculation_valid = False
                 return
+            
+        # Check that exaclty 2 values for the sigma field were obtained
+        if( len(self.spinodals_sigma_GeV)!=2 ):
+            print("ERROR: More than 2 values for the sigma field at the spinodals were obtained!")
+            self.is_calculation_valid = False
+            return
 
         print("The sigma field of the spinodals are [GeV]:", self.spinodals_sigma_GeV)
 
@@ -387,8 +416,14 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         x_list = self.sigma_GeV[::-1]
         y_list = self.Cpu_GeV[::-1]
         interpolated_function = interpolate_given_lists_and_method(x_list, y_list, self.interpolation_method)
-
         self.spinodals_Cpu_GeV = sorted( interpolated_function(self.spinodals_sigma_GeV) )
+
+        # Check that exaclty 2 values for the chemical potential were obtained
+        if( len(self.spinodals_Cpu_GeV)!=2 ):
+            print("ERROR: More than 2 values for the chemical potential (up quark) at the spinodals were obtained!")
+            self.is_calculation_valid = False
+            return
+
         print("The chemical potential (up quark) of the spinodals are [GeV]:", self.spinodals_Cpu_GeV)
 
 
@@ -403,8 +438,14 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         x_list = self.sigma_GeV[::-1]
         y_list = self.Omega_GeV4[::-1]
         interpolated_function = interpolate_given_lists_and_method(x_list, y_list, self.interpolation_method)
-        
         self.spinodals_Omega_GeV4 = sorted( interpolated_function(self.spinodals_sigma_GeV) )
+
+        # Check that exaclty 2 values for the Omega were obtained
+        if( len(self.spinodals_Omega_GeV4)!=2 ):
+            print("ERROR: More than 2 values for the Omega at the spinodals were obtained!")
+            self.is_calculation_valid = False
+            return
+        
         print("The grand potential of the spinodals are [GeV]:", self.spinodals_Omega_GeV4)
 
 
@@ -423,5 +464,3 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             self.png_plot_Cpu_vs_Omega_zoom_transition(self.intermediary_png_plots_folder)
         
 
-    def get_is_calculation_valid(self):
-        return self.is_calculation_valid
