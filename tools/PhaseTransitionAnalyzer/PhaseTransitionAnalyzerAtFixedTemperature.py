@@ -284,12 +284,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         # Create interpolation function and find its zero
         x_list = cut_branch_1_Cpu_GeV
         y_list = branch_subtraction_Omega_GeV4
-        if self.interpolation_method == 'cubic':
-            interpolated_function = CubicSpline(x_list, y_list)
-        elif self.interpolation_method == 'akima':
-            interpolated_function = Akima1DInterpolator(x_list, y_list)
-        else:
-            raise ValueError(f"ERROR: Unsupported interpolation method: {self.interpolation_method}")
+        interpolated_function = interpolate_given_lists_and_method(x_list, y_list, self.interpolation_method)
 
         lower_bound = cut_branch_1_Cpu_GeV[0]
         upper_bound = cut_branch_1_Cpu_GeV[len(cut_branch_1_Cpu_GeV)-1]
@@ -324,12 +319,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         # Create interpolation of the sigma field versus the subtraction list created above
         x_list = self.sigma_GeV[::-1]
         y_list = Cpu_minus_Cpu_at_transition_GeV[::-1]
-        if self.interpolation_method == 'cubic':
-            interpolated_function = CubicSpline(x_list, y_list)
-        elif self.interpolation_method == 'akima':
-            interpolated_function = Akima1DInterpolator(x_list, y_list)
-        else:
-            raise ValueError(f"ERROR: Unsupported interpolation method: {self.interpolation_method}")
+        interpolated_function = interpolate_given_lists_and_method(x_list, y_list, self.interpolation_method)
 
         # Using the indexes at which the list changes sign, find the value of the sigma field at which the subtraction is zero
         for i in range (0, len(index_before_change_of_sign)):
@@ -360,13 +350,8 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         # Interpolate sigma vs chemical potential
         x_list = self.sigma_GeV[::-1]
         y_list = self.Omega_GeV4[::-1]
-        if self.interpolation_method == 'cubic':
-            interpolated_function = CubicSpline(x_list, y_list)
-        elif self.interpolation_method == 'akima':
-            interpolated_function = Akima1DInterpolator(x_list, y_list)
-        else:
-            raise ValueError(f"ERROR: Unsupported interpolation method: {self.interpolation_method}")
-        
+        interpolated_function = interpolate_given_lists_and_method(x_list, y_list, self.interpolation_method)
+
         # Search for the index exactly before the extrema point by calculating the derivative
         index_before_extrema = []
         for i in range(0, len(self.sigma_GeV)-1):
@@ -401,13 +386,8 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         # Interpolate sigma vs chemical potential
         x_list = self.sigma_GeV[::-1]
         y_list = self.Cpu_GeV[::-1]
-        if self.interpolation_method == 'cubic':
-            interpolated_function = CubicSpline(x_list, y_list)
-        elif self.interpolation_method == 'akima':
-            interpolated_function = Akima1DInterpolator(x_list, y_list)
-        else:
-            raise ValueError(f"ERROR: Unsupported interpolation method: {self.interpolation_method}")
-        
+        interpolated_function = interpolate_given_lists_and_method(x_list, y_list, self.interpolation_method)
+
         self.spinodals_Cpu_GeV = sorted( interpolated_function(self.spinodals_sigma_GeV) )
         print("The chemical potential (up quark) of the spinodals are [GeV]:", self.spinodals_Cpu_GeV)
 
@@ -422,12 +402,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         # Interpolate sigma vs omega
         x_list = self.sigma_GeV[::-1]
         y_list = self.Omega_GeV4[::-1]
-        if self.interpolation_method == 'cubic':
-            interpolated_function = CubicSpline(x_list, y_list)
-        elif self.interpolation_method == 'akima':
-            interpolated_function = Akima1DInterpolator(x_list, y_list)
-        else:
-            raise ValueError(f"ERROR: Unsupported interpolation method: {self.interpolation_method}")
+        interpolated_function = interpolate_given_lists_and_method(x_list, y_list, self.interpolation_method)
         
         self.spinodals_Omega_GeV4 = sorted( interpolated_function(self.spinodals_sigma_GeV) )
         print("The grand potential of the spinodals are [GeV]:", self.spinodals_Omega_GeV4)
