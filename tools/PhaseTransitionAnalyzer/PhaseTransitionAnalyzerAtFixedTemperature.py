@@ -2,10 +2,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy.interpolate import CubicSpline, Akima1DInterpolator
 from scipy.optimize import root_scalar
+from typing import List, Callable
 
 
 # Interpolates given x and y lists based on the chosen interpolation method.
-def interpolate_given_lists_and_method(x_list, y_list, interpolation_method):
+def interpolate_given_lists_and_method(x_list: List[float], y_list: List[float], interpolation_method: str) -> callable:
     # Perform interpolation based on the selected method
     if interpolation_method == 'cubic':
         interpolated_function = CubicSpline(x_list, y_list)
@@ -354,8 +355,8 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             print("ERROR: More than 3 values for the sigma field at the phase transition were obtained!")
             self.is_calculation_valid = False
             return
-        
-        print("The values of the sigma field at the phase transition are [GeV]:", self.phase_transition_sigma_GeV)
+        else:
+            print("The values of the sigma field at the phase transition are [GeV]:", self.phase_transition_sigma_GeV)
 
 
     def calculate_spinodals_sigma_GeV(self):
@@ -374,12 +375,15 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         y_list = self.Omega_GeV4[::-1]
         interpolated_function = interpolate_given_lists_and_method(x_list, y_list, self.interpolation_method)
 
+        # Calculate the derivative of the interpolated function
+        derivative_interpolated_function = interpolated_function.derivative()
+
         # Search for the index exactly before the extrema point by calculating the derivative
         index_before_extrema = []
         for i in range(0, len(self.sigma_GeV)-1):
-            if( interpolated_function.derivative()(self.sigma_GeV[i])>0 and interpolated_function.derivative()(self.sigma_GeV[i+1])<0):
+            if( derivative_interpolated_function(self.sigma_GeV[i])>0 and derivative_interpolated_function(self.sigma_GeV[i+1])<0):
                 index_before_extrema.append(i)
-            elif( interpolated_function.derivative()(self.sigma_GeV[i])<0 and interpolated_function.derivative()(self.sigma_GeV[i+1])>0):
+            elif( derivative_interpolated_function(self.sigma_GeV[i])<0 and derivative_interpolated_function(self.sigma_GeV[i+1])>0):
                 index_before_extrema.append(i)
 
         # Use root finding algorithm to search for the zero of the derivative, i.e., the extrema point
@@ -388,7 +392,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             upper_bound_index = lower_bound_index + 1
             lower_bound = self.sigma_GeV[lower_bound_index]
             upper_bound = self.sigma_GeV[upper_bound_index]
-            result = root_scalar(interpolated_function.derivative(), bracket=[lower_bound, upper_bound], method='brentq', xtol=self.root_finding_absolute_error)
+            result = root_scalar(derivative_interpolated_function, bracket=[lower_bound, upper_bound], method='brentq', xtol=self.root_finding_absolute_error)
             if(result.converged):
                 self.spinodals_sigma_GeV.append(result.root)
             else:
@@ -401,8 +405,8 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             print("ERROR: More than 2 values for the sigma field at the spinodals were obtained!")
             self.is_calculation_valid = False
             return
-
-        print("The sigma field of the spinodals are [GeV]:", self.spinodals_sigma_GeV)
+        else:
+            print("The sigma field of the spinodals are [GeV]:", self.spinodals_sigma_GeV)
 
 
     def calculate_spinodals_Cpu_GeV(self):
@@ -423,8 +427,8 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             print("ERROR: More than 2 values for the chemical potential (up quark) at the spinodals were obtained!")
             self.is_calculation_valid = False
             return
-
-        print("The chemical potential (up quark) of the spinodals are [GeV]:", self.spinodals_Cpu_GeV)
+        else:
+            print("The chemical potential (up quark) of the spinodals are [GeV]:", self.spinodals_Cpu_GeV)
 
 
     def calculate_spinodals_Omega_GeV4(self):
@@ -445,8 +449,8 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             print("ERROR: More than 2 values for the Omega at the spinodals were obtained!")
             self.is_calculation_valid = False
             return
-        
-        print("The grand potential of the spinodals are [GeV]:", self.spinodals_Omega_GeV4)
+        else:
+            print("The grand potential of the spinodals are [GeV]:", self.spinodals_Omega_GeV4)
 
 
     def calculate_all(self, build_Cpu_vs_Omega_plots=False):
