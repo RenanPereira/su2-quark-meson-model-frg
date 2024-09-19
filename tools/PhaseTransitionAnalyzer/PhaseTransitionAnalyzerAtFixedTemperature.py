@@ -24,7 +24,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         self.interpolation_method = interpolation_method
         self.root_finding_absolute_error = 1E-8
         self.build_intermediary_png_plots = build_intermediary_png_plots
-        self.intermediary_png_plots_folder = 'output_data/intermediary_png_plots/'
+        self.intermediary_png_plots_folder = 'output/intermediary_png_plots/'
         self.is_calculation_valid = True
 
         # Variables used in all plots

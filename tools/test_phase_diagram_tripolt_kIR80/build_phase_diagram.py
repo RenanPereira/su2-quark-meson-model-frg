@@ -43,15 +43,24 @@ def main(folder_path, prefix_word, interpolation_method):
 
             print("\n")
 
-        #Add stuff to say which temperature, if any, was not valid
-        for data in phase_transition:
-            if( data.is_calculation_valid==True ):
-                print(data.temperature_GeV, "\t", data.spinodals_Cpu_GeV[0], "\t", data.phase_transition_Cpu_GeV, "\t", data.spinodals_Cpu_GeV[1])
+
+        # Specify the file path where you want to save the output
+        phase_diagram_file_path = "output/phase_diagram.dat"
+
+        # Open the file in write mode
+        with open(phase_diagram_file_path, "w") as f:
+            # Add stuff to say which temperature, if any, was not valid
+            for data in phase_transition:
+                if data.is_calculation_valid:
+                    output_string = f"{data.temperature_GeV}\t{data.spinodals_Cpu_GeV[0]}\t{data.phase_transition_Cpu_GeV}\t{data.spinodals_Cpu_GeV[1]}"
+                    f.write(output_string+"\n")
+                    print(output_string)
+
 
 
 if __name__ == "__main__":
     # Argument parsing
-    parser = argparse.ArgumentParser(description="Build phase diagram at fixed temperature files with PhaseTransitionAnalyzerAtFixedTemperature.")
+    parser = argparse.ArgumentParser(description="Build phase diagram using fixed temperature files analysed by PhaseTransitionAnalyzerAtFixedTemperature.")
     parser.add_argument('--folder', type=str, default="input_data", help="Folder containing the input files.")
     parser.add_argument('--prefix', type=str, default="grandPotential_", help="Prefix for files that will be used to calculate the phase diagram.")
     parser.add_argument('--interpolation_method', type=str, default='akima', help="Interpolation method used to analyze each file.")
