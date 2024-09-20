@@ -1,13 +1,7 @@
 import os
 import argparse
 import sys
-
-# Get the parent directory of the current script (two levels up) and add the parent directory to sys.path
-# This is necessary in order to import the PhaseTransitionAnalyzerAtFixedTemperature class
-parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-sys.path.append(parent_dir)
-
-from PhaseTransitionAnalyzer.PhaseTransitionAnalyzerAtFixedTemperature import *
+from phase_diagram.phase_transition_analyzer_fixed_temperature import *
 
 
 # Returns a list of files in a folder that start with a given prefix.
@@ -19,7 +13,7 @@ def get_files_with_prefix(folder_path, prefix_word):
     return files
 
 
-def main(folder_path, prefix_word, interpolation_method):
+def build_phase_diagram_using_fixed_temperature_files(folder_path, prefix_word, interpolation_method):
     # Ensure the folder exists
     if not os.path.exists(folder_path):
         print(f"Error: The folder '{folder_path}' does not exist.")
@@ -49,13 +43,32 @@ def main(folder_path, prefix_word, interpolation_method):
 
         # Open the file in write mode
         with open(phase_diagram_file_path, "w") as f:
-            # Add stuff to say which temperature, if any, was not valid
+            # Define the column headers with justified widths
+            output_string = "{:<30}{:<30}{:<30}{:<20}".format(
+                "Lower Spinodal Cpu [GeV]", 
+                "Phase Transition Cpu [GeV]", 
+                "Upper Spinodal Cpu [GeV]", 
+                "Temperature [GeV]"
+            )
+            f.write(output_string + "\n")
+            print(output_string)
+
+            # Loop through the data and format it accordingly
             for data in phase_transition:
                 if data.is_calculation_valid:
-                    output_string = f"{data.temperature_GeV}\t{data.spinodals_Cpu_GeV[0]}\t{data.phase_transition_Cpu_GeV}\t{data.spinodals_Cpu_GeV[1]}"
-                    f.write(output_string+"\n")
+                    # Justify each value to a specific width to maintain alignment
+                    output_string = "{:<30}{:<30}{:<30}{:<20}".format(
+                        data.spinodals_Cpu_GeV[0], 
+                        data.phase_transition_Cpu_GeV, 
+                        data.spinodals_Cpu_GeV[1], 
+                        data.temperature_GeV
+                    )
+                    f.write(output_string + "\n")
                     print(output_string)
 
+
+def main(folder_path, prefix_word, interpolation_method):
+    build_phase_diagram_using_fixed_temperature_files(folder_path, prefix_word, interpolation_method)
 
 
 if __name__ == "__main__":
