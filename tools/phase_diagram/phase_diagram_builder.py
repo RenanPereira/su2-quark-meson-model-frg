@@ -31,7 +31,7 @@ def build_phase_diagram_using_fixed_temperature_files(folder_path, prefix_word, 
         phase_transition = []
         for file in files:
             file_path = os.path.join(folder_path, file)
-            aux = PhaseTransitionAnalyzerAtFixedTemperature(file_path, interpolation_method)
+            aux = PhaseTransitionAnalyzerAtFixedTemperature(file_path, interpolation_method, True, 'output/intermediary_png_plots/')
             aux.calculate_all()
             phase_transition.append(aux)
 

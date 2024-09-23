@@ -19,7 +19,7 @@ def interpolate_given_lists_and_method(x_list: List[float], y_list: List[float],
 
 
 class PhaseTransitionAnalyzerAtFixedTemperature:
-    def __init__(self, filename, interpolation_method, build_intermediary_png_plots=False):
+    def __init__(self, filename, interpolation_method, build_intermediary_png_plots, intermediary_png_plots_folder):
         self.filename = filename
         self.interpolation_method = interpolation_method
         self.root_finding_absolute_error = 1E-8
