@@ -19,12 +19,18 @@ def interpolate_given_lists_and_method(x_list: List[float], y_list: List[float],
 
 
 class PhaseTransitionAnalyzerAtFixedTemperature:
-    def __init__(self, filename, interpolation_method, build_intermediary_png_plots, intermediary_png_plots_folder):
+    def __init__(self, filename, interpolation_method, folder_intermediary_plots):
         self.filename = filename
         self.interpolation_method = interpolation_method
         self.root_finding_absolute_error = 1E-8
-        self.build_intermediary_png_plots = build_intermediary_png_plots
-        self.intermediary_png_plots_folder = 'output/intermediary_png_plots/'
+        self.folder_intermediary_plots = folder_intermediary_plots
+
+        # If the path for intermediary plots provided is empty change appropriate flag
+        self.build_intermediary_plots = True
+        if( folder_intermediary_plots=='' ):
+            self.build_intermediary_plots = False
+
+        # Boolean variable to assess if the calculation was valid
         self.is_calculation_valid = True
 
         # Variables used in all plots
@@ -202,7 +208,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         # Automatically adjusts layout for label visibility
         plt.tight_layout()
 
-        plt.savefig(self.intermediary_png_plots_folder + plot_name)
+        plt.savefig(self.folder_intermediary_plots + plot_name)
         plt.clf() # Clean up before creating another plot
 
 
@@ -250,7 +256,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
                 branch_2_Omega_GeV4.append(self.Omega_GeV4[i+1])
 
         # Build plot for branches that will be used to get the transition point
-        if(self.build_intermediary_png_plots==True):
+        if(self.build_intermediary_plots==True):
             plot_name = 'Cpu_vs_Omega_plot_branches_T'+str(self.temperature_GeV)+'.png'
             self.png_plot_Cpu_vs_Omega_plot_branches(branch_1_Cpu_GeV, branch_1_Omega_GeV4, 
                                                      branch_2_Cpu_GeV, branch_2_Omega_GeV4, 
@@ -284,7 +290,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
                 cut_branch_2_Omega_GeV4.append(branch_2_Omega_GeV4[i])
 
         # Build plot for branches that will be used to get the transition point after cutting
-        if(self.build_intermediary_png_plots==True):
+        if(self.build_intermediary_plots==True):
             plot_name = 'Cpu_vs_Omega_plot_cut_branches_T' + str(self.temperature_GeV) + '.png'
             self.png_plot_Cpu_vs_Omega_plot_branches(cut_branch_1_Cpu_GeV, cut_branch_1_Omega_GeV4, 
                                                      cut_branch_2_Cpu_GeV, cut_branch_2_Omega_GeV4, 
@@ -464,7 +470,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             self.calculate_spinodals_Omega_GeV4()
 
         if(self.is_calculation_valid == True and build_Cpu_vs_Omega_plots==True):
-            self.png_plot_Cpu_vs_Omega(self.intermediary_png_plots_folder)
-            self.png_plot_Cpu_vs_Omega_zoom_transition(self.intermediary_png_plots_folder)
+            self.png_plot_Cpu_vs_Omega(self.folder_intermediary_plots)
+            self.png_plot_Cpu_vs_Omega_zoom_transition(self.folder_intermediary_plots)
         
 

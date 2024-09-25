@@ -11,17 +11,23 @@ sys.path.append(parent_dir)
 from phase_diagram.phase_diagram_builder import *
 
 
-def main(folder_path, prefix_word, interpolation_method):
-    build_phase_diagram_using_fixed_temperature_files(folder_path, prefix_word, interpolation_method)
+def main(folder_input_data, prefix_word, interpolation_method, folder_intermediary_plots, folder_phase_diagram_data):
+    build_phase_diagram_using_fixed_temperature_files(folder_input_data, prefix_word, interpolation_method, folder_intermediary_plots, folder_phase_diagram_data)
 
 
 if __name__ == "__main__":
     # Argument parsing
-    parser = argparse.ArgumentParser(description="Build phase diagram using fixed temperature files analysed by PhaseTransitionAnalyzerAtFixedTemperature.")
-    parser.add_argument('--folder', type=str, default="input_data", help="Folder containing the input files.")
-    parser.add_argument('--prefix', type=str, default="grandPotential_", help="Prefix for files that will be used to calculate the phase diagram.")
+    parser = argparse.ArgumentParser(description="Build phase diagram using fixed temperature files.")
+    parser.add_argument('--folder_input_data', type=str, default="input_data", help="Folder containing the input files.")
+    parser.add_argument('--prefix', type=str, default="grandPotential_", help="Prefix for files that will be used to build the phase diagram.")
     parser.add_argument('--interpolation_method', type=str, default='akima', help="Interpolation method used to analyze each file.")
+    parser.add_argument('--folder_intermediary_plots', type=str, default='', help="Folder that will be used to output the intermediary plots.")
+    parser.add_argument('--folder_phase_diagram_data', type=str, default='output/', help="Folder that will be used to output the phase diagram data.")
     args = parser.parse_args()
 
     # Run the main function with the provided arguments
-    main(args.folder, args.prefix, args.interpolation_method)
+    main(args.folder_input_data, 
+         args.prefix, 
+         args.interpolation_method, 
+         args.folder_intermediary_plots, 
+         args.folder_phase_diagram_data)
