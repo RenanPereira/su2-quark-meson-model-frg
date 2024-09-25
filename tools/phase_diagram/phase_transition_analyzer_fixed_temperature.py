@@ -139,6 +139,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         plot_name = 'Cpu_vs_Omega_plot_T'+str(self.temperature_GeV)+'.png'
         plt.savefig(folder + plot_name)
         plt.clf() # Clean up before creating another plot
+        plt.close()  # Explicitly close the figure to free memory
 
 
     def png_plot_Cpu_vs_Omega_zoom_transition(self, folder):
@@ -184,6 +185,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             plot_name = 'Cpu_vs_Omega_plot_T'+str(self.temperature_GeV)+'_zoom.png'
             plt.savefig(folder + plot_name)
             plt.clf() # Clean up before creating another plot
+            plt.close()  # Explicitly close the figure to free memory
         
         else:
             print("ERROR: I was not able to build the Cpu_vs_Omega zoomed! I am lacking the calculation of certain values!")
@@ -210,6 +212,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
 
         plt.savefig(self.folder_intermediary_plots + plot_name)
         plt.clf() # Clean up before creating another plot
+        plt.close()  # Explicitly close the figure to free memory
 
 
     def calculate_phase_transition_Cpu_GeV(self):

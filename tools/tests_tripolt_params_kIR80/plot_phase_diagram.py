@@ -71,6 +71,7 @@ def plot_phase_diagram(output_folder, data):
     plot_name = 'phase_diagram.png'
     plt.savefig(output_folder + plot_name)
     plt.clf() # Clean up before creating another plot
+    plt.close()  # Explicitly close the figure to free memory
 
 
 def main():
