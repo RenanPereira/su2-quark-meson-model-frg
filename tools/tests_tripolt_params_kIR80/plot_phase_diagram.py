@@ -1,3 +1,4 @@
+import argparse
 import os
 import sys
 import matplotlib.pyplot as plt
@@ -74,15 +75,21 @@ def plot_phase_diagram(output_folder, data):
     plt.close()  # Explicitly close the figure to free memory
 
 
-def main():
-    file_path = 'output/phase_diagram.dat'
-
+def main(file_path, folder_output_plot):
     # Read Phase Diagram Data from file
     data = PhaseDiagramData(file_path)
 
     # Plot the phase diagram
-    plot_phase_diagram('output/', data)
+    plot_phase_diagram(folder_output_plot, data)
+
+    return True
 
 
 if __name__ == "__main__":
-    main()
+    # Argument parsing
+    parser = argparse.ArgumentParser(description="Plot phase diagram using fixed temperature files.")
+    parser.add_argument('--file_path', type=str, default='output/phase_diagram_customQELO.dat', help="Folder that will be used to output the phase diagram data.")
+    parser.add_argument('--folder_output_plot', type=str, default='output/', help="Folder that will be used to output the phase diagram plot.")
+    args = parser.parse_args()
+    
+    main(args.file_path, args.folder_output_plot)
