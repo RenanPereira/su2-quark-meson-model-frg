@@ -359,13 +359,13 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
                 self.is_calculation_valid = False
                 return
         
+        print("The values of the sigma field at the phase transition are [GeV]:", self.phase_transition_sigma_GeV)
+        
         # Check that exaclty 3 values for the sigma field were obtained
         if( len(self.phase_transition_sigma_GeV)!=3 ):
             print("ERROR: More than 3 values for the sigma field at the phase transition were obtained!")
             self.is_calculation_valid = False
             return
-        else:
-            print("The values of the sigma field at the phase transition are [GeV]:", self.phase_transition_sigma_GeV)
 
 
     def calculate_spinodals_sigma_GeV(self):
@@ -408,14 +408,14 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
                 print("ERROR: I was not able to calculate the sigma field of the spinodals!")
                 self.is_calculation_valid = False
                 return
-            
+        
+        print("The sigma field of the spinodals are [GeV]:", self.spinodals_sigma_GeV)
+        
         # Check that exaclty 2 values for the sigma field were obtained
         if( len(self.spinodals_sigma_GeV)!=2 ):
             print("ERROR: More than 2 values for the sigma field at the spinodals were obtained!")
             self.is_calculation_valid = False
             return
-        else:
-            print("The sigma field of the spinodals are [GeV]:", self.spinodals_sigma_GeV)
 
 
     def calculate_spinodals_Cpu_GeV(self):
@@ -431,13 +431,13 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         interpolated_function = interpolate_given_lists_and_method(x_list, y_list, self.interpolation_method)
         self.spinodals_Cpu_GeV = sorted( interpolated_function(self.spinodals_sigma_GeV) )
 
+        print("The chemical potential (up quark) of the spinodals are [GeV]:", self.spinodals_Cpu_GeV)
+
         # Check that exaclty 2 values for the chemical potential were obtained
         if( len(self.spinodals_Cpu_GeV)!=2 ):
             print("ERROR: More than 2 values for the chemical potential (up quark) at the spinodals were obtained!")
             self.is_calculation_valid = False
             return
-        else:
-            print("The chemical potential (up quark) of the spinodals are [GeV]:", self.spinodals_Cpu_GeV)
 
 
     def calculate_spinodals_Omega_GeV4(self):
@@ -453,14 +453,14 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         interpolated_function = interpolate_given_lists_and_method(x_list, y_list, self.interpolation_method)
         self.spinodals_Omega_GeV4 = sorted( interpolated_function(self.spinodals_sigma_GeV) )
 
+        print("The grand potential of the spinodals are [GeV]:", self.spinodals_Omega_GeV4)
+
         # Check that exaclty 2 values for the Omega were obtained
         if( len(self.spinodals_Omega_GeV4)!=2 ):
             print("ERROR: More than 2 values for the Omega at the spinodals were obtained!")
             self.is_calculation_valid = False
             return
-        else:
-            print("The grand potential of the spinodals are [GeV]:", self.spinodals_Omega_GeV4)
-
+                    
 
     def calculate_all(self, build_Cpu_vs_Omega_plots=False):
         # Only calculate stuff if the file indeed has the temperature fixed
