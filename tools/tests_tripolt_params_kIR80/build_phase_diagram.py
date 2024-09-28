@@ -21,7 +21,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build phase diagram using fixed temperature files.")
     parser.add_argument('--folder_input_data', type=str, default="input_data", help="Folder containing the input files.")
     parser.add_argument('--files_prefix', type=str, default="grandPotential_", help="Prefix for files that will be used to build the phase diagram.")
-    parser.add_argument('--files_suffix', type=str, default="customQELO", help="Suffix present in the files that indicates the interpolation method used in the C++ code.")
+    parser.add_argument('--files_suffix', type=str, default="akimaGSL", help="Suffix present in the files that indicates the interpolation method used in the C++ code.")
     parser.add_argument('--interpolation_method', type=str, default='akima', help="Interpolation method used to analyze each file.")
     parser.add_argument('--folder_intermediary_plots', type=str, default='', help="Folder that will be used to output the intermediary plots.")
     parser.add_argument('--folder_output_data', type=str, default='output/', help="Folder that will be used to output the phase diagram data.")

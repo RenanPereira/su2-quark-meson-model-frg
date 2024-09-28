@@ -10,10 +10,11 @@ parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 sys.path.append(parent_dir)
 
 from phase_diagram.phase_diagram_data import *
+from phase_diagram.phase_diagram_builder import extract_suffix
 
 
 # Function to plot the phase diagram
-def plot_phase_diagram(output_folder, data):
+def plot_phase_diagram(output_folder, data, filename):
     plt.figure(figsize=(10, 6))
     plt.figure(figsize=(6, 6), dpi=500)
     
@@ -69,18 +70,19 @@ def plot_phase_diagram(output_folder, data):
     # Automatically adjusts layout for label visibility
     plt.tight_layout()
 
-    plot_name = 'phase_diagram.png'
-    plt.savefig(output_folder + plot_name)
+    plt.savefig(output_folder + filename)
     plt.clf() # Clean up before creating another plot
     plt.close()  # Explicitly close the figure to free memory
 
 
-def main(file_path, folder_output_plot):
+def main(file_phase_diagram_path, folder_output_plot):
     # Read Phase Diagram Data from file
-    data = PhaseDiagramData(file_path)
+    data = PhaseDiagramData(file_phase_diagram_path)
 
     # Plot the phase diagram
-    plot_phase_diagram(folder_output_plot, data)
+    suffix = extract_suffix(file_phase_diagram_path)
+    phase_diagram_filename = 'phase_diagram_' + suffix + '.png'
+    plot_phase_diagram(folder_output_plot, data, phase_diagram_filename)
 
     return True
 
@@ -88,8 +90,8 @@ def main(file_path, folder_output_plot):
 if __name__ == "__main__":
     # Argument parsing
     parser = argparse.ArgumentParser(description="Plot phase diagram using fixed temperature files.")
-    parser.add_argument('--file_path', type=str, default='output/phase_diagram_customQELO.dat', help="Folder that will be used to output the phase diagram data.")
+    parser.add_argument('--file_phase_diagram_path', type=str, default='output/phase_diagram_akimaGSL.dat', help="Folder that will be used to output the phase diagram data.")
     parser.add_argument('--folder_output_plot', type=str, default='output/', help="Folder that will be used to output the phase diagram plot.")
     args = parser.parse_args()
     
-    main(args.file_path, args.folder_output_plot)
+    main(args.file_phase_diagram_path, args.folder_output_plot)
