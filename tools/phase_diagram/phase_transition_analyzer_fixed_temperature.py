@@ -92,6 +92,33 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         if( self.is_calculation_valid==True ):
             print("The temperature is fixed to", self.temperature_GeV, "GeV")
 
+        # Check data points for increasing sigma field after sorting, this must be dealt with
+        self.points_with_increasing_sigma = 0
+        for i in range(0, len(self.sigma_GeV)-1):
+            if( self.sigma_GeV[::-1][i]>self.sigma_GeV[::-1][i+1] ):
+                self.points_with_increasing_sigma += 1
+        
+        # Create filtered lists of variables ensuring sigma field decreases monotonically with increasing up quark chemical potential.
+        self.sigma_GeV_filtered = []
+        self.Cpu_GeV_filtered = []
+        self.Omega_GeV4_filtered = []
+        if( self.points_with_increasing_sigma>0 ):
+            print("WARNING: I have detected that the sigma field is increasing after being sorted! This happened for", self.points_with_increasing_sigma, "points! I will create filtered variables corresponding to a monotone sigma field.") 
+            for i in range(0, len(self.sigma_GeV)-1):
+                if( self.sigma_GeV[i]>self.sigma_GeV[i+1] ):
+                    self.sigma_GeV_filtered.append(self.sigma_GeV[i])
+                    self.Cpu_GeV_filtered.append(self.Cpu_GeV[i])
+                    self.Omega_GeV4_filtered.append(self.Omega_GeV4[i])
+             # Check the last point and add it if it respects the monotonicity
+            if( self.sigma_GeV[-2] > self.sigma_GeV[-1] ):
+                self.sigma_GeV_filtered.append(self.sigma_GeV[-1])
+                self.Cpu_GeV_filtered.append(self.Cpu_GeV[-1])
+                self.Omega_GeV4_filtered.append(self.Omega_GeV4[-1])
+        else:
+            self.sigma_GeV_filtered = self.sigma_GeV
+            self.Cpu_GeV_filtered = self.Cpu_GeV
+            self.Omega_GeV4_filtered = self.Omega_GeV4
+
         # Initialize output variables
         self.phase_transition_Cpu_GeV = -1.0 # Default to a negative number which cannot occur for the calculation to be valid
         self.phase_transition_sigma_GeV = []
@@ -216,7 +243,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
 
 
     def calculate_phase_transition_Cpu_GeV(self):
-        # Check if there are at leas 5 points inside the phase transition. A point inside the phase transition corresponds to 3 solutions, thus the division by 3!
+        # Check if there are at least 5 points inside the phase transition. A point inside the phase transition corresponds to 3 solutions, thus the division by 3!
         number_extrema_equal_1 = 0
         number_extrema_equal_3 = 0
         for number in self.Nextrema:
@@ -329,8 +356,8 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
 
         # Create list containing the subtraction of the list of chemical potentials with the chemical potential at the transition
         Cpu_minus_Cpu_at_transition_GeV = []
-        for i in range (0, len(self.Cpu_GeV)):
-            Cpu_minus_Cpu_at_transition_GeV.append(self.Cpu_GeV[i] - self.phase_transition_Cpu_GeV)
+        for i in range (0, len(self.Cpu_GeV_filtered)):
+            Cpu_minus_Cpu_at_transition_GeV.append(self.Cpu_GeV_filtered[i] - self.phase_transition_Cpu_GeV)
 
         # Find the indexes at which the previous list changes sign: these correspond 
         index_before_change_of_sign = []
@@ -341,7 +368,7 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
                 index_before_change_of_sign.append(i)
 
         # Create interpolation of the sigma field versus the subtraction list created above
-        x_list = self.sigma_GeV[::-1]
+        x_list = self.sigma_GeV_filtered[::-1]
         y_list = Cpu_minus_Cpu_at_transition_GeV[::-1]
         interpolated_function = interpolate_given_lists_and_method(x_list, y_list, self.interpolation_method)
 
@@ -349,8 +376,8 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
         for i in range (0, len(index_before_change_of_sign)):
             lower_bound_index = index_before_change_of_sign[i]
             upper_bound_index = lower_bound_index + 1
-            lower_bound = self.sigma_GeV[lower_bound_index]
-            upper_bound = self.sigma_GeV[upper_bound_index]
+            lower_bound = self.sigma_GeV_filtered[lower_bound_index]
+            upper_bound = self.sigma_GeV_filtered[upper_bound_index]
             result = root_scalar(interpolated_function, bracket=[lower_bound, upper_bound], method='brentq', xtol=self.root_finding_absolute_error)
             if(result.converged):
                 self.phase_transition_sigma_GeV.append(result.root)
@@ -369,19 +396,9 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
 
 
     def calculate_spinodals_sigma_GeV(self):
-        # Check data points for increasing sigma field after sorting, this can be a problem
-        points_increasing_sigma = 0
-        for i in range(0, len(self.sigma_GeV)-1):
-            if( self.sigma_GeV[::-1][i]>self.sigma_GeV[::-1][i+1] ):
-                points_increasing_sigma += 1
-        if( points_increasing_sigma>0 ):
-            print("ERROR: I have detected that the sigma field is increasing after being sorted! This happened for", points_increasing_sigma, "points!")
-            self.is_calculation_valid = False
-            return
-
         # Interpolate sigma vs chemical potential
-        x_list = self.sigma_GeV[::-1]
-        y_list = self.Omega_GeV4[::-1]
+        x_list = self.sigma_GeV_filtered[::-1]
+        y_list = self.Omega_GeV4_filtered[::-1]
         interpolated_function = interpolate_given_lists_and_method(x_list, y_list, self.interpolation_method)
 
         # Calculate the derivative of the interpolated function
@@ -389,18 +406,18 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
 
         # Search for the index exactly before the extrema point by calculating the derivative
         index_before_extrema = []
-        for i in range(0, len(self.sigma_GeV)-1):
-            if( derivative_interpolated_function(self.sigma_GeV[i])>0 and derivative_interpolated_function(self.sigma_GeV[i+1])<0):
+        for i in range(0, len(self.sigma_GeV_filtered)-1):
+            if( derivative_interpolated_function(self.sigma_GeV_filtered[i])>0 and derivative_interpolated_function(self.sigma_GeV_filtered[i+1])<0):
                 index_before_extrema.append(i)
-            elif( derivative_interpolated_function(self.sigma_GeV[i])<0 and derivative_interpolated_function(self.sigma_GeV[i+1])>0):
+            elif( derivative_interpolated_function(self.sigma_GeV_filtered[i])<0 and derivative_interpolated_function(self.sigma_GeV_filtered[i+1])>0):
                 index_before_extrema.append(i)
 
         # Use root finding algorithm to search for the zero of the derivative, i.e., the extrema point
         for i in range(0, len(index_before_extrema)):
             lower_bound_index = index_before_extrema[i]
             upper_bound_index = lower_bound_index + 1
-            lower_bound = self.sigma_GeV[lower_bound_index]
-            upper_bound = self.sigma_GeV[upper_bound_index]
+            lower_bound = self.sigma_GeV_filtered[lower_bound_index]
+            upper_bound = self.sigma_GeV_filtered[upper_bound_index]
             result = root_scalar(derivative_interpolated_function, bracket=[lower_bound, upper_bound], method='brentq', xtol=self.root_finding_absolute_error)
             if(result.converged):
                 self.spinodals_sigma_GeV.append(result.root)
@@ -426,8 +443,8 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             return
 
         # Interpolate sigma vs chemical potential
-        x_list = self.sigma_GeV[::-1]
-        y_list = self.Cpu_GeV[::-1]
+        x_list = self.sigma_GeV_filtered[::-1]
+        y_list = self.Cpu_GeV_filtered[::-1]
         interpolated_function = interpolate_given_lists_and_method(x_list, y_list, self.interpolation_method)
         self.spinodals_Cpu_GeV = sorted( interpolated_function(self.spinodals_sigma_GeV) )
 
@@ -448,8 +465,8 @@ class PhaseTransitionAnalyzerAtFixedTemperature:
             return
         
         # Interpolate sigma vs omega
-        x_list = self.sigma_GeV[::-1]
-        y_list = self.Omega_GeV4[::-1]
+        x_list = self.sigma_GeV_filtered[::-1]
+        y_list = self.Omega_GeV4_filtered[::-1]
         interpolated_function = interpolate_given_lists_and_method(x_list, y_list, self.interpolation_method)
         self.spinodals_Omega_GeV4 = sorted( interpolated_function(self.spinodals_sigma_GeV) )
 
