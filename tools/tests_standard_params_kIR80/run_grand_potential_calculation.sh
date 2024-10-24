@@ -7,11 +7,11 @@ cd .. && cd ..
 
 make
 
-cp bin/qmFRG.out tools/tests_tripolt_params_kIR80/input_data
+cp bin/qmFRG.out tools/tests_standard_params_kIR80/input_data
 
-cd tools/tests_tripolt_params_kIR80/input_data
+cd tools/tests_standard_params_kIR80/input_data
 
-./qmFRG.out use-config-file tripolt_kIR80_config.ini
+./qmFRG.out use-config-file standard_kIR80_config.ini
 
 rm qmFRG.out
 
