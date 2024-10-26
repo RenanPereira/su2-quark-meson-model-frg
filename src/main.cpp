@@ -1,4 +1,4 @@
-//Renan Câmara Pereira 2022
+//Renan Câmara Pereira 2022-OnGoing
 
 //Everything is in GeV and c=hbar=1
 //The UV potential is defined as U(sigma) = (1/2) m^2 sigma^2 + (1/4) lambda sigma^4
@@ -9,23 +9,108 @@
 #include <sstream>
 #include <vector>
 #include <omp.h>
-#include <algorithm>
 #include "OneDimensionalGrid.h"
 #include "SU2QuarkMesonModelEffectiveAction.h"
 #include "OneVariableFunction.h"
-#include "rootSolverGSL.h"
-#include "InterpolationGSL1Dim.h"
 #include "SU2QuarkMesonModelGrandPotential.h"
 #include "SU2QuarkMesonModelGrandPotentialCalculator.h"
 #include "SU2QuarkMesonModelPhaseDiagram.h"
+#include "IniFileParser.h"
+#include "SU2QuarkMesonModelGrandPotentialFileParser.h"
 
 using namespace std;
 
 
-int main(void)
+int commandLineArgsProcessor(int , char* []);
+void selectPathBasedOnFileDetails(const IniFileParser& );
+
+
+int commandLineArgsProcessor(int argc, char* argv[])
 {	
-	//START COUNTING TIME
+	std::string use_file_command = "use-config-file";
+
+	// Handle command line input
+    if (argc > 1) 
+	{
+        std::string command = argv[1];
+        // Check for the commands
+        if (command == use_file_command) 
+		{
+            if (argc == 3) 
+			{	
+				// Get name of the file from the third argument
+                std::string configFileName = argv[2];
+
+				// Open configuration file and parse it
+				cout << "\nFeeding IniFileParser with file " << configFileName << "..." << endl;
+				IniFileParser configFile(configFileName);
+				selectPathBasedOnFileDetails(configFile);
+            } 
+			else 
+			{
+                std::cerr << "Error: No file provided after the command: " << command << std::endl;
+                return 1;
+            }
+        } 
+		else 
+		{
+            std::cerr << "Unknown command: " << command << std::endl;
+            return 1;
+        }
+    }
+
+	return 0;
+}
+
+
+void selectPathBasedOnFileDetails(const IniFileParser& configFile)
+{	
+    // Get the file type
+    string fileTypeStr = configFile.getValue("FileDetails", "type");
+	
+	cout << "\nFileDetails:" << endl;
+	cout << "type = " << fileTypeStr << endl;
+
+
+	if(fileTypeStr=="evaluateGrandPotentialFixedTemperature")
+	{	
+		//Check if file is written conrrectly
+		const SU2QuarkMesonModelGrandPotentialFileParser checker(configFile);
+		bool fileIsNice = checker.validateFileQuality();
+		if( fileIsNice==true )
+		{
+			SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(configFile);
+		}
+		else
+		{
+			cout << "The quality check failed for the " << configFile.getFilename() << " file."  << endl;
+		}
+	}
+	else
+	{
+		cout << "The file " << configFile.getFilename() << " does not match any known configuration! Check the FileDetails.\n";
+	}
+}
+
+
+int main(int argc, char* argv[])
+{	
+	// Start counting time
     double start_s = omp_get_wtime();
+
+
+    // Call the function and check its return value
+	int processorResult = commandLineArgsProcessor(argc, argv);
+    if ( processorResult==1 ) 
+	{
+        // If it returns 1, exit with failure code
+        return 1;
+    }
+	else
+	{
+    	// Continue the main program execution if the function returns 0
+    	std::cout << "\nCommands processed successfully, continuing execution..." << std::endl;
+	}
 
 /*
 	//quark-meson model parameters
@@ -78,43 +163,6 @@ int main(void)
 */
 
 
-	
-	////////////////////////////////////////////////////////
-
-	//model parameters
-	double Lambda = 1.0;
-	double gS = 4.2;
-	double m = 0.969*Lambda;
-	double lambda = 0.001;
-	double c = 0.00175*pow(Lambda,3);
-	SU2QuarkMesonModelParameters qmParams(Lambda, gS, m, lambda, c, 0.0, 0.0, 0.0);	
-
-	//grid parameters
-	double sMin = 0.002;
-	double sMax = 0.122;
-	int Ns = 80;
-	OneDimensionalGrid gridParams(sMin, sMax, Ns, FiniteDifferences5PointRule);
-
-	//flow parameters
-	double kUV = Lambda;
-	double kIR = 0.080;
-	QuarkMesonFlowParameters flowParams(kUV, kIR);
-
-
-	double temperature = 0.010;//0.150;
-	double cpMin = 0.334;//0.33703448;//0.01;//0.3458-0.01;//0.325
-	double cpMax = 0.338;//0.35;//0.3458+0.01;//0.330
-	int numberCp = 30;
-	SU2QuarkMesonModelInterpolation interpolation(SU2QuarkMesonModelInterpolation::customQELO);
-	SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, interpolation, 16, temperature, cpMin, cpMax, numberCp);
-	//SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, 16, temperature, cpMin, cpMax, numberCp);
-	
-
-	//vector<double> chemicalPotentials = { 0.347, 0.348, 0.349 };
-	//runPhaseDiagramAtFixedTemperature(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials);
-	//SU2QuarkMesonModelGrandPotential grandPotFixedTemp(qmParams, gridParams, flowParams, cubic, 7, temperature, chemicalPotentials, chemicalPotentials);
-
-	//SU2QuarkMesonModelGrandPotential grandPotFixedTemp("grandPotential_T0.020000_CpMin0.342000_CpMax0.348000.dat");
 /*	
 	SU2QuarkMesonModelPhaseDiagramAtFixedTemperature grandPot("grandPotential_T0.020000_CpMin0.342000_CpMax0.348000.dat", akima);
 	cout << grandPot.calculateUpQuarkChemicalPotentialOfPhaseTransition() << "\n";
@@ -124,6 +172,7 @@ int main(void)
 		cout << aux[i] << "\n";
 	}
 */
+
 /*
 	double temperatureMin = 0.010;
 	double temperatureMax = 0.100;
@@ -132,7 +181,9 @@ int main(void)
 	runPhaseDiagramAtFixedDegenerateChemicalPotential(qmParams, gridParams, flowParams, cubic, 7, temperatureMin, temperatureMax, cp, numberTemperature);
 */
 
-	//STOP CLOCK AND PRINT RUN TIME
+
+
+	// Stop clock and print total run time
     double stop_s = omp_get_wtime();
     double run_time = (stop_s-start_s);
     std::cout << "Run Time: " << run_time << std::endl;

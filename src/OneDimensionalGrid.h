@@ -5,12 +5,20 @@
 #include <string>
 
 
-enum DifferentiationMethod1D { NONE,
-							   FiniteDifferences3PointRule,
-							   FiniteDifferences5PointRule, 
-							   FiniteDifferences7PointRule,
-							   FiniteDifferences9PointRule
-							 };
+enum DifferentiationMethod1D
+{ 
+	NONE, 
+	FiniteDifferences3PointRule, 
+	FiniteDifferences5PointRule, 
+	FiniteDifferences7PointRule, 
+	FiniteDifferences9PointRule, 
+	DifferentiationMethod1DCount // Used as the boundary, add new methods above this value! 
+};
+
+std::string toStringDifferentiationMethod1D(DifferentiationMethod1D );
+
+DifferentiationMethod1D stringToDifferentiationMethod1D(const std::string& );
+
 
 class OneDimensionalGrid
 {	
@@ -27,16 +35,7 @@ private:
 	
 public:
 	DifferentiationMethod1D getDerivativeMethod1D(){ return derivativeMethod1D; }
-	std::string toStringDerivativeMethod1D()
-	{ 	
-		std::string methodName = "";
-		if     ( derivativeMethod1D==NONE ){ methodName="NONE"; }
-		else if( derivativeMethod1D==FiniteDifferences3PointRule ){ methodName="FiniteDifferences3PointRule"; }
-		else if( derivativeMethod1D==FiniteDifferences5PointRule ){ methodName="FiniteDifferences5PointRule"; }
-		else if( derivativeMethod1D==FiniteDifferences7PointRule ){ methodName="FiniteDifferences7PointRule"; }
-		else if( derivativeMethod1D==FiniteDifferences9PointRule ){ methodName="FiniteDifferences9PointRule"; }
-		return methodName; 
-	}
+	std::string getDerivativeMethod1DString(){ return ( toStringDifferentiationMethod1D(derivativeMethod1D) ); }
 
 	OneDimensionalGrid(){};
 	OneDimensionalGrid(double , double , int );

@@ -91,14 +91,35 @@ SU2QuarkMesonModelParameters::SU2QuarkMesonModelParameters(SU2QuarkMesonModelPar
 	chemicalPotentialDownQuark = ((class SU2QuarkMesonModelParameters *)(modelParams))->chemicalPotentialDownQuark;
 };
 
+std::string toStringQuantitiesToFlow(QuantitiesToFlow quantitiesToFlow)
+{
+    switch (quantitiesToFlow)
+    {
+        case pot:
+            return "pot";
+        case potDTPot:
+            return "potDTPot";
+        case potDCpPot:
+            return "potDCpPot";
+        case potDTPotDCpPot:
+            return "potDTPotDCpPot";
+        default:
+            std::cout << "The QuantitiesToFlow given is not listed in the toString method! Returning an empty string!\n";
+            return "";
+    }
+}
 
-string toStringQuantitiesToFlow(QuantitiesToFlow quantitiesToFlow)
-{	
-	if ( quantitiesToFlow==pot ){ return "pot"; }
-	else if( quantitiesToFlow==potDTPot ){ return "potDTPot"; }
-	else if( quantitiesToFlow==potDCpPot ){ return "potDCpPot"; }
-	else if( quantitiesToFlow==potDTPotDCpPot ){ return "potDTPotDCpPot"; }
-	else{ return "none"; }
+QuantitiesToFlow stringToQuantitiesToFlow(const string& quantitiesToFlow) 
+{
+    if (quantitiesToFlow=="pot"){ return pot; } 
+	else if (quantitiesToFlow=="potDTPot"){ return potDTPot; } 
+	else if (quantitiesToFlow=="potDCpPot"){ return potDCpPot; }
+	else if (quantitiesToFlow=="potDTPotDCpPot"){ return potDTPotDCpPot; }
+	else
+	{ 	
+		cout << "Invalid input string to convert to 'QuantitiesToFlow'! Providing: " + quantitiesToFlow + ". Returning 'pot'!\n"; 
+		return pot; 
+	}
 }
 
 
@@ -106,6 +127,14 @@ QuarkMesonFlowParameters::QuarkMesonFlowParameters(double kUV, double kIR)
 {	
 	uvMomentumCutoff = kUV;
 	irMomentumCutoff = kIR;
+}
+
+
+QuarkMesonFlowParameters::QuarkMesonFlowParameters(double kUV, double kIR, QuantitiesToFlow quantitiesToFlowAux)
+{	
+	uvMomentumCutoff = kUV;
+	irMomentumCutoff = kIR;
+	quantitiesToFlow = quantitiesToFlowAux;
 }
 
 
@@ -779,7 +808,7 @@ void SU2QuarkMesonModelEffectiveAction::logParametersToFile(string fileName)
     fileLog << "gridMax[GeV] = " << sigmaGrid.getGridMax() << "\n";
 	fileLog << "gridLength = " << sigmaGrid.getGridLength() << "\n";
 	fileLog << "gridDelta[GeV] = " << sigmaGrid.getGridDelta() << "\n";
-	fileLog << "DerivativeMethod1D = " << sigmaGrid.toStringDerivativeMethod1D() << "\n";
+	fileLog << "DerivativeMethod1D = " << sigmaGrid.getDerivativeMethod1DString() << "\n";
 
 	fileLog << "\n\n\n";
 

@@ -6,6 +6,56 @@
 using namespace std;
 
 
+string toStringDifferentiationMethod1D(DifferentiationMethod1D method) 
+{
+    switch (method) 
+    {
+        case NONE:
+            return "NONE";
+        case FiniteDifferences3PointRule:
+            return "FiniteDifferences3PointRule";
+        case FiniteDifferences5PointRule:
+            return "FiniteDifferences5PointRule";
+        case FiniteDifferences7PointRule:
+            return "FiniteDifferences7PointRule";
+        case FiniteDifferences9PointRule:
+            return "FiniteDifferences9PointRule";
+        default:
+            return "Unknown";
+    }
+}
+
+
+DifferentiationMethod1D stringToDifferentiationMethod1D(const string& method)
+{
+    if (method == "NONE")
+    { 
+        return NONE; 
+    }
+    else if (method == "FiniteDifferences3PointRule")
+    {
+        return FiniteDifferences3PointRule;
+    }
+    else if (method == "FiniteDifferences5PointRule")
+    {
+        return FiniteDifferences5PointRule;
+    }
+    else if (method == "FiniteDifferences7PointRule")
+    {
+        return FiniteDifferences7PointRule;
+    }
+    else if (method == "FiniteDifferences9PointRule")
+    {
+        return FiniteDifferences9PointRule;
+    }
+	else
+	{ 
+		cout << "Invalid input string to convert to 'DifferentiationMethod1D'! Providing: " + method + ". Returning 'NONE'!\n"; 
+		return NONE; 
+	}
+}
+
+
 void OneDimensionalGrid::setDerivativeMethod1D(DifferentiationMethod1D derivativeMethod1DAux)
 {   
     const int N = getGridLength();

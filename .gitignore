@@ -7,4 +7,5 @@ bin/grandPotential*
 
 src/*/*.o*
 
-tools/__*
+tools/*/__*
+tools/test_phase_diagram_standard_kIR80/input_data/grandPotential_*

@@ -178,3 +178,89 @@ void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRang
 	
 	SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(modelParams, sigmaGrid, flowParams, interpolation, numberThreads, temperature, cpQuarkMin, cpQuarkMax, N);
 }
+
+
+void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(const IniFileParser& config)
+{
+	// Model parameters
+    double Lambda = config.getDouble("ModelParameters", "Lambda");
+    double gS = config.getDouble("ModelParameters", "gS");
+    double m = config.getDouble("ModelParameters", "m") * Lambda;
+    double lambda = config.getDouble("ModelParameters", "lambda");
+    double c = config.getDouble("ModelParameters", "c") * pow(Lambda, 3);
+    SU2QuarkMesonModelParameters qmParams(Lambda, gS, m, lambda, c, 0.0, 0.0, 0.0);
+
+    cout << "\nModelParameters:" << endl;
+    cout << "Lambda = " << Lambda << endl;
+    cout << "gS = " << gS << endl;
+    cout << "m = " << m << endl;
+    cout << "lambda = " << lambda << endl;
+    cout << "c = " << c << endl;
+
+
+    // Grid parameters
+    double sigmaMin = config.getDouble("GridParameters", "sigmaMin");
+    double sigmaMax = config.getDouble("GridParameters", "sigmaMax");
+    int numberOfGridPoints = config.getInt("GridParameters", "numberOfGridPoints");
+	string derivativeMethodOnGrid = config.getValue("GridParameters", "derivativeMethodOnGrid");
+	OneDimensionalGrid gridParams(sigmaMin, sigmaMax, numberOfGridPoints, stringToDifferentiationMethod1D(derivativeMethodOnGrid));
+
+    cout << "\nGrid Parameters:" << endl;
+    cout << "sigmaMin = " << sigmaMin << endl;
+    cout << "sigmaMax = " << sigmaMax << endl;
+    cout << "numberOfGridPoints = " << numberOfGridPoints << endl;
+	cout << "derivativeMethodOnGrid = " << derivativeMethodOnGrid << endl;
+
+
+	// Flow parameters
+    double kUV = config.getDouble("FlowParameters", "kUV");
+    double kIR = config.getDouble("FlowParameters", "kIR");
+	string quantitiesToFlow = config.getValue("FlowParameters", "quantitiesToFlow");
+	QuarkMesonFlowParameters flowParams(kUV, kIR, stringToQuantitiesToFlow(quantitiesToFlow));
+
+    cout << "\nFlow Parameters:" << endl;
+    cout << "kUV = " << kUV << endl;
+    cout << "kIR = " << kIR << endl;
+	cout << "quantitiesToFlow = " << toStringQuantitiesToFlow( stringToQuantitiesToFlow(quantitiesToFlow) ) << endl;
+
+
+	// Interpolation parameters
+    string interpolationMethod = config.getValue("InterpolationParameters", "type");
+
+	cout << "\nInterpolationParameters:" << endl;
+    cout << "type = " << interpolationMethod << endl;
+	SU2QuarkMesonModelInterpolation interpolation(SU2QuarkMesonModelInterpolation::stringToInterpolationMethod(interpolationMethod));
+
+
+	// Parallel Computing parameters
+	int numberOfCPUs = config.getInt("ParallelComputingParameters", "numberOfCPUs");
+
+	cout << "\nParallelComputingParameters:" << endl;
+	cout << "numberOfCPUs = " << numberOfCPUs << endl;
+
+
+	// Temperature and chemical potentials
+    vector<map<string, string>> thermodynamicData = config.getSectionsData("ThermodynamicParameters");
+
+    cout << "\nThermodynamicParameters:" << endl;
+    for (int i = 0; i < int(thermodynamicData.size()); ++i) 
+	{
+		const map<string, string>& section = thermodynamicData[i];
+
+        double temperature = config.getDouble(section, "temperature");
+        double cpMin = config.getDouble(section, "cpMin");
+        double cpMax = config.getDouble(section, "cpMax");
+        int numberCp = config.getInt(section, "numberCp");
+
+        // Print temperature and chemical potential parameters
+        cout << "Set " << i + 1 << ":" << endl;
+        cout << "Temperature = " << temperature << endl;
+        cout << "cpMin = " << cpMin << endl;
+        cout << "cpMax = " << cpMax << endl;
+        cout << "numberCp = " << numberCp << endl;
+		cout << endl;
+
+        // Call the function that performs the calculations
+		SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTempRangeOfQuarkChemPot(qmParams, gridParams, flowParams, interpolation, numberOfCPUs, temperature, cpMin, cpMax, numberCp);
+    }
+}

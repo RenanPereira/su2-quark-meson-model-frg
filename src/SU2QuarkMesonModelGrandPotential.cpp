@@ -48,7 +48,7 @@ bool SU2QuarkMesonModelInterpolation::usingGSLMethod()
 }
 
 
-string SU2QuarkMesonModelInterpolation::getInterpolationMethodName(InterpolationMethod methodAux) 
+string SU2QuarkMesonModelInterpolation::toStringInterpolationMethod(InterpolationMethod methodAux) 
 {
 	switch (methodAux) 
 	{
@@ -66,6 +66,40 @@ string SU2QuarkMesonModelInterpolation::getInterpolationMethodName(Interpolation
 			return "polynomialGSL";
 		default:
 			return "UnknownMethod";
+	}
+}
+
+
+SU2QuarkMesonModelInterpolation::InterpolationMethod SU2QuarkMesonModelInterpolation::stringToInterpolationMethod(const string& methodName) 
+{
+	if (methodName == "customQELO") 
+	{
+		return SU2QuarkMesonModelInterpolation::customQELO;
+	} 
+	else if (methodName == "linearGSL") 
+	{
+		return SU2QuarkMesonModelInterpolation::linearGSL;
+	} 
+	else if (methodName == "steffenGSL") 
+	{
+		return SU2QuarkMesonModelInterpolation::steffenGSL;
+	} 
+	else if (methodName == "cubicGSL") 
+	{
+		return SU2QuarkMesonModelInterpolation::cubicGSL;
+	} 
+	else if (methodName == "akimaGSL") 
+	{
+		return SU2QuarkMesonModelInterpolation::akimaGSL;
+	} 
+	else if (methodName == "polynomialGSL") 
+	{
+		return SU2QuarkMesonModelInterpolation::polynomialGSL;
+	} else 
+	{
+		// Handle unknown methods gracefully
+		std::cerr << "Unknown interpolation method: " << methodName << std::endl;
+		return SU2QuarkMesonModelInterpolation::customQELO; // Default fallback
 	}
 }
 
