@@ -6,9 +6,9 @@ CXX = g++ -O3 -Wall -Wextra -Wfloat-equal -Wundef -Wlogical-op -Wmissing-declara
 
 INCLUDE_DIRS = -Isrc -Isrc/interpolation_methods -Isrc/ini_file_parser -Isrc/su2_quark_meson_model
 
-DEPS = src/derivativeByFiniteDifferences.h \
+DEPS = src/derivative_finite_differences.h \
 	   src/OneDimensionalGrid.h \
-	   src/rootSolverGSL.h \
+	   src/root_solver_gsl.h \
 	   src/InterpolationGSL1Dim.h \
 	   src/OneVariableFunction.h \
 	   src/SU2QuarkMesonModelFlowEquations.h \
@@ -22,9 +22,9 @@ DEPS = src/derivativeByFiniteDifferences.h \
 	   src/su2_quark_meson_model/SU2QuarkMesonModelGrandPotentialFileParser.h
 
 OBJ =  obj/main.o \
-	   obj/derivativeByFiniteDifferences.o \
+	   obj/derivative_finite_differences.o \
 	   obj/OneDimensionalGrid.o \
-	   obj/rootSolverGSL.o \
+	   obj/root_solver_gsl.o \
 	   obj/InterpolationGSL1Dim.o \
 	   obj/OneVariableFunction.o \
 	   obj/SU2QuarkMesonModelFlowEquations.o \

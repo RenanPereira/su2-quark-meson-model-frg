@@ -190,7 +190,7 @@ RetryInterval = 5.0
 
 ## Testing
 
-Tests for the `IniFileParser` class are provided in the `mainTests.cpp` file. The tests provided cover all major functionalities:
+Tests for the `IniFileParser` class are provided in the `main_tests.cpp` file. The tests provided cover all major functionalities:
 - testGetValue() tests string value retrieval, including non-existent keys.
 - testGetInt() covers integer retrieval, including cases with missing or malformed data.
 - testGetDouble() handles double precision values, ensuring correct conversion and handling of defaults.
