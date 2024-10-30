@@ -19,7 +19,8 @@ DEPS = src/derivative_finite_differences.h \
 	   src/interpolation_methods/LinearInterpolation.h \
 	   src/interpolation_methods/QuadraticInterpolationGivenExtremum.h \
 	   src/ini_file_parser/IniFileParser.h \
-	   src/su2_quark_meson_model/SU2QuarkMesonModelGrandPotentialFileParser.h
+	   src/su2_quark_meson_model/SU2QuarkMesonModelGrandPotentialFileParser.h \
+	   src/command_line_processor.h
 
 OBJ =  obj/main.o \
 	   obj/derivative_finite_differences.o \
@@ -35,7 +36,8 @@ OBJ =  obj/main.o \
 	   obj/interpolation_methods/LinearInterpolation.o \
 	   obj/interpolation_methods/QuadraticInterpolationGivenExtremum.o \
 	   obj/ini_file_parser/IniFileParser.o \
-	   obj/su2_quark_meson_model/SU2QuarkMesonModelGrandPotentialFileParser.o
+	   obj/su2_quark_meson_model/SU2QuarkMesonModelGrandPotentialFileParser.o \
+	   obj/command_line_processor.o
 
 
 obj/%.o: src/%.cpp $(DEPS)
