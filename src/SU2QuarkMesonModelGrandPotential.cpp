@@ -130,7 +130,7 @@ vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustomQELO(
 	{	
 		int index = guesses[i];
 
-		double sigmaXi= effectiveAction.getSigmaField(index);
+		double sigmaXi = effectiveAction.getSigmaField(index);
 		double sigmaXiPlusOne = effectiveAction.getSigmaField(index+1);
 
 		LinearInterpolation DSigmaPotentialWSB(sigmaXi, DSigmaPotentialWSBVec[index], sigmaXiPlusOne, DSigmaPotentialWSBVec[index+1]);
@@ -163,7 +163,7 @@ vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustomQELO(
 
 		int index = guesses[i];
 		
-		double sigmaXi= effectiveAction.getSigmaField(index);
+		double sigmaXi = effectiveAction.getSigmaField(index);
 		double sigmaXiPlusOne = effectiveAction.getSigmaField(index+1);
 		
 		//evaluate and set value of the effective potential at the extremum, including explicit symmetry breaking (using Quadratic Interpolation Given Extremum)

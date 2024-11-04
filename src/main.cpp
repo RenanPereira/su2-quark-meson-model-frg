@@ -1,4 +1,4 @@
-//Renan Câmara Pereira 2022-OnGoing
+//Renan Câmara Pereira 2022 - On Going
 
 //Everything is in GeV and c=hbar=1
 //The UV potential is defined as U(sigma) = (1/2) m^2 sigma^2 + (1/4) lambda sigma^4
