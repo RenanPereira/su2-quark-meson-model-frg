@@ -52,8 +52,8 @@ string SU2QuarkMesonModelInterpolation::toStringInterpolationMethod(Interpolatio
 {
 	switch (methodAux) 
 	{
-		case customQELO:
-			return "customQELO";
+		case hybrid1:
+			return "hybrid1";
 		case linearGSL:
 			return "linearGSL";
 		case steffenGSL:
@@ -72,9 +72,9 @@ string SU2QuarkMesonModelInterpolation::toStringInterpolationMethod(Interpolatio
 
 SU2QuarkMesonModelInterpolation::InterpolationMethod SU2QuarkMesonModelInterpolation::stringToInterpolationMethod(const string& methodName) 
 {
-	if (methodName == "customQELO") 
+	if (methodName == "hybrid1") 
 	{
-		return SU2QuarkMesonModelInterpolation::customQELO;
+		return SU2QuarkMesonModelInterpolation::hybrid1;
 	} 
 	else if (methodName == "linearGSL") 
 	{
@@ -99,12 +99,12 @@ SU2QuarkMesonModelInterpolation::InterpolationMethod SU2QuarkMesonModelInterpola
 	{
 		// Handle unknown methods gracefully
 		std::cerr << "Unknown interpolation method: " << methodName << std::endl;
-		return SU2QuarkMesonModelInterpolation::customQELO; // Default fallback
+		return SU2QuarkMesonModelInterpolation::hybrid1; // Default fallback
 	}
 }
 
 
-vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustomQELO(SU2QuarkMesonModelEffectiveAction effectiveAction)
+vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationHybrid1(SU2QuarkMesonModelEffectiveAction effectiveAction)
 {
 	vector<SU2QuarkMesonModelActionExtremum> grandPotential;
 
@@ -255,9 +255,9 @@ vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationGSL(SU2Quar
 
 SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction effectiveAction, SU2QuarkMesonModelInterpolation interpolation)
 { 	
-	if ( interpolation.getMethod()==SU2QuarkMesonModelInterpolation::customQELO )
+	if ( interpolation.getMethod()==SU2QuarkMesonModelInterpolation::hybrid1 )
 	{
-		grandPotential = evaluateExtremaInterpolationCustomQELO(effectiveAction);
+		grandPotential = evaluateExtremaInterpolationHybrid1(effectiveAction);
 	}
 	else if ( interpolation.usingGSLMethod()==true )
 	{

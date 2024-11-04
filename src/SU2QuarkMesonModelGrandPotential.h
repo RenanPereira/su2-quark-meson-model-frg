@@ -70,7 +70,7 @@ class SU2QuarkMesonModelInterpolation
 public:
 	enum InterpolationMethod 
 	{ 
-		customQELO, 
+		hybrid1, 
 		linearGSL, 
 		steffenGSL, 
 		cubicGSL, 
@@ -150,7 +150,7 @@ public:
 	void logGrandPotentialToFile(std::string );
 };
 
-std::vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustomQELO(SU2QuarkMesonModelEffectiveAction );
+std::vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationHybrid1(SU2QuarkMesonModelEffectiveAction );
 
 std::vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationGSL(SU2QuarkMesonModelEffectiveAction , InterpolationGSL1DimMethod , RootFindingMethod , double );
 
