@@ -12,6 +12,7 @@ class IniFileParser
 private:
     std::string filename;
     std::map<std::string, std::map<std::string, std::string>> sections;
+    std::vector<std::string> sectionOrder; // Used to keep track of section order
 
 public:
     IniFileParser(const std::string& );

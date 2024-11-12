@@ -3,7 +3,7 @@
 
 IniFileParser::IniFileParser(const std::string& filenameAux) 
 {   
-    //set the filename
+    // set the filename
     filename = filenameAux;
 
     std::ifstream file(filename);
@@ -16,35 +16,60 @@ IniFileParser::IniFileParser(const std::string& filenameAux)
     std::string line;
     std::string currentSection;
 
+    // iterate over each line in the file, reading it into line, until the end of the file is reached
     while (std::getline(file, line)) 
-	{
+	{   
+        // remove any leading and trailing whitespace from the line
         line = trim(line);
-        if (line.empty() || line[0] == ';' || line[0] == '#') 
-            continue;
 
+        // check if the line is empty or if it is a comment
+        if (line.empty() || line[0] == ';' || line[0] == '#') { continue; }
+
+
+        // check if line corresponds to section, otherwise it should be a key=value pair, containing an "=" sign
         if (line[0] == '[') 
 		{
             size_t closingBracket = line.find(']');
-            if (closingBracket == std::string::npos)
+
+            // check if closing bracket is found in the string
+            if (closingBracket == std::string::npos) //std::string::npos is returned when function cannot find the requested substring or character
 			{
                 std::cout << "Malformed section header: " << line << std::endl;
-                continue;
+                abort();
             }
 
+            // extract the text between [ and ] as the section name
             currentSection = trim(line.substr(1, closingBracket - 1));
-            sections[currentSection] = {};
+            
+            // checks if the section name is already in the sections map in order to prevent duplicates
+            if (sections.find(currentSection) == sections.end()) 
+            {
+                sections[currentSection] = {};
+                sectionOrder.push_back(currentSection); // Record section name in order
+            }
+            else
+            {
+                std::cout << "I detected that the section: " << currentSection << " is duplicated in the file: " << filename << "\n";
+                std::cout << "Section names must be unique. Aborting.\n";
+                abort();
+            }
         } 
 		else 
-		{
+		{   
+            // find the position of the "=" character which separates the key-value pair
             size_t pos = line.find('=');
-            if (pos == std::string::npos) 
+
+            if (pos == std::string::npos) //std::string::npos is returned when function cannot find the requested substring or character
 			{
                 std::cout << "Malformed line (missing '=' sign): " << line << std::endl;
-                continue;
+                abort();
             }
 
+            // extract the key and value pairs (key is before "=", and value is after "=")
             std::string key = trim(line.substr(0, pos));
             std::string value = trim(line.substr(pos + 1));
+
+            // add key-value pair if the section is not empty
             if (!currentSection.empty()) 
 			{
                 sections[currentSection][key] = value;
@@ -71,11 +96,12 @@ std::string IniFileParser::getValue(const std::string& section, const std::strin
 std::vector<std::map<std::string, std::string>> IniFileParser::getSectionsData(const std::string& sectionPrefix) const 
 {
     std::vector<std::map<std::string, std::string>> results;
-    for (const auto& entry : sections) 
-	{
-        if (entry.first.find(sectionPrefix) == 0) 
-		{
-            results.push_back(entry.second);
+    for (int i = 0; i < int(sectionOrder.size()); ++i) // Use sectionOrder for correct ordering
+    {
+        const std::string& sectionName = sectionOrder[i];
+        if (sectionName.find(sectionPrefix) == 0) 
+        {
+            results.push_back(sections.at(sectionName));
         }
     }
 
@@ -86,11 +112,12 @@ std::vector<std::pair<std::string, std::map<std::string, std::string>>> IniFileP
 {
     std::vector<std::pair<std::string, std::map<std::string, std::string>>> results;
 
-    for (const auto& entry : sections) 
-	{
-        if (entry.first.find(sectionPrefix) == 0) 
-		{
-            results.emplace_back(entry.first, entry.second);  // Store section name and its data as a pair
+    for (int i = 0; i < int(sectionOrder.size()); ++i) // Use sectionOrder for correct ordering
+    {   
+        const std::string& sectionName = sectionOrder[i];
+        if (sectionName.find(sectionPrefix) == 0) 
+        {
+            results.emplace_back(sectionName, sections.at(sectionName));
         }
     }
 

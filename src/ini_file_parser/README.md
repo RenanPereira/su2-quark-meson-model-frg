@@ -1,6 +1,9 @@
 
 # IniFileParser Class
 
+[[_TOC_]]
+
+
 ## Introduction
 
 The `IniFileParser` class provides a simple and efficient way to read and parse INI configuration files in C++. It supports reading values from different sections and keys within the INI file and also offers utility methods to retrieve integer and double values. This class includes the following features:
@@ -8,24 +11,37 @@ The `IniFileParser` class provides a simple and efficient way to read and parse 
 - Retrieve values as `string`, `int`, and `double`.
 - Get sections with a specific prefix.
 - Handles various common INI file formatting styles (comments, empty lines, etc.).
-  
-[[_TOC_]]
 
-## Usage
 
-### Include the Header
+### Example INI File Format
 
-```cpp
-#include "IniFileParser.h"
+```
+[Settings]
+LogLevel = debug
+MaxRetries = 5
+
+[Database]
+Host = localhost
+Port = 5432
+MaxConnections = 100
+
+[Network]
+Timeout = 30.5
+RetryInterval = 5.0
 ```
 
-### Create a `IniFileParser` Object
+### Constructor
 
-You can instantiate the `IniFileParser` by providing the path to the INI file you want to parse:
+The constructor `IniFileParser(const std::string& filenameAux)` takes a file name as input and loads the .ini file, storing its contents in a structured format. Here’s how it works:
+1. File Opening: The constructor attempts to open the specified file. If the file cannot be opened, it displays an error message and exits.
+2. Section and Key-Value Pair Extraction:
+    - Each line of the file is read and trimmed of whitespace.
+    - Lines beginning with `[` are recognized as section headers, with the section name extracted and added to an internal `sections` map. A separate `sectionOrder` vector also records section names to maintain the order as they appear in the file.
+    - Lines containing `=` are processed as key-value pairs. The part before `=` is the key, and the part after is the value, both of which are trimmed and added under the current section.
+3. Comments and Malformed Lines: Lines starting with `;` or `#` are treated as comments and skipped. Lines missing an expected `=` or `]` are flagged as malformed and ignored.
 
-```cpp
-IniFileParser parser("config.ini");
-```
+This parser stores the .ini file data in a map of maps, sections, for easy access by section and key. Additionally, `sectionOrder` ensures sections are retrieved in the file’s original order, which can be useful for preserving structure in applications where order matters.
+
 
 ### Methods
 
@@ -155,46 +171,30 @@ This helper method removes leading and trailing whitespace characters from a str
 **Parameters:**
 - `str`: The string to be trimmed.
 
-## Exception Handling
 
-If the INI file cannot be opened or the contents are malformed (missing section headers or keys), the class will throw a `std::runtime_error`. Always ensure proper error handling when instantiating and using the class.
+## Usage
 
-**Example:**
+### Include the Header
+
 ```cpp
-try 
-{
-    IniFileParser parser("config.ini");
-} 
-catch (const std::runtime_error& e) 
-{
-    std::cerr << "Error: " << e.what() << std::endl;
-}
+#include "IniFileParser.h"
 ```
 
-## Example INI File Format
+### Create a `IniFileParser` Object
 
-```
-[Settings]
-LogLevel = debug
-MaxRetries = 5
+You can instantiate the `IniFileParser` by providing the path to the INI file you want to parse:
 
-[Database]
-Host = localhost
-Port = 5432
-MaxConnections = 100
-
-[Network]
-Timeout = 30.5
-RetryInterval = 5.0
+```cpp
+IniFileParser parser("config.ini");
 ```
 
 ## Testing
 
 Tests for the `IniFileParser` class are provided in the `main_tests.cpp` file. The tests provided cover all major functionalities:
-- testGetValue() tests string value retrieval, including non-existent keys.
-- testGetInt() covers integer retrieval, including cases with missing or malformed data.
-- testGetDouble() handles double precision values, ensuring correct conversion and handling of defaults.
-- testGetSectionData() ensures correct section filtering based on prefixes.
+- `testGetValue()` tests string value retrieval, including non-existent keys.
+- `testGetInt()` covers integer retrieval, including cases with missing or malformed data.
+- `testGetDouble()` handles double precision values, ensuring correct conversion and handling of defaults.
+- `testGetSectionData()` ensures correct section filtering based on prefixes.
 
 In order to execute the tests, simply compile the code in this folder using the Makefile:
 ```bash
