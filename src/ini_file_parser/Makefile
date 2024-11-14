@@ -5,7 +5,7 @@ INCLUDE_DIRS = -Isrc
 
 DEPS = IniFileParser.h
 
-OBJ =  mainTests.o \
+OBJ =  main_tests.o \
 	   IniFileParser.o
 
 
@@ -13,7 +13,7 @@ OBJ =  mainTests.o \
 	$(CXX) $(INCLUDE_DIRS) -c $< -o $@
 
 run: $(OBJ) 
-	$(CXX) $(OBJ) $(INCLUDE_DIRS)  -o runTests.out
+	$(CXX) $(OBJ) $(INCLUDE_DIRS)  -o run_tests.out
 
 clean: 
-	rm -f runTests.out $(OBJ)
+	rm -f run_tests.out $(OBJ)

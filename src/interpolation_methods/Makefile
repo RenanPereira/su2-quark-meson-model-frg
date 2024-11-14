@@ -8,7 +8,7 @@ DEPS = LinearInterpolation.h \
 	   QuadraticInterpolationGivenExtremum.h \
 	   QuadraticInterpolationGivenExtremumTests.h
 
-OBJ =  mainTests.o \
+OBJ =  main_tests.o \
 	   LinearInterpolation.o \
 	   LinearInterpolationTests.o \
 	   QuadraticInterpolationGivenExtremum.o \

@@ -37,7 +37,7 @@ InterpolationGSL1DimMethod SU2QuarkMesonModelInterpolation::convertMethod()
 
 bool SU2QuarkMesonModelInterpolation::usingGSLMethod()
 {
-	if (method==linearGSL || method==steffenGSL || method==cubicGSL || method==akimaGSL || method ==polynomialGSL)
+	if (method==linearGSL || method==steffenGSL || method==cubicGSL || method==akimaGSL || method==polynomialGSL)
 	{
 		return true;
 	}
@@ -52,8 +52,8 @@ string SU2QuarkMesonModelInterpolation::toStringInterpolationMethod(Interpolatio
 {
 	switch (methodAux) 
 	{
-		case customQELO:
-			return "customQELO";
+		case hybrid1:
+			return "hybrid1";
 		case linearGSL:
 			return "linearGSL";
 		case steffenGSL:
@@ -72,9 +72,9 @@ string SU2QuarkMesonModelInterpolation::toStringInterpolationMethod(Interpolatio
 
 SU2QuarkMesonModelInterpolation::InterpolationMethod SU2QuarkMesonModelInterpolation::stringToInterpolationMethod(const string& methodName) 
 {
-	if (methodName == "customQELO") 
+	if (methodName == "hybrid1") 
 	{
-		return SU2QuarkMesonModelInterpolation::customQELO;
+		return SU2QuarkMesonModelInterpolation::hybrid1;
 	} 
 	else if (methodName == "linearGSL") 
 	{
@@ -99,24 +99,29 @@ SU2QuarkMesonModelInterpolation::InterpolationMethod SU2QuarkMesonModelInterpola
 	{
 		// Handle unknown methods gracefully
 		std::cerr << "Unknown interpolation method: " << methodName << std::endl;
-		return SU2QuarkMesonModelInterpolation::customQELO; // Default fallback
+		return SU2QuarkMesonModelInterpolation::hybrid1; // Default fallback
 	}
 }
 
 
-vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustomQELO(SU2QuarkMesonModelEffectiveAction effectiveAction)
+vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationHybrid1(SU2QuarkMesonModelEffectiveAction effectiveAction)
 {
 	vector<SU2QuarkMesonModelActionExtremum> grandPotential;
 
+	// Get parameters
 	double temperature = effectiveAction.getModelParams().getTemperature();
 	double chemicalPotentialUpQuark = effectiveAction.getModelParams().getChemicalPotentialUpQuark();
 	double chemicalPotentialDownQuark = effectiveAction.getModelParams().getChemicalPotentialDownQuark();
 	double g = effectiveAction.getModelParams().getYukawaCoupling();
+
+	// Calculate  derivatives of the grand potential with respect to the sigma field
+	vector<double> dSigmaPotentialFromFiniteDifferences = effectiveAction.getSigmaGrid().calculate1stDerivative(effectiveAction.getPotential());
+	vector<double> dSigma2PotentialFromFiniteDifferences = effectiveAction.getSigmaGrid().calculate2ndDerivative(effectiveAction.getPotential());
 	
-	//calculate the first derivative of the potential including the symmetry breaking term with respect to sigma, DSigmaPotentialWSB
+	// Calculate the first derivative of the potential including the symmetry breaking term with respect to sigma, DSigmaPotentialWSB
 	vector<double> DSigmaPotentialWSBVec = effectiveAction.getSigmaGrid().calculate1stDerivative(effectiveAction.getPotentialWithSymmetryBreakingTerm());
 
-	//check where the derivative changes sign (the name guesses comes from the fact that these values could be used in a root finding algorithm + interpolation of the first derivative)
+	// Check where the above derivative changes sign (the name guesses comes from the fact that these values could be used in a root finding algorithm + interpolation of the first derivative)
 	vector<int> guesses;
 	for (int i = 0; i < int(DSigmaPotentialWSBVec.size())-1; ++i)
 	{	
@@ -124,13 +129,13 @@ vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustomQELO(
 		else if ( DSigmaPotentialWSBVec[i] > 0 && DSigmaPotentialWSBVec[i+1] < 0 ){ guesses.push_back(i); }
 	}
 	
-	//evaluate the Sigma Field points at which the potential is an extremum, with using a custom linear interpolation of the derivative above
+	// Evaluate the Sigma Field points at which the potential is an extremum using the custom linear interpolation of the derivative above
 	vector<double> sigmaExtrema;
 	for (int i = 0; i < int(guesses.size()); i++)
 	{	
 		int index = guesses[i];
 
-		double sigmaXi= effectiveAction.getSigmaField(index);
+		double sigmaXi = effectiveAction.getSigmaField(index);
 		double sigmaXiPlusOne = effectiveAction.getSigmaField(index+1);
 
 		LinearInterpolation DSigmaPotentialWSB(sigmaXi, DSigmaPotentialWSBVec[index], sigmaXiPlusOne, DSigmaPotentialWSBVec[index+1]);
@@ -142,13 +147,13 @@ vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustomQELO(
 	{	
 		SU2QuarkMesonModelActionExtremum sol;
 
-		//set temperature, chemical potentials and number of extrema of this particular solution
+		// Set temperature, chemical potentials and number of extrema of this particular solution
 		sol.setTemperature(temperature);
 		sol.setChemicalPotentialUpQuark(chemicalPotentialUpQuark);
 		sol.setChemicalPotentialDownQuark(chemicalPotentialDownQuark);
 		sol.setNumberOfExtrema( int(sigmaExtrema.size()) );
 		
-		//set type of solution
+		// Set type of solution
 		if ( sol.getNumberOfExtrema()==1 ){ sol.setBranchIdentifier( singleSolution ); }
 		else
 		{
@@ -157,37 +162,32 @@ vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationCustomQELO(
 			else if ( i==2 ){ sol.setBranchIdentifier( highSolution ); }
 		}
 		
-		//set value for the sigma field and quark mass
+		// Set value for the Sigma field and quark mass
 		sol.setSigmaExtremum(sigmaExtrema[i]);
 		sol.setQuarkMassExtremum(g*sigmaExtrema[i]);
 
 		int index = guesses[i];
-		
-		double sigmaXi= effectiveAction.getSigmaField(index);
+		double sigmaXi = effectiveAction.getSigmaField(index);
 		double sigmaXiPlusOne = effectiveAction.getSigmaField(index+1);
 		
-		//evaluate and set value of the effective potential at the extremum, including explicit symmetry breaking (using Quadratic Interpolation Given Extremum)
+		// Evaluate and set value of the effective potential at the extremum, including explicit symmetry breaking (using Quadratic Interpolation Given Extremum)
 		double brokenPotentialAtXi = effectiveAction.getPotentialWithSymmetryBreakingTerm(index);
 		double brokenPotentialAtXiPlusOne = effectiveAction.getPotentialWithSymmetryBreakingTerm(index+1);
 		QuadraticInterpolationGivenExtremum GrandPotentialNearExtremum(sigmaXi, brokenPotentialAtXi, sigmaXiPlusOne, brokenPotentialAtXiPlusOne, sigmaExtrema[i]);
 		sol.setGrandPotentialExtremum( GrandPotentialNearExtremum.evaluateExtremumOrdinate() );
-
-		//evaluate first and second derivatives of the unbroken potential with respect to the Sigma field
-		vector<double> DSigmaPotentialVec= effectiveAction.getSigmaGrid().calculate1stDerivative(effectiveAction.getPotential());
-		vector<double> DSigma2PotentialVec = effectiveAction.getSigmaGrid().calculate2ndDerivative(effectiveAction.getPotential());
 		
-		//evaluate and set values for observables using the custom linear interpolation
-		LinearInterpolation DSigmaPotential(sigmaXi, DSigmaPotentialVec[index], sigmaXiPlusOne, DSigmaPotentialVec[index+1]);
-		LinearInterpolation DSigma2Potential(sigmaXi, DSigma2PotentialVec[index], sigmaXiPlusOne, DSigma2PotentialVec[index+1]);
-		LinearInterpolation DTPotential(sigmaXi, effectiveAction.getDTPotential(index), sigmaXiPlusOne, effectiveAction.getDTPotential(index+1));
-		LinearInterpolation DDCpuPotential(sigmaXi, effectiveAction.getDCpuPotential(index), sigmaXiPlusOne, effectiveAction.getDCpuPotential(index+1));
-		LinearInterpolation DDCpdPotential(sigmaXi, effectiveAction.getDCpdPotential(index), sigmaXiPlusOne, effectiveAction.getDCpdPotential(index+1));
+		// Evaluate and set values for observables using the custom linear interpolation
+		LinearInterpolation dSigmaPotential(sigmaXi, dSigmaPotentialFromFiniteDifferences[index], sigmaXiPlusOne, dSigmaPotentialFromFiniteDifferences[index+1]);
+		LinearInterpolation dSigma2Potential(sigmaXi, dSigma2PotentialFromFiniteDifferences[index], sigmaXiPlusOne, dSigma2PotentialFromFiniteDifferences[index+1]);
+		LinearInterpolation dTPotential(sigmaXi, effectiveAction.getDTPotential(index), sigmaXiPlusOne, effectiveAction.getDTPotential(index+1));
+		LinearInterpolation dCpuPotential(sigmaXi, effectiveAction.getDCpuPotential(index), sigmaXiPlusOne, effectiveAction.getDCpuPotential(index+1));
+		LinearInterpolation dCpdPotential(sigmaXi, effectiveAction.getDCpdPotential(index), sigmaXiPlusOne, effectiveAction.getDCpdPotential(index+1));
 
-		sol.setPionCurvMass2Extremum( DSigmaPotential.evaluate(sigmaExtrema[i])/sigmaExtrema[i] );
-		sol.setSigmaCurvMass2Extremum( DSigma2Potential.evaluate(sigmaExtrema[i]) );
-		sol.setDTGrandPotentialExtremum( DTPotential.evaluate(sigmaExtrema[i]) );
-		sol.setDCpuGrandPotentialExtremum( DDCpuPotential.evaluate(sigmaExtrema[i]) );
-		sol.setDCpdGrandPotentialExtremum( DDCpdPotential.evaluate(sigmaExtrema[i]) );
+		sol.setPionCurvMass2Extremum( dSigmaPotential.evaluate(sigmaExtrema[i])/sigmaExtrema[i] );
+		sol.setSigmaCurvMass2Extremum( dSigma2Potential.evaluate(sigmaExtrema[i]) );
+		sol.setDTGrandPotentialExtremum( dTPotential.evaluate(sigmaExtrema[i]) );
+		sol.setDCpuGrandPotentialExtremum( dCpuPotential.evaluate(sigmaExtrema[i]) );
+		sol.setDCpdGrandPotentialExtremum( dCpdPotential.evaluate(sigmaExtrema[i]) );
 		
 		grandPotential.push_back( sol );
 	}
@@ -200,32 +200,43 @@ vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationGSL(SU2Quar
 {
 	vector<SU2QuarkMesonModelActionExtremum> grandPotential;
 
+	// Get parameters
 	double temperature = effectiveAction.getModelParams().getTemperature();
 	double chemicalPotentialUpQuark = effectiveAction.getModelParams().getChemicalPotentialUpQuark();
 	double chemicalPotentialDownQuark = effectiveAction.getModelParams().getChemicalPotentialDownQuark();
 	double g = effectiveAction.getModelParams().getYukawaCoupling();
 	
+	// Interpolate grand potential with and without considering the symmetry breaking term
 	InterpolationGSL1Dim sigmaVsPotential(method, effectiveAction.getSigmaField(), effectiveAction.getPotential());
 	InterpolationGSL1Dim sigmaVsBrokenPotential(method, effectiveAction.getSigmaField(), effectiveAction.getPotentialWithSymmetryBreakingTerm());
 	
-	//interpolate derivatives of the grand potential
+	// Interpolate derivatives of the grand potential with respect to sigma
+	vector<double> dSigmaPotentialFromFiniteDifferences = effectiveAction.getSigmaGrid().calculate1stDerivative(effectiveAction.getPotential());
+	vector<double> dSigma2PotentialFromFiniteDifferences = effectiveAction.getSigmaGrid().calculate2ndDerivative(effectiveAction.getPotential());
+	InterpolationGSL1Dim dSigmaPotential(method, effectiveAction.getSigmaField(), dSigmaPotentialFromFiniteDifferences);
+	InterpolationGSL1Dim dSigma2Potential(method, effectiveAction.getSigmaField(), dSigma2PotentialFromFiniteDifferences);
+	
+	// Interpolate derivatives of the grand potential with respect to thermodynamic variables
 	InterpolationGSL1Dim sigmaVsDTPotential(method, effectiveAction.getSigmaField(), effectiveAction.getDTPotential());
 	InterpolationGSL1Dim sigmaVsDCpuPotential(method, effectiveAction.getSigmaField(), effectiveAction.getDCpuPotential());
 	InterpolationGSL1Dim sigmaVsDCpdPotential(method, effectiveAction.getSigmaField(), effectiveAction.getDCpdPotential());
 
-
+	// Obtain the Sigma Field points at which the potential is an extremum
 	vector<double> sigmaExtrema = sigmaVsBrokenPotential.findRoots1stDerivative(methodRoot, precision);
 	sort(sigmaExtrema.begin(), sigmaExtrema.end());
 	
+	// Evaluate the observables of interest at all extremum points
 	for (int i = 0; i < int(sigmaExtrema.size()); i++)
 	{	
 		SU2QuarkMesonModelActionExtremum sol;
 
+		// Set temperature, chemical potentials and number of extrema of this particular solution
 		sol.setTemperature(temperature);
 		sol.setChemicalPotentialUpQuark(chemicalPotentialUpQuark);
 		sol.setChemicalPotentialDownQuark(chemicalPotentialDownQuark);
 		sol.setNumberOfExtrema( int(sigmaExtrema.size()) );
 		
+		// Set type of solution
 		if ( sol.getNumberOfExtrema()==1 ){ sol.setBranchIdentifier( singleSolution ); }
 		else
 		{
@@ -233,17 +244,22 @@ vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationGSL(SU2Quar
 			else if ( i==1 ){ sol.setBranchIdentifier( middleSolution ); }
 			else if ( i==2 ){ sol.setBranchIdentifier( highSolution ); }
 		}
-		
+
+		// Set value for the Sigma field and quark mass
 		sol.setSigmaExtremum(sigmaExtrema[i]);
 		sol.setQuarkMassExtremum(g*sigmaExtrema[i]);
-		sol.setPionCurvMass2Extremum( (sigmaVsPotential.evaluate1stDerivative( sigmaExtrema[i] ))/(sigmaExtrema[i]) );
-		sol.setSigmaCurvMass2Extremum( sigmaVsPotential.evaluate2ndDerivative( sigmaExtrema[i] ) );
-		sol.setGrandPotentialExtremum( sigmaVsBrokenPotential.evaluate( sigmaExtrema[i] ) );
 
-		//derivatives of the grand potential
-		sol.setDTGrandPotentialExtremum( sigmaVsDTPotential.evaluate( sigmaExtrema[i] ) );
-		sol.setDCpuGrandPotentialExtremum( sigmaVsDCpuPotential.evaluate( sigmaExtrema[i] ) );
-		sol.setDCpdGrandPotentialExtremum( sigmaVsDCpdPotential.evaluate( sigmaExtrema[i] ) );
+		// Grand Potential
+		sol.setGrandPotentialExtremum( sigmaVsBrokenPotential.evaluate(sigmaExtrema[i]) );
+		
+		// Derivatives of the grand potential with respect to sigma
+		sol.setPionCurvMass2Extremum( dSigmaPotential.evaluate(sigmaExtrema[i])/(sigmaExtrema[i]) );
+		sol.setSigmaCurvMass2Extremum( dSigma2Potential.evaluate(sigmaExtrema[i]) );
+
+		// Derivatives of the grand potential with respect to thermodynamic variables
+		sol.setDTGrandPotentialExtremum( sigmaVsDTPotential.evaluate(sigmaExtrema[i]) );
+		sol.setDCpuGrandPotentialExtremum( sigmaVsDCpuPotential.evaluate(sigmaExtrema[i]) );
+		sol.setDCpdGrandPotentialExtremum( sigmaVsDCpdPotential.evaluate(sigmaExtrema[i]) );
 		
 
 		grandPotential.push_back( sol );
@@ -255,9 +271,9 @@ vector<SU2QuarkMesonModelActionExtremum> evaluateExtremaInterpolationGSL(SU2Quar
 
 SU2QuarkMesonModelGrandPotential::SU2QuarkMesonModelGrandPotential(SU2QuarkMesonModelEffectiveAction effectiveAction, SU2QuarkMesonModelInterpolation interpolation)
 { 	
-	if ( interpolation.getMethod()==SU2QuarkMesonModelInterpolation::customQELO )
+	if ( interpolation.getMethod()==SU2QuarkMesonModelInterpolation::hybrid1 )
 	{
-		grandPotential = evaluateExtremaInterpolationCustomQELO(effectiveAction);
+		grandPotential = evaluateExtremaInterpolationHybrid1(effectiveAction);
 	}
 	else if ( interpolation.usingGSLMethod()==true )
 	{

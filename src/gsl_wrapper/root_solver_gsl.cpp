@@ -1,7 +1,7 @@
 #include <gsl/gsl_multiroots.h>
 #include <gsl/gsl_roots.h>
 #include <iostream>
-#include "rootSolverGSL.h"
+#include "root_solver_gsl.h"
 
 using namespace std;
 

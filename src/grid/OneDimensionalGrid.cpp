@@ -1,6 +1,6 @@
 #include <cmath>
 #include <iostream>
-#include "derivativeByFiniteDifferences.h"
+#include "derivative_finite_differences.h"
 #include "OneDimensionalGrid.h"
 
 using namespace std;

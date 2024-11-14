@@ -4,38 +4,40 @@ SHELL := /bin/bash
 CXX = g++ -O3 -Wall -Wextra -Wfloat-equal -Wundef -Wlogical-op -Wmissing-declarations -Wredundant-decls -Wshadow -std=c++11 -fopenmp
 #CXX = g++ -Wall -Wextra -Wfloat-equal -Wundef -Wlogical-op -Wmissing-declarations -Wredundant-decls -Wshadow -std=c++11 -fopenmp
 
-INCLUDE_DIRS = -Isrc -Isrc/interpolation_methods -Isrc/ini_file_parser -Isrc/su2_quark_meson_model
+INCLUDE_DIRS = -Isrc -Isrc/interpolation_methods -Isrc/ini_file_parser -Isrc/su2_quark_meson_model -Isrc/gsl_wrapper -Isrc/grid -Isrc/math_utils
 
-DEPS = src/derivativeByFiniteDifferences.h \
-	   src/OneDimensionalGrid.h \
-	   src/rootSolverGSL.h \
-	   src/InterpolationGSL1Dim.h \
-	   src/OneVariableFunction.h \
-	   src/SU2QuarkMesonModelFlowEquations.h \
-	   src/SU2QuarkMesonModelEffectiveAction.h \
-	   src/SU2QuarkMesonModelGrandPotential.h \
-	   src/SU2QuarkMesonModelGrandPotentialCalculator.h \
-	   src/SU2QuarkMesonModelPhaseDiagram.h \
+DEPS = src/grid/derivative_finite_differences.h \
+	   src/grid/OneDimensionalGrid.h \
+	   src/gsl_wrapper/root_solver_gsl.h \
+	   src/gsl_wrapper/InterpolationGSL1Dim.h \
+	   src/math_utils/OneVariableFunction.h \
 	   src/interpolation_methods/LinearInterpolation.h \
 	   src/interpolation_methods/QuadraticInterpolationGivenExtremum.h \
 	   src/ini_file_parser/IniFileParser.h \
-	   src/su2_quark_meson_model/SU2QuarkMesonModelGrandPotentialFileParser.h
+	   src/su2_quark_meson_model/SU2QuarkMesonModelGrandPotentialFileParser.h \
+	   src/su2_quark_meson_model/SU2QuarkMesonModelFlowEquations.h \
+	   src/su2_quark_meson_model/SU2QuarkMesonModelEffectiveAction.h \
+	   src/su2_quark_meson_model/SU2QuarkMesonModelGrandPotential.h \
+	   src/su2_quark_meson_model/SU2QuarkMesonModelGrandPotentialCalculator.h \
+	   src/su2_quark_meson_model/SU2QuarkMesonModelPhaseDiagram.h \
+	   src/command_line_processor.h
 
 OBJ =  obj/main.o \
-	   obj/derivativeByFiniteDifferences.o \
-	   obj/OneDimensionalGrid.o \
-	   obj/rootSolverGSL.o \
-	   obj/InterpolationGSL1Dim.o \
-	   obj/OneVariableFunction.o \
-	   obj/SU2QuarkMesonModelFlowEquations.o \
-	   obj/SU2QuarkMesonModelEffectiveAction.o \
-	   obj/SU2QuarkMesonModelGrandPotential.o \
-	   obj/SU2QuarkMesonModelGrandPotentialCalculator.o \
-	   obj/SU2QuarkMesonModelPhaseDiagram.o \
+	   obj/grid/derivative_finite_differences.o \
+	   obj/grid/OneDimensionalGrid.o \
+	   obj/gsl_wrapper/root_solver_gsl.o \
+	   obj/gsl_wrapper/InterpolationGSL1Dim.o \
+	   obj/math_utils/OneVariableFunction.o \
 	   obj/interpolation_methods/LinearInterpolation.o \
 	   obj/interpolation_methods/QuadraticInterpolationGivenExtremum.o \
 	   obj/ini_file_parser/IniFileParser.o \
-	   obj/su2_quark_meson_model/SU2QuarkMesonModelGrandPotentialFileParser.o
+	   obj/su2_quark_meson_model/SU2QuarkMesonModelGrandPotentialFileParser.o \
+	   obj/su2_quark_meson_model/SU2QuarkMesonModelFlowEquations.o \
+	   obj/su2_quark_meson_model/SU2QuarkMesonModelEffectiveAction.o \
+	   obj/su2_quark_meson_model/SU2QuarkMesonModelGrandPotential.o \
+	   obj/su2_quark_meson_model/SU2QuarkMesonModelGrandPotentialCalculator.o \
+	   obj/su2_quark_meson_model/SU2QuarkMesonModelPhaseDiagram.o \
+	   obj/command_line_processor.o
 
 
 obj/%.o: src/%.cpp $(DEPS)
@@ -46,6 +48,18 @@ obj/interpolation_methods/%.o: src/interpolation_methods/%.cpp $(DEPS)
 	$(CXX) $(INCLUDE_DIRS) -c $< -o $@
 
 obj/ini_file_parser/%.o: src/ini_file_parser/%.cpp $(DEPS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(INCLUDE_DIRS) -c $< -o $@
+
+obj/gsl_wrapper/%.o: src/gsl_wrapper/%.cpp $(DEPS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(INCLUDE_DIRS) -c $< -o $@
+
+obj/grid/%.o: src/grid/%.cpp $(DEPS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(INCLUDE_DIRS) -c $< -o $@
+
+obj/math_utils/%.o: src/math_utils/%.cpp $(DEPS)
 	@mkdir -p $(dir $@)
 	$(CXX) $(INCLUDE_DIRS) -c $< -o $@
 
