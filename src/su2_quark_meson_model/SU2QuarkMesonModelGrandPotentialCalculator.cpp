@@ -253,6 +253,7 @@ void SU2QuarkMesonModelGrandPotentialCalculator::evalGrandPotentialFixedTemp(con
         int numberCp = config.getInt(section, "numberCp");
 
         // Print temperature and chemical potential parameters
+		cout << "\n################################" << endl;
         cout << "Set " << i + 1 << ":" << endl;
         cout << "Temperature = " << temperature << endl;
         cout << "cpMin = " << cpMin << endl;
